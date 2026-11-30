@@ -95,7 +95,7 @@ const shipsIn=o=>{const L=orderLead(o);return L?"includes made-to-order items an
 const ART_CAT="custom-paintings";
 const ART_DEF={on:false,title:"Your photo, painted by hand",lead:"Send us a photo or any picture you love. We paint it in the size you choose, and you can follow the work as it happens.",
  fromTitle:"Made from a photo or a picture",fromText:"A family portrait, your pet, the house you grew up in, a place from a trip. A phone photo is enough.",fromList:"Any photo, screenshot or picture as a reference\nAny size\nPhotos and videos of the work on request",
- storyTitle:"The story behind the canvas",story:"",artist:"",storyImg:"",storyImg2:"",
+ galNote:"",storyTitle:"The story behind the canvas",story:"",artist:"",storyImg:"",storyImg2:"",
  sizes:[[8,10],[11,14],[12,16],[16,20],[18,24],[24,30],[24,36]].map(([w,h])=>({w,h,price:null,time:""})),max:864,face:0,
  repTitle:"Watch it being painted",repText:"If you’d like, we send photos and short videos while we work.",
  faq:"## What photo do I need?\nA clear photo that isn’t too dark. If it isn’t good enough, we’ll ask for another one before we start.\n\n## How long does it take?\nIt depends on the size. The exact date comes with your quote.\n\n## Do I pay now?\nNo. First we look at your photo and send the final price."};
