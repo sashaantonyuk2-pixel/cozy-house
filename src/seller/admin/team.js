@@ -8,7 +8,7 @@ Object.assign(Admin,{
 ROLES:{owner:"Власник",manager:"Менеджер",warehouse:"Склад"},
 ROLE_HELP:{owner:"усе, включно з командою, налаштуваннями та грошима",manager:"замовлення, повернення, чат, товари, категорії, відгуки, аналітика — без налаштувань магазину, команди й грошей",warehouse:"лише замовлення (підтвердити, відправити, трек-номер, пакувальний лист) і повернення товарів"},
 role(){return Seller.role||"owner"},
-setTabs(cur){return `<nav class="subtabs" aria-label="Розділ «Налаштування»"><a href="#/admin/settings" class="${cur==="shop"?"on":""}">🏪 Магазин</a><a href="#/admin/settings/users" class="${cur==="users"?"on":""}">👤 Користувачі</a></nav>`},
+setTabs(cur){if(!this.isOwner())return "";return `<nav class="subtabs" aria-label="Розділ «Налаштування»"><a href="#/admin/settings" class="${cur==="shop"?"on":""}">🏪 Магазин</a><a href="#/admin/settings/templates" class="${cur==="tpl"?"on":""}">💬 Шаблони</a><a href="#/admin/settings/users" class="${cur==="users"?"on":""}">👤 Користувачі</a></nav>`},
 isOwner(){return this.role()==="owner"},
 canPage(k){const r=this.role();if(r==="owner")return true;if(r==="warehouse")return ["orders","order","returns"].includes(k);return !["team","settings","backup"].includes(k)},
 noAccess(){return `<div class="empty"><b>Немає доступу</b>Цей розділ доступний іншій ролі. Ваша роль: ${esc(this.ROLES[this.role()]||this.role())}.</div>`},

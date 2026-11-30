@@ -1177,6 +1177,9 @@ form.setlist.stack{gap:10px}
 .faqnone{background:#fff;border:1px dashed var(--line);border-radius:14px;padding:22px;text-align:center;color:var(--muted)}
 .faqhelp{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center;justify-content:space-between;background:var(--sage2);border-radius:16px;padding:24px}.faqhelp h2{margin:0;font-size:22px}.faqhelp p{margin:4px 0 0;color:#48544a}.faqbtns{display:flex;flex-wrap:wrap;gap:10px}
 @media(max-width:900px){.faqgrid{grid-template-columns:1fr;gap:18px}.faqtoc.rptoc{display:flex;position:static;flex-direction:row;flex-wrap:wrap;gap:8px;border:0;padding:0}.faqtoc b{display:none}.faqtoc.rptoc button{border:1px solid var(--line);border-radius:999px;padding:7px 14px;background:#fff}}
+/* reply templates, new version notice */
+.tplsec{margin-bottom:30px}.tplsec h2{margin:0}.tplsec>p{margin:2px 0 10px}.tplcard{margin-bottom:8px}.tplcard form{margin-top:12px}.tplcard textarea{font-family:inherit;line-height:1.5}.tpltoks{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.tpltoks .chip2{font-size:12.5px;padding:4px 9px;cursor:pointer}.tplprev{white-space:pre-wrap;overflow-wrap:anywhere;background:#f7f6f1;border:1px dashed var(--line);border-radius:10px;padding:12px 14px;font-size:14px}.tplprev[hidden]{display:none}.chtpl .textlink,.octpl .textlink{align-self:center;margin-left:4px}
+#newVer{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:900;max-width:calc(100vw - 32px);background:#fff;border:1px solid var(--terra);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.16);padding:12px 16px;display:flex;gap:14px;align-items:center;font-size:14px}
 .fav-inline.on svg{fill:var(--terra);stroke:var(--terra)}
 </style></head>
 <body><header class="header"><div class="shell headinner sellerhead"><a class="brand" href="#/admin"><img src="data:image/jpeg;base64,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" alt=""><span><strong>CozyHouseVibe</strong><small>Seller Central</small></span></a><div class="sellerright" id="sellerRight"></div></div></header>
@@ -1393,6 +1396,7 @@ nav(cur){/* menu groups: daily work on top, analysis and system at the bottom; [
 wrap(cur,html){return `<div class="shell admin ${LS.get("navOff",false)?"navoff":""}">${this.nav(cur)}<div class="navrail"><button type="button" data-act="a:navToggle" title="Показати меню" aria-label="Показати меню" aria-controls="adminNav">☰</button></div><div>${html}</div></div>`},
 view(parts,q){const k=parts[1]||"";
  if(this.role()==="warehouse"&&(!k||k==="log")){location.hash="#/admin/orders";return""}
+ if(k==="settings"&&parts[2]==="templates")return this.wrap("settings",this.canTpl()?this.setTabs("tpl")+this.templates():this.noAccess());
  if(k&&!this.canPage(k))return this.wrap("",this.noAccess());
  if(k==="team"){location.hash="#/admin/settings/users";return""}
  if(k==="settings"&&parts[2]==="users")return this.wrap("settings",this.setTabs("users")+this.team());
@@ -1421,6 +1425,7 @@ after(parts){
  {const pf=document.querySelector('[data-form="product"]');this.edDirty=false;if(pf){pf.addEventListener("input",()=>this.edDirty=true);pf.addEventListener("change",()=>this.edDirty=true);const u=()=>this.marginInfo();pf.cost&&pf.cost.addEventListener("input",u);pf.price&&pf.price.addEventListener("input",u);u()}}
  const dz=$("#drop");if(dz){const fi=$("#imgFile");dz.addEventListener("dragover",e=>{e.preventDefault();dz.classList.add("over")});dz.addEventListener("dragleave",()=>dz.classList.remove("over"));dz.addEventListener("drop",e=>{e.preventDefault();dz.classList.remove("over");this.addFiles(e.dataTransfer.files)});fi.addEventListener("change",()=>{this.addFiles(fi.files);fi.value=""})}
  document.querySelectorAll("input[type=file][data-up]").forEach(inp=>inp.addEventListener("change",async()=>{const f=inp.files[0];if(!f)return;const up=inp.dataset.up,url=await toDataURL(f,up==="hero"?2400:up==="heroMobile"?1200:900);if(up==="hero")S.settings.heroImage=url;else if(up==="heroMobile")S.settings.heroImageMobile=url;else{const c=catOf(inp.dataset.up);if(c)c.image=url}save();render();toast("Фото оновлено")}));
+ {const sf=document.querySelector('form[data-form="settings"]');if(sf)sf._was=Object.fromEntries(Object.entries(S.settings).map(([k,v])=>[k,JSON.stringify(v)]))}
  const imp=$("#importFile");if(imp)imp.addEventListener("change",()=>this.importFile(imp.files[0]));
 },
 /* ---- stock alerts ---- */
@@ -1549,6 +1554,7 @@ submit(k,f){
  if(k==="finrates")return this.finRates(f);
  if(k==="fincats")return this.finCats(f);
  if(k==="ocosts")return this.costSave(f);
+ if(k==="tpl")return this.tplSave(f);
  if(k==="chlink")return this.chLink(f);
  if(k==="opur")return this.purSave(f);
  if(k==="oetamove")return this.etaMoveSubmit(f);
@@ -1558,11 +1564,18 @@ submit(k,f){
  if(k==="attrsave")return this.attrSubmit(f);
  if(k==="teaminv")return this.teamInvite(f);
  if(k==="catadd"){const n=f.name.value.trim().slice(0,80);if(!n)return;const par=f.parent&&catOf(f.parent.value)&&!catParent(catOf(f.parent.value))?f.parent.value:"";let id=translit(n)||uid();if(catOf(id))id+="-"+uid().slice(0,3);S.categories.push({id,name:n,image:"",parent:par});save();chrome();render();toast(par?"Підкатегорію додано":"Категорію додано");return}
- if(k==="settings"){delete S.settings.freeFrom;const fd=new FormData(f),NUM={shipStandard:12,shipExpress:25,returnDays:14},R={};let bad="";
+ if(k==="settings"){const fd=new FormData(f),NUM={shipStandard:12,shipExpress:25,returnDays:14},R={};let bad="";
   String(fd.get("taxRatesText")||"").split(/[\n;]+/).map(x=>x.trim()).filter(Boolean).forEach(x=>{const m=x.toUpperCase().match(/^([A-Z]{2})\s*[=:\s]\s*(\d+(?:[.,]\d+)?)\s*%?$/);const r=m&&+m[2].replace(",",".");if(!m||r>20)bad=bad||x;else R[m[1]]=r});
   if(bad){const t=f.querySelector("[name=taxRatesText]");t&&t.focus();return toast("⚠️ Не зрозумів рядок податку «"+bad+"». Формат: FL=7 (до 20%). Нічого не збережено.")}
-  for(const[key,v]of fd.entries()){if(key==="taxRatesText")continue;if(key in NUM){const n=Number(String(v).replace(",","."));S.settings[key]=v===""||isNaN(n)||n<0?NUM[key]:n}else if(key==="expressOn"||key==="taxShipping"||key==="paymentsOn")S.settings[key]=v==="1";else S.settings[key]=String(v)}
-  S.settings.taxRates=R;save();chrome();toast("Налаштування збережено ✓");return}
+  /* only the fields changed in this form: the rest may have been changed elsewhere since the page was opened */
+  /* a checkbox goes with a hidden «0» of the same name, the last sent value wins */
+  const el=n=>f.elements[n],of=n=>[...f.elements].filter(x=>x.name===n),last=a=>a.length?a[a.length-1]:"",base=n=>last(of(n).map(x=>x.tagName==="SELECT"?([...x.options].find(o=>o.defaultSelected)||x.options[0]||{}).value:x.type==="checkbox"?(x.defaultChecked?x.value:null):x.defaultValue).filter(x=>x!=null)),nl=x=>String(x).replace(/\r\n/g,"\n"),ch=n=>nl(last(fd.getAll(n)))!==nl(base(n));
+  const was=f._was||{},gone=[];for(const key of new Set(fd.keys()))if(key!=="taxRatesText"&&ch(key)&&key in was&&JSON.stringify(S.settings[key])!==was[key])gone.push(key);
+  if(gone.length&&!confirm("Поки ви редагували, це вже змінили в іншій вкладці або інший користувач: "+gone.map(x=>Seller.setName(x)).join(", ")+".\n\nOK — записати ваш варіант. «Скасувати» — нічого не зберігати (сторінку можна оновити й побачити новий текст)."))return;
+  for(const[key,v]of fd.entries()){if(key==="taxRatesText"||!ch(key))continue;if(key in NUM){const n=Number(String(v).replace(",","."));S.settings[key]=v===""||isNaN(n)||n<0?NUM[key]:n}else if(key==="expressOn"||key==="taxShipping"||key==="paymentsOn")S.settings[key]=v==="1";else S.settings[key]=String(v)}
+  if(el("taxRatesText")&&ch("taxRatesText"))S.settings.taxRates=R;
+  [...f.elements].forEach(x=>{if(!x.name)return;if(x.tagName==="SELECT")[...x.options].forEach(o=>o.defaultSelected=o.selected);else if(x.type==="checkbox"||x.type==="radio")x.defaultChecked=x.checked;else if(x.type!=="file"&&x.type!=="hidden")x.defaultValue=x.value});f._was=Object.fromEntries(Object.entries(S.settings).map(([k,v])=>[k,JSON.stringify(v)]));
+  save();chrome();toast("Зберігаю налаштування…");return}
  if(k==="product"){const fd=new FormData(f);const name=String(fd.get("name")).trim(),price=fd.get("price");
   f.name.style.borderColor=name?"":"#c0563a";f.price.style.borderColor=price!==""?"":"#c0563a";
   if(!name||price===""){$("#pErr").innerHTML='<div class="note" style="margin-bottom:10px">Вкажіть назву й ціну</div>';return}
@@ -1994,18 +2007,6 @@ async fillOrder(id){
  ${this.payPanel(o)}
  </div></div>`},
 mailFor(o,t){const[sj,b]=this.mailText(o,t),c=o.customer||{};return `mailto:${encodeURIComponent(c.email||"")}?subject=${encodeURIComponent(sj)}&body=${encodeURIComponent(b)}`},
-mailText(o,t){const c=o.customer||{},st=S.settings,first=String(c.name||"").split(" ")[0]||"there",items=(o.items||[]).filter(x=>this.liveQ(x)>0).map(x=>`- ${x.name}${x.opt?" ("+optStr(x.opt,prod(x.id))+")":""} x ${this.liveQ(x)}`).join("\n"),track=SITE_URL+"#/track?no="+encodeURIComponent(o.order_no),tu=trackUrl(o.carrier,o.tracking_number),sig=`\n\nWarm regards,\n${st.name}\n${SITE_URL}`;
- const fmtEta=s=>{if(!s)return"";const[y,m,d]=String(s).split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"})};
- const T={pay:[`Your ${st.name} order ${o.order_no} — payment link`,`Hi ${first},\n\nThank you for your order ${o.order_no}!\n\n${items}\n\nTotal: ${money(o.total)}\n\nYou can pay securely here:\n[PASTE PAYMENT LINK]\n\nAs soon as the payment goes through, we'll pack your order — it ${shipsIn(o)}.${sig}`],
-  confirm:[`We received your payment — order ${o.order_no}`,`Hi ${first},\n\nWe've received your payment for order ${o.order_no} — thank you!\n\nWe're preparing your items now. Your order ${shipsIn(o)}, and we'll email you the tracking number.\n\nYou can check your order status anytime: ${track}${sig}`],
-  ship:[`Your order ${o.order_no} has shipped`,`Hi ${first},\n\nGood news — your order ${o.order_no} is on its way!\n\n${o.carrier?"Carrier: "+o.carrier+"\n":""}${o.tracking_number?"Tracking number: "+o.tracking_number+"\n":""}${tu?"Track your package: "+tu+"\n":""}${o.delivery_eta?"Estimated delivery: "+fmtEta(o.delivery_eta)+"\n":""}\nOrder status: ${track}${sig}`],
-  delay:[`Update on your order ${o.order_no} — new delivery date`,`Hi ${first},\n\nWe're sorry — your order ${o.order_no} is running a little late${o.delay_reason?" ("+o.delay_reason.toLowerCase()+")":""}.\n\n${o.delivery_eta?"New estimated delivery: "+fmtEta(o.delivery_eta)+"\n":""}${o.carrier?"Carrier: "+o.carrier+"\n":""}${tu?"Track your package: "+tu+"\n":""}\nOrder status: ${track}\n\nThank you for your patience — if you have any questions, just reply to this email.${sig}`],
-  review:[`How do you like your order from ${st.name}?`,`Hi ${first},\n\nWe hope you're enjoying your new things from ${st.name}!\n\nIf you have a minute, we'd be grateful for a short review — it really helps a small shop like ours:\n${(o.items||[]).map(x=>"- "+x.name+": "+SITE_URL+"#/product/"+x.id).join("\n")}\n\n(Sign in with the email you used for your order to leave a review.)${sig}`]};
- const P=o.shipments||[];if(P.length>1)T.ship=[`Your order ${o.order_no} has shipped`,`Hi ${first},\n\nGood news — your order ${o.order_no} ${this.isPartial(o)?"has started shipping":"is on its way"}! It ships in ${P.length} packages${this.isPartial(o)?" (more to follow)":""}:\n\n${P.map(p=>{const u=trackUrl(p.carrier,p.tracking);return `Package ${p.n}: ${(p.items||[]).map(l=>((o.items||[])[l.i]||{}).name+" x "+l.qty).join(", ")}\n${p.carrier}${p.tracking?" · "+p.tracking:""}${u?"\nTrack: "+u:""}${p.eta?"\nEstimated delivery: "+fmtEta(p.eta):""}`}).join("\n\n")}\n\nOrder status: ${track}${sig}`];
- const cx=(o.items||[]).filter(x=>+x.cancelled_qty>0),paidAmt=(+o.paid_amount||0)-(+o.refund_amount||0);
- T.cancel=[`Update on your order ${o.order_no} — item${cx.length>1?"s":""} unavailable`,`Hi ${first},\n\nWe're sorry — ${cx.length>1?"some items":"an item"} from your order ${o.order_no} ${cx.length>1?"are":"is"} unavailable, so we've removed ${cx.length>1?"them":"it"} from the order:\n\n${cx.map(x=>`- ${x.name} x ${x.cancelled_qty} (${String(x.cancel_reason||"Out of stock").toLowerCase()})`).join("\n")}\n\n${items?"The rest of your order is on track:\n"+items+"\n\nNew order total: "+money(o.total)+"\n":""}${["paid","partially_refunded"].includes(o.payment_status)&&paidAmt>+o.total?"\nWe're refunding the difference of "+money(paidAmt-(+o.total))+" to your original payment method.\n":""}\nOrder status: ${track}\n\nAgain, our apologies for the inconvenience.${sig}`];
- T.blank=[`About your order ${o.order_no}`,`Hi ${first},\n\n\n\nOrder: ${o.order_no}\nOrder status: ${track}${sig}`];
- return T[t]||T.pay},
 async orderUpdate(id,patch,msg){const{error}=await sb.from("orders").update(patch).eq("id",id);if(error){toast("⚠️ "+error.message);return false}toast(msg||"Збережено ✓");this.afterOrderChange(id);return true},
 orderSubmit(k,f){const id=+f.dataset.id,o=this.ordersData.find(x=>x.id===id);if(!o)return;
  if(k==="odelay"){const eta=f.eta.value,other=f.reason.value==="__other",reason=(other?f.reason_other.value.trim():f.reason.value).slice(0,200);
@@ -2068,13 +2069,13 @@ delivNote(o,ic){if(o.status!=="shipped")return"";const t=this.nyToday();let h=""
  else if(o.delivery_eta===t)h+=`<div class="small owarn" title="Перевірте трекінг. Якщо посилка запізнюється — натисніть «⏰ Затримка».">📦 Доставка сьогодні</div>`;
  return ic?h.replace(/<div class="small (owarn)" title="([^"]*)">(\S+)[^<]*<\/div>/g,'<span class="oicon $1" title="$3 $2">$3</span>'):h},
 /* order page: «Зв’язатися з покупцем» — email with a ready template, call / SMS, site chat and earlier messages */
-contactPanel(o){const c=o.customer||{},ph=String(c.phone||"").replace(/[^+\d]/g,""),tpl=[["blank","Свій текст"],["confirm","Оплату отримано"],["ship","Відправлено"],...(o.delayed_at?[["delay","Затримка доставки"]]:[]),...(this.hasCancelled(o)?[["cancel","Скасовані товари"]]:[]),["review","Попросити відгук"]];
+contactPanel(o){const c=o.customer||{},ph=String(c.phone||"").replace(/[^+\d]/g,""),tpl=["blank","confirm","ship",...(o.delayed_at?["delay"]:[]),...(this.hasCancelled(o)?["cancel"]:[]),"review",...this.tplOwn("mail").map(x=>x.id.slice(5))].map(k=>[k,this.tplGet("mail."+k).label]);
  return `<div class="panel ocontact" id="ocontact" hidden><div class="occh">
   ${c.email?`<a class="btn sm" href="mailto:${esc(c.email)}">✉️ ${esc(c.email)}</a>`:`<span class="muted small">Email не вказано</span>`}
   <span id="ocChat" class="muted small">Чат на сайті: перевіряю…</span><span id="ocMsgs"></span></div>
   <form class="ocform" data-form="ocmail" data-id="${o.id}">
   <div class="ocvia" role="radiogroup" aria-label="Як написати"><label class="chip2 ocv-chat" title="Перевіряю, чи є чат…"><input type="radio" name="via" value="chat" disabled> 💬 Чат на сайті</label><label class="chip2 ${c.email?"on":""}"><input type="radio" name="via" value="email" ${c.email?"checked":"disabled"}> ✉️ Email</label><span class="muted small ocvianote"></span></div>
-  <div class="octpl"><span class="muted small">Шаблон:</span>${tpl.map(([k,l],i)=>`<button type="button" class="chip2 ${i?"":"on"}" data-act="a:octpl" data-t="${k}" data-id="${o.id}">${l}</button>`).join("")}</div>
+  <div class="octpl"><span class="muted small">Шаблон:</span>${tpl.map(([k,l],i)=>`<button type="button" class="chip2 ${i?"":"on"}" data-act="a:octpl" data-t="${k}" data-id="${o.id}">${esc(l)}</button>`).join("")}${this.tplLink()}</div>
   <input class="field" name="subject" maxlength="200" value="${esc(this.mailText(o,"blank")[0])}" aria-label="Тема листа">
   <textarea class="field" name="body" rows="8" aria-label="Текст листа">${esc(this.mailText(o,"blank")[1])}</textarea>
   <div class="acts"><button class="btn primary sm ocsend">✉️ Відкрити лист у пошті</button><span class="help ochelp" style="margin:0">Пишіть англійською — покупець з США. Лист відкриється у вашій пошті з адресою покупця, номером замовлення й підписом магазину.</span></div></form></div>`},
@@ -2842,7 +2843,7 @@ async fillChat(tid,silent){const seq=(this.chSeq=(this.chSeq||0)+1);
  <div class="acts"><button type="button" class="btn sm chordbtn" data-ch="panel" aria-controls="chOrd">🧾 Замовлення</button>${t.email?`<a class="btn sm ib" href="mailto:${esc(t.email)}?subject=${encodeURIComponent("Re: your message to "+S.settings.name)}" title="Відповісти листом" aria-label="Відповісти листом">✉️</a>`:""}<button class="btn sm" data-act="a:chatstatus" data-id="${t.id}" data-v="${t.status==="open"?"closed":"open"}">${t.status==="open"?"✓ Закрити":"Відкрити знову"}</button><button class="btn sm danger ib" data-act="a:chatdel" data-id="${t.id}" title="Видалити розмову" aria-label="Видалити розмову">✕</button></div>
  <label class="chtopic small">Тема <select class="field" data-chtopic="${t.id}"><option value="">— не вибрано —</option>${Object.entries(this.CH_TOPICS).map(([k,l])=>`<option value="${k}" ${t.topic===k?"selected":""}>${l}</option>`).join("")}</select></label></div>
  <div class="chatmsgs" id="chatMsgs">${this.chatMsgsHtml(ms)}</div>
- <form class="chatreply" data-form="chatreply" data-id="${t.id}"><div class="chtpl">${[["track","Де замовлення"],["delay","Затримка"],["return","Повернення"],["hello","Вітання"]].map(([k,l])=>`<button type="button" class="chip2" data-ch="tpl" data-t="${k}">${l}</button>`).join("")}</div><div class="cpends" id="chatAdmPend" hidden></div><label class="cattach" title="Додати фото або PDF"><input type="file" accept="image/*,application/pdf" multiple hidden data-chatadmfile>📎</label><textarea class="field" name="body" maxlength="2000" data-t="${t.id}" placeholder="Відповідь англійською… (Enter — надіслати, Shift+Enter — новий рядок)" aria-label="Відповідь"></textarea><button class="btn primary">Надіслати</button></form>`;
+ <form class="chatreply" data-form="chatreply" data-id="${t.id}"><div class="chtpl">${[...this.CH_TPL,...this.tplOwn("chat").map(x=>[x.id.slice(5),x.label])].map(([k,l])=>`<button type="button" class="chip2" data-ch="tpl" data-t="${k}">${esc(l)}</button>`).join("")}${this.tplLink()}</div><div class="cpends" id="chatAdmPend" hidden></div><label class="cattach" title="Додати фото або PDF"><input type="file" accept="image/*,application/pdf" multiple hidden data-chatadmfile>📎</label><textarea class="field" name="body" maxlength="2000" data-t="${t.id}" placeholder="Відповідь англійською… (Enter — надіслати, Shift+Enter — новий рядок)" aria-label="Відповідь"></textarea><button class="btn primary">Надіслати</button></form>`;
  this.chatMs=ms;this.chatAdmDrawPend(tid);this.chatLoadUrls(ms);
  const ta=C.querySelector("textarea");ta.value=draft;if(foc||!silent){ta.focus({preventScroll:true});if(sel)ta.setSelectionRange(...sel)}const M=$("#chatMsgs");M.scrollTop=M.scrollHeight;
  if(first||!silent)this.chOrders(t);
@@ -2870,16 +2871,6 @@ async chLink(f){const no=f.no.value.trim().toUpperCase(),t=this.chT;if(!no){f.no
  const{data,error}=await sb.from("orders").select("id,order_no,customer").eq("order_no",no).maybeSingle();if(error)return toast("⚠️ "+error.message);if(!data)return toast("Замовлення "+no+" не знайдено");
  if(this.chT!==t||!confirm(`Прив’язати ${data.order_no} (${(data.customer||{}).name||"без імені"}) до розмови з «${this.chName(t)}»?`))return;return this.chSetOrder(data.id,"Замовлення прив’язано ✓")},
 /* reply templates; order number and tracking only for orders confirmed by the customer's account */
-chTpl(k){const t=this.chT||{},x=this.chOrd,o=x&&x.how==="ok"?x.o:null,first=String(t.name||"").trim().split(/\s+/)[0],hi=`Hi${first&&!/@/.test(first)?" "+first:""},`,en=s=>{if(!s)return"";const[y,m,d]=String(s).slice(0,10).split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"})},ask=`${hi}\n\nThank you for reaching out! Could you please send us your order number (it starts with CHV-) and the email you used at checkout? We'll check it right away.`;
- if(k==="hello")return `${hi}\n\nThank you for your message! `;
- if(!o)return k==="return"?`${hi}\n\nWe're sorry to hear that. Could you please send us your order number (it starts with CHV-), tell us which item it is and add a photo here? We'll help you with the return.`:ask;
- const P=(o.shipments||[]).length?o.shipments:o.carrier||o.tracking_number?[{carrier:o.carrier,tracking:o.tracking_number,eta:o.delivery_eta}]:[],link=SITE_URL+"#/track?no="+encodeURIComponent(o.order_no);
- if(k==="track"){if(o.status==="completed")return `${hi}\n\nYour order ${o.order_no} was delivered${o.delivered_at?" on "+en(new Date(o.delivered_at).toLocaleDateString("en-CA",{timeZone:"America/New_York"})):""}. If you can't find it, please let us know and we'll help.`;
-  if(o.status==="cancelled")return `${hi}\n\nYour order ${o.order_no} was cancelled. Please let us know if you have any questions.`;if(o.status==="returned")return `${hi}\n\nWe've received your return for order ${o.order_no}. Please let us know if you have any questions.`;
-  if(!P.length)return `${hi}\n\nWe're preparing your order ${o.order_no}. It ${shipsIn(o)}, and you can check its status here: ${link}`;
-  return `${hi}\n\nYour order ${o.order_no} ${this.isPartial(o)?"has started shipping (more to follow)":"is on its way"}.\n${P.map((s,i)=>`${P.length>1?`Package ${s.n||i+1}: `:""}${s.carrier||""}${s.tracking?" "+s.tracking:""}${trackUrl(s.carrier,s.tracking)?"\n"+trackUrl(s.carrier,s.tracking):""}${s.eta?"\nEstimated delivery: "+en(s.eta):""}`).join("\n")}\n\nOrder status: ${link}`}
- if(k==="delay")return `${hi}\n\nWe're sorry — your order ${o.order_no} is running a little late.${o.status==="shipped"&&o.delivery_eta?" The current estimated delivery is "+en(o.delivery_eta)+".":""} Thank you for your patience! Order status: ${link}`;
- return o.status==="completed"?`${hi}\n\nWe're sorry to hear that. You can request a return for order ${o.order_no} in your account: My orders → Return items. Please add a photo and choose the reason, and we'll review it within 48 hours.`:`${hi}\n\nWe're sorry to hear that. Returns open once order ${o.order_no} is delivered. Please let us know what's wrong and add a photo here — we'll help.`},
 chClick(b){const a=b.dataset.ch;
  if(a==="panel"){$("#chIn").classList.toggle("showord");return}
  if(a==="tpl"){const ta=document.querySelector('[data-form="chatreply"] textarea');if(!ta)return;if(ta.value.trim()&&ta.value!==this.chLast&&!confirm("Замінити написаний текст шаблоном?"))return;ta.value=this.chLast=this.chTpl(b.dataset.t);ta.focus();return}
@@ -3049,6 +3040,90 @@ document.addEventListener("click",e=>{const g=e.target.closest&&e.target.closest
  const a=e.target.closest&&e.target.closest("[data-setall]");if(a){const o=a.dataset.o!=="1";document.querySelectorAll("details.setsec").forEach(d=>d.open=o);a.dataset.o=o?"1":"";a.textContent=o?"Згорнути все":"Розгорнути все"}});
 document.addEventListener("focusin",e=>{const d=e.target.closest&&e.target.closest("details.setsec");if(d&&!d.open)d.open=true});
 
+/* ===== Seller Central · Шаблони відповідей (листи по замовленню й чат) =====
+   Defaults are here; changed texts and the shop's own templates are in public.reply_templates (team only, owner and manager edit).
+   {token} is filled from the order. A line whose tokens are all empty is dropped. Chat: order tokens are filled only for an order
+   confirmed by the customer's own account (chOrd.how==="ok"); otherwise the «немає підтвердженого замовлення» text is used. */
+Object.assign(Admin,{
+TPL:{
+ "mail.blank":["Свій текст","About your order {order}","Hi {name},\n\n\n\nOrder: {order}\nOrder status: {status_link}\n\n{signature}"],
+ "mail.confirm":["Оплату отримано","We received your payment — order {order}","Hi {name},\n\nWe've received your payment for order {order} — thank you!\n\nWe're preparing your items now. Your order {ship_time}, and we'll email you the tracking number.\n\nYou can check your order status anytime: {status_link}\n\n{signature}"],
+ "mail.ship":["Відправлено","Your order {order} has shipped","Hi {name},\n\nGood news — your order {order} {ship_state}!\n\n{packages}\n\nOrder status: {status_link}\n\n{signature}"],
+ "mail.delay":["Затримка доставки","Update on your order {order} — new delivery date","Hi {name},\n\nWe're sorry — your order {order} is running a little late{reason}.\n\nNew estimated delivery: {delivery_date}\nCarrier: {carrier}\nTrack your package: {tracking_link}\n\nOrder status: {status_link}\n\nThank you for your patience — if you have any questions, just reply to this email.\n\n{signature}"],
+ "mail.cancel":["Скасовані товари","Update on your order {order} — unavailable items","Hi {name},\n\nWe're sorry — the following from your order {order} is unavailable, so we've removed it from the order:\n\n{cancelled_items}\n\n{remaining}\n\n{refund}\n\nOrder status: {status_link}\n\nAgain, our apologies for the inconvenience.\n\n{signature}"],
+ "mail.review":["Попросити відгук","How do you like your order from {store}?","Hi {name},\n\nWe hope you're enjoying your new things from {store}!\n\nIf you have a minute, we'd be grateful for a short review — it really helps a small shop like ours:\n{product_links}\n\n(Sign in with the email you used for your order to leave a review.)\n\n{signature}"],
+ "chat.hello":["Вітання","","Hi {name},\n\nThank you for your message! "],
+ "chat.track":["Де замовлення · у дорозі","","Hi {name},\n\nYour order {order} {ship_state}.\n{packages}\n\nOrder status: {status_link}"],
+ "chat.track_prep":["Де замовлення · готується","","Hi {name},\n\nWe're preparing your order {order}. It {ship_time}, and you can check its status here: {status_link}"],
+ "chat.track_done":["Де замовлення · доставлене","","Hi {name},\n\nYour order {order} was delivered{delivered_on}. If you can't find it, please let us know and we'll help."],
+ "chat.track_cancel":["Де замовлення · скасоване","","Hi {name},\n\nYour order {order} was cancelled. Please let us know if you have any questions."],
+ "chat.track_returned":["Де замовлення · повернене","","Hi {name},\n\nWe've received your return for order {order}. Please let us know if you have any questions."],
+ "chat.delay":["Затримка","","Hi {name},\n\nWe're sorry — your order {order} is running a little late. Thank you for your patience!\nThe current estimated delivery is {delivery_date}.\n\nOrder status: {status_link}"],
+ "chat.return":["Повернення · замовлення доставлене","","Hi {name},\n\nWe're sorry to hear that. You can request a return for order {order} in your account: My orders → Return items. Please add a photo and choose the reason, and we'll review it within 48 hours."],
+ "chat.return_wait":["Повернення · ще не доставлене","","Hi {name},\n\nWe're sorry to hear that. Returns open once order {order} is delivered. Please let us know what's wrong and add a photo here — we'll help."],
+ "chat.ask":["Немає підтвердженого замовлення","","Hi {name},\n\nThank you for reaching out! Could you please send us your order number (it starts with CHV-) and the email you used at checkout? We'll check it right away."],
+ "chat.return_ask":["Повернення · немає підтвердженого замовлення","","Hi {name},\n\nWe're sorry to hear that. Could you please send us your order number (it starts with CHV-), tell us which item it is and add a photo here? We'll help you with the return."]},
+TOK:{name:"ім’я покупця",order:"номер замовлення",status_link:"посилання на статус",ship_time:"коли відправимо («ships within…»)",ship_state:"«is on its way» або «has started shipping…»",packages:"посилки: служба, трек, посилання, дата",carrier:"служба доставки",tracking:"трек-номер",tracking_link:"посилання на трекінг",delivery_date:"очікувана дата доставки",delivered_on:"« on Monday…» — дата, коли доставлено",reason:"« (причина затримки)»",items:"товари",total:"сума замовлення",cancelled_items:"скасовані товари",remaining:"решта товарів і нова сума",refund:"сума, яку повертаємо",product_links:"товари з посиланнями",store:"назва магазину",signature:"підпис магазину"},
+/* tokens that don't come from an order — always allowed, also in a chat without a confirmed order */
+TOK_FREE:["name","store","signature"],
+CH_TPL:[["track","Де замовлення"],["delay","Затримка"],["return","Повернення"],["hello","Вітання"]],
+tplRows:{},
+async tplLoad(){const{data,error}=await sb.from("reply_templates").select("id,label,subject,body,created_at").order("created_at");if(error){console.warn("templates load failed",error.message);return error}this.tplRows=Object.fromEntries((data||[]).map(r=>[r.id,r]))},
+tplGet(id){const r=this.tplRows[id],d=this.TPL[id];return r||d?{id,own:!d,changed:!!(r&&d),label:r&&r.label||d&&d[0]||"Шаблон",subject:r&&r.subject||d&&d[1]||"",body:r?r.body:d[2]}:null},
+tplOwn(kind){return Object.keys(this.tplRows).filter(id=>id.startsWith(kind+".")&&!this.TPL[id]).map(id=>this.tplGet(id))},
+tplToks(s){return[...String(s).matchAll(/\{(\w+)\}/g)].map(m=>m[1])},
+tplFill(s,v){let cut=false;const L=String(s).split("\n").map(l=>{const k=this.tplToks(l).filter(x=>x in this.TOK);if(k.length&&k.every(x=>!v[x])){cut=true;return null}return l.replace(/\{(\w+)\}/g,(m,x)=>x in this.TOK?v[x]||"":m)}).filter(l=>l!==null).join("\n");
+ return cut?L.replace(/\n{3,}/g,"\n\n").replace(/^\n+|\n+$/g,""):L},
+tplDate(s){if(!s)return"";const[y,m,d]=String(s).slice(0,10).split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"})},
+tplVars(o,name){const st=S.settings,f=String(name||"").trim().split(/\s+/)[0],V={name:f&&!/@/.test(f)?f:"there",store:st.name||"",signature:`Warm regards,\n${st.name}\n${SITE_URL}`};if(!o)return V;
+ const items=(o.items||[]).filter(x=>this.liveQ(x)>0).map(x=>`- ${x.name}${x.opt?" ("+optStr(x.opt,prod(x.id))+")":""} x ${this.liveQ(x)}`).join("\n"),P=(o.shipments||[]).length?o.shipments:o.carrier||o.tracking_number?[{carrier:o.carrier,tracking:o.tracking_number}]:[],tu=trackUrl(o.carrier,o.tracking_number),cx=(o.items||[]).filter(x=>+x.cancelled_qty>0),back=(+o.paid_amount||0)-(+o.refund_amount||0)-(+o.total),many=P.length>1,part=this.isPartial(o);
+ return{...V,order:o.order_no,status_link:SITE_URL+"#/track?no="+encodeURIComponent(o.order_no),ship_time:shipsIn(o),ship_state:part?"has started shipping (more to follow)":"is on its way",
+ packages:P.map((p,i)=>{const u=trackUrl(p.carrier,p.tracking),eta=p.eta||(many?"":o.delivery_eta);return[many?`Package ${p.n||i+1}: ${(p.items||[]).map(l=>((o.items||[])[l.i]||{}).name+" x "+l.qty).join(", ")}`:"",p.carrier?"Carrier: "+p.carrier:"",p.tracking?"Tracking number: "+p.tracking:"",u?"Track your package: "+u:"",eta?"Estimated delivery: "+this.tplDate(eta):""].filter(Boolean).join("\n")}).join("\n\n"),
+ carrier:o.carrier||"",tracking:o.tracking_number||"",tracking_link:tu,delivery_date:this.tplDate(o.delivery_eta),delivered_on:o.delivered_at?" on "+this.tplDate(new Date(o.delivered_at).toLocaleDateString("en-CA",{timeZone:"America/New_York"})):"",
+ reason:o.delay_reason?` (${o.delay_reason.toLowerCase()})`:"",items,total:money(o.total),cancelled_items:cx.map(x=>`- ${x.name} x ${x.cancelled_qty} (${String(x.cancel_reason||"Out of stock").toLowerCase()})`).join("\n"),
+ remaining:items&&cx.length?"The rest of your order is on track:\n"+items+"\n\nNew order total: "+money(o.total):"",refund:["paid","partially_refunded"].includes(o.payment_status)&&back>0?`We're refunding the difference of ${money(back)} to your original payment method.`:"",
+ product_links:(o.items||[]).filter(x=>this.liveQ(x)>0).map(x=>"- "+x.name+": "+SITE_URL+"#/product/"+x.id).join("\n")}},
+mailText(o,t){const x=this.tplGet("mail."+t)||this.tplGet("mail.blank"),v=this.tplVars(o,(o.customer||{}).name);return[this.tplFill(x.subject,v),this.tplFill(x.body,v)]},
+chTpl(k){const t=this.chT||{},x=this.chOrd,o=x&&x.how==="ok"?x.o:null,go=id=>this.tplFill(this.tplGet("chat."+id).body,this.tplVars(o,t.name));
+ if(k==="track"&&o){const P=(o.shipments||[]).length||o.carrier||o.tracking_number;return go(o.status==="completed"?"track_done":o.status==="cancelled"?"track_cancel":o.status==="returned"?"track_returned":P?"track":"track_prep")}
+ if(k==="return")return go(!o?"return_ask":o.status==="completed"?"return":"return_wait");
+ const c=this.tplGet("chat."+k);if(!c)return"";
+ if(!o&&(k==="track"||k==="delay"||this.tplToks(c.body).some(z=>z in this.TOK&&!this.TOK_FREE.includes(z)))){if(c.own)toast("У шаблоні є дані замовлення, а його не підтверджено — вставлено запит номера");return go("ask")}
+ return go(k)},
+/* ---- editor: Налаштування → Шаблони ---- */
+canTpl(){return["owner","manager"].includes(this.role())},
+tplLink(){return this.canTpl()?`<a class="textlink small" href="#/admin/settings/templates">✏️ Змінити шаблони</a>`:""},
+templates(){setTimeout(()=>this.tplLoad().then(e=>{const b=$("#tplBox");if(b)b.innerHTML=e?`<div class="note">${esc(e.message)}</div>`:this.tplList()}),0);
+ return `<div class="ahead"><div><h1>Шаблони відповідей</h1><p class="muted" style="margin:4px 0 0">Тексти для чату й листів по замовленню. Пишіть англійською. Слова у дужках, як-от <code>{order}</code>, замінюються даними замовлення; рядок без даних (немає трек-номера чи дати) у листі не з’явиться.</p></div></div><div id="tplBox" class="muted">Завантаження…</div>`},
+tplList(){const g=(kind,t,h)=>{const own=this.tplOwn(kind);return `<section class="tplsec"><h2>${t}</h2><p class="muted small">${h}</p>${Object.keys(this.TPL).filter(id=>id.startsWith(kind+".")).map(id=>this.tplCard(this.tplGet(id))).join("")}${own.map(x=>this.tplCard(x)).join("")}<div data-tplnew="${kind}"></div><button type="button" class="btn sm" data-tpl="add" data-kind="${kind}">+ Свій шаблон</button></section>`};
+ return g("chat","💬 Чат","Дані замовлення підставляються, лише якщо його підтверджено акаунтом покупця. Інакше піде текст із запитом номера замовлення.")+g("mail","✉️ Листи по замовленню","Вибираються на сторінці замовлення → «Зв’язатися з покупцем».")},
+tplCard(x,open){const mail=x.id.startsWith("mail."),fresh=x.id.endsWith(".new");
+ return `<details class="panel setsec tplcard" data-id="${esc(x.id)}" ${open?"open":""}><summary><span class="setttl">${esc(x.label)}</span><span class="setsum">${x.own?"свій":x.changed?"змінено":""}</span></summary>
+ <form class="stack" data-form="tpl" data-id="${esc(x.id)}" novalidate>
+ ${x.own?`<div><label class="lbl">Назва кнопки</label><input class="field" name="label" maxlength="40" value="${esc(fresh?"":x.label)}" required></div>`:""}
+ ${mail?`<div><label class="lbl">Тема листа</label><input class="field" name="subject" maxlength="200" value="${esc(x.subject)}"></div>`:""}
+ <div><label class="lbl">Текст</label><textarea class="field" name="body" rows="${Math.min(16,Math.max(6,x.body.split("\n").length+1))}" maxlength="${mail?4000:2000}">\n${esc(x.body)}</textarea></div>
+ <div class="tpltoks"><span class="muted small">Вставити:</span>${Object.entries(this.TOK).filter(([k])=>mail||!["cancelled_items","remaining","refund","product_links","reason","signature"].includes(k)).map(([k,l])=>`<button type="button" class="chip2" data-tpl="tok" data-k="${k}" title="{${k}}">${esc(l)}</button>`).join("")}</div>
+ <div class="tplprev" hidden></div>
+ <div class="acts"><button class="btn primary sm">Зберегти</button><button type="button" class="btn sm" data-tpl="prev">Приклад</button>${x.changed?`<button type="button" class="btn sm" data-tpl="reset">Повернути стандартний</button>`:""}${x.own&&!fresh?`<button type="button" class="btn sm danger" data-tpl="del">Видалити</button>`:""}</div></form></details>`},
+TPL_DEMO:{name:"Emily",order:"CHV-100123",status_link:"https://…/#/track?no=CHV-100123",ship_time:"ships within 1–2 business days",ship_state:"is on its way",packages:"Carrier: USPS\nTracking number: 9400 1000 0000 0000 0000 00\nTrack your package: https://tools.usps.com/…\nEstimated delivery: Friday, December 4",carrier:"USPS",tracking:"9400 1000 0000 0000 0000 00",tracking_link:"https://tools.usps.com/…",delivery_date:"Friday, December 4",delivered_on:" on Friday, December 4",reason:" (weather)",items:"- Warm Blanket x 1",total:"$49.00",cancelled_items:"- Table Lamp x 1 (out of stock)",remaining:"The rest of your order is on track:\n- Warm Blanket x 1\n\nNew order total: $49.00",refund:"We're refunding the difference of $20.00 to your original payment method.",product_links:"- Warm Blanket: https://…/#/product/…",store:"CozyHouseVibe",signature:"Warm regards,\nCozyHouseVibe"},
+async tplSave(f){const id0=f.dataset.id,kind=id0.split(".")[0],fresh=id0.endsWith(".new"),body=f.body.value.replace(/\r/g,"").replace(/^\n+/,""),label=f.label?f.label.value.trim():null,subject=f.subject?f.subject.value.trim():null;
+ if(f.label&&!label){f.label.focus();return toast("Вкажіть назву кнопки")}if(!body.trim()){f.body.focus();return toast("Текст не може бути порожнім")}
+ const bad=this.tplToks(body+" "+(subject||"")).find(k=>!(k in this.TOK));if(bad)return toast(`⚠️ Немає такої підстановки: {${bad}}. Виберіть із кнопок «Вставити».`);
+ const d=this.TPL[id0];if(d&&body===d[2]&&(subject||"")===d[1])return this.tplReset(id0);
+ const id=fresh?kind+".u"+Date.now().toString(36):id0,row={id,body,subject:subject||null};if(f.label)row.label=label;
+ const b=f.querySelector(".primary");b.disabled=true;const{error}=await sb.from("reply_templates").upsert(row);b.disabled=false;if(error)return toast("⚠️ "+error.message);
+ toast("Шаблон збережено ✓");await this.tplLoad();const c=f.closest(".tplcard");if(c)c.outerHTML=this.tplCard(this.tplGet(id),true)},
+async tplReset(id){const{error}=await sb.from("reply_templates").delete().eq("id",id);if(error)return toast("⚠️ "+error.message);await this.tplLoad();const c=document.querySelector(`.tplcard[data-id="${id}"]`);if(c){const x=this.tplGet(id);if(x)c.outerHTML=this.tplCard(x,true);else c.remove()}toast(this.TPL[id]?"Стандартний текст ✓":"Шаблон видалено")}
+});
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-tpl]");if(!b)return;const a=b.dataset.tpl,f=b.closest("form");
+ if(a==="add"){const box=document.querySelector(`[data-tplnew="${b.dataset.kind}"]`);if(!box.firstElementChild)box.innerHTML=Admin.tplCard({id:b.dataset.kind+".new",own:true,label:"Новий шаблон",subject:"",body:"Hi {name},\n\n"},true);const i=box.querySelector("[name=label]");if(i)i.focus();return}
+ if(a==="tok"){const t=f.body,s=`{${b.dataset.k}}`;t.setRangeText(s,t.selectionStart,t.selectionEnd,"end");t.focus();return}
+ if(a==="prev"){const p=f.querySelector(".tplprev");p.hidden=!p.hidden;if(!p.hidden)p.textContent=(f.subject?Admin.tplFill(f.subject.value,Admin.TPL_DEMO)+"\n\n":"")+Admin.tplFill(f.body.value,Admin.TPL_DEMO);return}
+ const id=f.dataset.id;if(a==="reset"&&confirm("Повернути стандартний текст? Ваш варіант буде видалено."))Admin.tplReset(id);
+ if(a==="del"&&confirm("Видалити цей шаблон?"))Admin.tplReset(id)});
+document.addEventListener("input",e=>{const f=e.target.closest&&e.target.closest('form[data-form="tpl"]');if(f){const p=f.querySelector(".tplprev");if(!p.hidden)p.hidden=true}});
+
 /* ===== Seller Central · Команда: користувачі кабінету та їхні ролі =====
    Ролі (перевіряються і на сервері — public.admins.role, private.admin_role()):
    owner — усе; manager — усе, крім команди, налаштувань магазину, резервних копій і грошей (оплата, повернення коштів);
@@ -3059,7 +3134,7 @@ Object.assign(Admin,{
 ROLES:{owner:"Власник",manager:"Менеджер",warehouse:"Склад"},
 ROLE_HELP:{owner:"усе, включно з командою, налаштуваннями та грошима",manager:"замовлення, повернення, чат, товари, категорії, відгуки, аналітика — без налаштувань магазину, команди й грошей",warehouse:"лише замовлення (підтвердити, відправити, трек-номер, пакувальний лист) і повернення товарів"},
 role(){return Seller.role||"owner"},
-setTabs(cur){return `<nav class="subtabs" aria-label="Розділ «Налаштування»"><a href="#/admin/settings" class="${cur==="shop"?"on":""}">🏪 Магазин</a><a href="#/admin/settings/users" class="${cur==="users"?"on":""}">👤 Користувачі</a></nav>`},
+setTabs(cur){if(!this.isOwner())return "";return `<nav class="subtabs" aria-label="Розділ «Налаштування»"><a href="#/admin/settings" class="${cur==="shop"?"on":""}">🏪 Магазин</a><a href="#/admin/settings/templates" class="${cur==="tpl"?"on":""}">💬 Шаблони</a><a href="#/admin/settings/users" class="${cur==="users"?"on":""}">👤 Користувачі</a></nav>`},
 isOwner(){return this.role()==="owner"},
 canPage(k){const r=this.role();if(r==="owner")return true;if(r==="warehouse")return ["orders","order","returns"].includes(k);return !["team","settings","backup"].includes(k)},
 noAccess(){return `<div class="empty"><b>Немає доступу</b>Цей розділ доступний іншій ролі. Ваша роль: ${esc(this.ROLES[this.role()]||this.role())}.</div>`},
@@ -3143,7 +3218,7 @@ async check(msg){
  sessionStorage.removeItem("teamCode");this.role=adm.role||"owner";
  const{data:aal}=await sb.auth.mfa.getAuthenticatorAssuranceLevel();
  if(aal&&aal.currentLevel==="aal2"){
-  try{S=await this.loadSup(await fetchCatalog());this.snapshot();this.state="ready";LS.set("noTrack",true);this.chrome();if(!/^#\/admin/.test(location.hash))location.hash="#/admin";else render()}
+  try{S=await this.loadSup(await fetchCatalog());this.snapshot();await Admin.tplLoad();this.state="ready";LS.set("noTrack",true);this.chrome();if(!/^#\/admin/.test(location.hash))location.hash="#/admin";else render()}
   catch(e){this.state="error";this.msg=e.message;this.render0()}
   return}
  const{data:f}=await sb.auth.mfa.listFactors();
@@ -3202,7 +3277,8 @@ async signOut(msg){
  if(this.dirty||this.syncing){try{await this.flush()}catch(e){}}
  try{await sb.auth.signOut()}catch(e){}S=normalize(demoState());this.state="login";this.msg=typeof msg==="string"?msg:"";this.synced=null;location.hash="#/";this.render0()},
 /* ---- sync S → database ---- */
-snapshot(){this.synced={sp:Object.fromEntries(S.products.map(p=>[p.id,JSON.stringify(supRow(p))])),p:Object.fromEntries(S.products.map(p=>[p.id,JSON.stringify(toRow(p))])),c:Object.fromEntries(S.categories.map((c,i)=>[c.id,JSON.stringify({id:c.id,name:c.name,image:c.image||null,position:i,parent_id:c.parent||null})])),s:JSON.stringify(S.settings)}},
+snapshot(){this.synced=this.snapOf()},
+snapOf(){return{sp:Object.fromEntries(S.products.map(p=>[p.id,JSON.stringify(supRow(p))])),p:Object.fromEntries(S.products.map(p=>[p.id,JSON.stringify(toRow(p))])),c:Object.fromEntries(S.categories.map((c,i)=>[c.id,JSON.stringify({id:c.id,name:c.name,image:c.image||null,position:i,parent_id:c.parent||null})])),s:JSON.stringify(S.settings)}},
 pill(t,cls){const p=$("#syncPill");if(p){p.textContent=t;p.className="syncpill "+(cls||"")}},
 /* supplier data lives in its own admin-only table (product_suppliers) and is merged into S.products here */
 async loadSup(st){let m={};st.suppliers=[];try{const[a,b]=await Promise.all([sb.from("product_suppliers").select("product_id,supplier_id,supplier_sku,cost_price,supplier_url,links,brand"),sb.from("suppliers").select("*").order("name")]);if(a.error)throw a.error;if(b.error)throw b.error;(a.data||[]).forEach(r=>m[r.product_id]=r);st.suppliers=b.data||[]}catch(e){console.warn("suppliers load failed",e&&e.message)}
@@ -3213,6 +3289,18 @@ async upload(dataUrl,prefix){
  const path=`${prefix}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.${ext}`;
  const{error}=await sb.storage.from("product-images").upload(path,blob,{contentType:blob.type||"image/jpeg",cacheControl:"31536000",upsert:false});
  if(error)throw error;return sb.storage.from("product-images").getPublicUrl(path).data.publicUrl},
+setName(k){const e=document.querySelector(`form[data-form="settings"] [name="${CSS.escape(k)}"]`),l=e&&e.closest("div")&&e.closest("div").querySelector("label");return l?l.textContent.trim():{filters:"характеристики товарів",heroImage:"фото банера",heroImageMobile:"фото банера для телефону",seoTitle:"SEO-заголовок головної",seoDescription:"SEO-опис головної"}[k]||k},
+/* only the changed keys go to the server; a key changed elsewhere meanwhile comes back in «conflicts» and the person decides */
+async saveSettings(now,was,snap){const ch={};new Set([...Object.keys(now),...Object.keys(was)]).forEach(k=>{if(JSON.stringify(now[k])!==JSON.stringify(was[k]))ch[k]=now[k]===undefined?null:now[k]});
+ const call=async(set,force)=>{const{data,error}=await sb.rpc("seller_save_settings",{p_set:set,p_was:Object.fromEntries(Object.keys(set).map(k=>[k,was[k]===undefined?null:was[k]])),p_force:force||[]});if(error)throw error;return data};
+ let d=await call(ch),c=d.conflicts||[];
+ if(c.length&&confirm("Це вже змінили в іншій вкладці або інший користувач: "+c.map(k=>this.setName(k)).join(", ")+".\n\nOK — записати ваш варіант. «Скасувати» — лишити той, що вже на сайті.")){d=await call(Object.fromEntries(c.map(k=>[k,ch[k]])),c);c=[]}
+ /* other keys saved elsewhere are taken from the answer; keys edited here during the request stay for the next flush */
+ const fresh=normalize({settings:d.data||{}}).settings,mine=S.settings;
+ for(const k of Object.keys(fresh))if(JSON.stringify(mine[k])===JSON.stringify(now[k]))mine[k]=fresh[k];
+ for(const k of Object.keys(mine))if(!(k in fresh)&&JSON.stringify(mine[k])===JSON.stringify(now[k]))delete mine[k];
+ snap.s=JSON.stringify(Object.fromEntries([...Object.keys(mine),...Object.keys(fresh).filter(k=>!(k in mine))].filter(k=>k in fresh).map(k=>[k,fresh[k]])));
+ toast(c.length?"Лишили новіший варіант: "+c.map(k=>this.setName(k)).join(", "):"Налаштування збережено ✓");if(c.length&&/^#\/admin\/settings\/?$/.test(location.hash))render()},
 async flush(){
  if(this.syncing){this.again=true;return}
  this.syncing=true;this.dirty=false;
@@ -3221,23 +3309,25 @@ async flush(){
   for(const c of S.categories)if(String(c.image||"").startsWith("data:"))c.image=await this.upload(c.image,"categories");
   if(String(S.settings.heroImage||"").startsWith("data:"))S.settings.heroImage=await this.upload(S.settings.heroImage,"site");
   if(String(S.settings.heroImageMobile||"").startsWith("data:"))S.settings.heroImageMobile=await this.upload(S.settings.heroImageMobile,"site");
-  const cats=S.categories.map((c,i)=>({id:c.id,name:c.name,image:c.image||null,position:i,parent_id:c.parent||null}));
-  const cUp=cats.filter(c=>this.synced.c[c.id]!==JSON.stringify(c));
-  if(cUp.length){const{error}=await sb.from("categories").upsert(cUp);if(error)throw error}
-  const rows=S.products.map(toRow);
-  const pNew=rows.filter(r=>!this.synced.p[r.id]);
+  /* everything is taken before the first request: edits made while saving are sent by the next flush */
+  const snap=this.snapOf(),was=this.synced,cats=S.categories.map((c,i)=>({id:c.id,name:c.name,image:c.image||null,position:i,parent_id:c.parent||null})),rows=S.products.map(toRow),sups=S.products.map(supRow),sets=JSON.parse(snap.s);
+  /* only changed fields are sent, so an old tab does not bring back the other ones */
+  const diff=(r,prev)=>{const w=JSON.parse(prev),ch={};for(const k in r)if(JSON.stringify(r[k])!==JSON.stringify(w[k]))ch[k]=r[k];return ch};
+  const cNew=cats.filter(c=>!was.c[c.id]);
+  if(cNew.length){const{error}=await sb.from("categories").upsert(cNew);if(error)throw error}
+  for(const c of cats){const prev=was.c[c.id];if(!prev||prev===JSON.stringify(c))continue;const{error}=await sb.from("categories").update(diff(c,prev)).eq("id",c.id);if(error)throw error}
+  const pNew=rows.filter(r=>!was.p[r.id]);
   if(pNew.length){const{error}=await sb.from("products").insert(pNew);if(error)throw error}
-  for(const r of rows){const prev=this.synced.p[r.id];if(!prev||prev===JSON.stringify(r))continue;
-   const was=JSON.parse(prev),ch={};for(const k in r)if(JSON.stringify(r[k])!==JSON.stringify(was[k]))ch[k]=r[k];
+  for(const r of rows){const prev=was.p[r.id];if(!prev||prev===JSON.stringify(r))continue;const ch=diff(r,prev);
    if(Object.keys(ch).length){const{error}=await sb.from("products").update(ch).eq("id",r.id);if(error)throw error}}
-  const sUp=S.products.map(supRow).filter(r=>{const prev=this.synced.sp[r.product_id];return prev!==JSON.stringify(r)&&(hasSup(r)||(prev&&hasSup(JSON.parse(prev))))});
-  if(sUp.length){const{error}=await sb.from("product_suppliers").upsert(sUp);if(error)throw error}
-  const pDel=Object.keys(this.synced.p).filter(id=>!S.products.some(p=>p.id===id));
+  const sg={};sups.forEach(r=>{const prev=was.sp[r.product_id];if(prev===JSON.stringify(r)||!(hasSup(r)||(prev&&hasSup(JSON.parse(prev)))))return;const row=prev&&hasSup(JSON.parse(prev))?{product_id:r.product_id,...diff(r,prev)}:r;(sg[Object.keys(row).join()]=sg[Object.keys(row).join()]||[]).push(row)});
+  for(const g of Object.values(sg)){const{error}=await sb.from("product_suppliers").upsert(g);if(error)throw error}
+  const pDel=Object.keys(was.p).filter(id=>!rows.some(p=>p.id===id));
   if(pDel.length){const{error}=await sb.from("products").delete().in("id",pDel);if(error)throw error}
-  const cDel=Object.keys(this.synced.c).filter(id=>!S.categories.some(c=>c.id===id));
+  const cDel=Object.keys(was.c).filter(id=>!cats.some(c=>c.id===id));
   if(cDel.length){const{error}=await sb.from("categories").delete().in("id",cDel);if(error)throw error}
-  if(JSON.stringify(S.settings)!==this.synced.s){const{error}=await sb.from("store_settings").update({data:S.settings}).eq("id",1);if(error)throw error}
-  this.snapshot();this.pill("✓ Усі зміни збережено","ok");
+  if(snap.s!==was.s)await this.saveSettings(sets,JSON.parse(was.s),snap);
+  this.synced=snap;this.pill("✓ Усі зміни збережено","ok");
  }catch(e){this.dirty=true;this.pill("⚠ Не збережено — повтор…","err");toast("⚠️ Не вдалося зберегти: "+(e.message||e));
   if(/JWT|aal|row-level|permission/i.test(e.message||"")){this.syncing=false;return this.check()}
   clearTimeout(this.tm);this.tm=setTimeout(()=>this.flush(),5000)}
@@ -3256,6 +3346,12 @@ addEventListener("beforeunload",e=>{if(window.Admin&&((Admin.pendIds&&Admin.pend
 function refreshAdminCatalog(){setTimeout(()=>Seller.refresh(),400)}
 setInterval(()=>{if(document.visibilityState==="visible")Seller.refresh()},60000);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")Seller.refresh()});
+
+/* a newer version of Seller Central was published while this tab stayed open → offer to reload (nothing is reloaded by itself) */
+(function(){let tag="";const look=async()=>{if(document.visibilityState!=="visible"||document.getElementById("newVer"))return;
+ try{const r=await fetch(location.pathname,{method:"HEAD",cache:"no-store"}),t=r.ok&&(r.headers.get("etag")||r.headers.get("last-modified"))||"";if(!t)return;if(!tag){tag=t;return}
+  if(t!==tag){const d=document.createElement("div");d.id="newVer";d.setAttribute("role","status");d.innerHTML='Кабінет оновлено. Збережіть зміни й оновіть сторінку. <button type="button" class="btn sm">Оновити</button>';d.querySelector("button").onclick=()=>location.reload();document.body.appendChild(d)}}catch(e){}};
+ look();setInterval(look,300000);document.addEventListener("visibilitychange",look)})();
 
 /* ===== Seller Central (seller/index.html): connection, router, events, boot ===== */
 function sbInit(){

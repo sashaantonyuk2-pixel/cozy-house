@@ -8,6 +8,7 @@ nav(cur){/* menu groups: daily work on top, analysis and system at the bottom; [
 wrap(cur,html){return `<div class="shell admin ${LS.get("navOff",false)?"navoff":""}">${this.nav(cur)}<div class="navrail"><button type="button" data-act="a:navToggle" title="Показати меню" aria-label="Показати меню" aria-controls="adminNav">☰</button></div><div>${html}</div></div>`},
 view(parts,q){const k=parts[1]||"";
  if(this.role()==="warehouse"&&(!k||k==="log")){location.hash="#/admin/orders";return""}
+ if(k==="settings"&&parts[2]==="templates")return this.wrap("settings",this.canTpl()?this.setTabs("tpl")+this.templates():this.noAccess());
  if(k&&!this.canPage(k))return this.wrap("",this.noAccess());
  if(k==="team"){location.hash="#/admin/settings/users";return""}
  if(k==="settings"&&parts[2]==="users")return this.wrap("settings",this.setTabs("users")+this.team());
@@ -36,6 +37,7 @@ after(parts){
  {const pf=document.querySelector('[data-form="product"]');this.edDirty=false;if(pf){pf.addEventListener("input",()=>this.edDirty=true);pf.addEventListener("change",()=>this.edDirty=true);const u=()=>this.marginInfo();pf.cost&&pf.cost.addEventListener("input",u);pf.price&&pf.price.addEventListener("input",u);u()}}
  const dz=$("#drop");if(dz){const fi=$("#imgFile");dz.addEventListener("dragover",e=>{e.preventDefault();dz.classList.add("over")});dz.addEventListener("dragleave",()=>dz.classList.remove("over"));dz.addEventListener("drop",e=>{e.preventDefault();dz.classList.remove("over");this.addFiles(e.dataTransfer.files)});fi.addEventListener("change",()=>{this.addFiles(fi.files);fi.value=""})}
  document.querySelectorAll("input[type=file][data-up]").forEach(inp=>inp.addEventListener("change",async()=>{const f=inp.files[0];if(!f)return;const up=inp.dataset.up,url=await toDataURL(f,up==="hero"?2400:up==="heroMobile"?1200:900);if(up==="hero")S.settings.heroImage=url;else if(up==="heroMobile")S.settings.heroImageMobile=url;else{const c=catOf(inp.dataset.up);if(c)c.image=url}save();render();toast("Фото оновлено")}));
+ {const sf=document.querySelector('form[data-form="settings"]');if(sf)sf._was=Object.fromEntries(Object.entries(S.settings).map(([k,v])=>[k,JSON.stringify(v)]))}
  const imp=$("#importFile");if(imp)imp.addEventListener("change",()=>this.importFile(imp.files[0]));
 },
 /* ---- stock alerts ---- */
@@ -164,6 +166,7 @@ submit(k,f){
  if(k==="finrates")return this.finRates(f);
  if(k==="fincats")return this.finCats(f);
  if(k==="ocosts")return this.costSave(f);
+ if(k==="tpl")return this.tplSave(f);
  if(k==="chlink")return this.chLink(f);
  if(k==="opur")return this.purSave(f);
  if(k==="oetamove")return this.etaMoveSubmit(f);
@@ -173,11 +176,18 @@ submit(k,f){
  if(k==="attrsave")return this.attrSubmit(f);
  if(k==="teaminv")return this.teamInvite(f);
  if(k==="catadd"){const n=f.name.value.trim().slice(0,80);if(!n)return;const par=f.parent&&catOf(f.parent.value)&&!catParent(catOf(f.parent.value))?f.parent.value:"";let id=translit(n)||uid();if(catOf(id))id+="-"+uid().slice(0,3);S.categories.push({id,name:n,image:"",parent:par});save();chrome();render();toast(par?"Підкатегорію додано":"Категорію додано");return}
- if(k==="settings"){delete S.settings.freeFrom;const fd=new FormData(f),NUM={shipStandard:12,shipExpress:25,returnDays:14},R={};let bad="";
+ if(k==="settings"){const fd=new FormData(f),NUM={shipStandard:12,shipExpress:25,returnDays:14},R={};let bad="";
   String(fd.get("taxRatesText")||"").split(/[\n;]+/).map(x=>x.trim()).filter(Boolean).forEach(x=>{const m=x.toUpperCase().match(/^([A-Z]{2})\s*[=:\s]\s*(\d+(?:[.,]\d+)?)\s*%?$/);const r=m&&+m[2].replace(",",".");if(!m||r>20)bad=bad||x;else R[m[1]]=r});
   if(bad){const t=f.querySelector("[name=taxRatesText]");t&&t.focus();return toast("⚠️ Не зрозумів рядок податку «"+bad+"». Формат: FL=7 (до 20%). Нічого не збережено.")}
-  for(const[key,v]of fd.entries()){if(key==="taxRatesText")continue;if(key in NUM){const n=Number(String(v).replace(",","."));S.settings[key]=v===""||isNaN(n)||n<0?NUM[key]:n}else if(key==="expressOn"||key==="taxShipping"||key==="paymentsOn")S.settings[key]=v==="1";else S.settings[key]=String(v)}
-  S.settings.taxRates=R;save();chrome();toast("Налаштування збережено ✓");return}
+  /* only the fields changed in this form: the rest may have been changed elsewhere since the page was opened */
+  /* a checkbox goes with a hidden «0» of the same name, the last sent value wins */
+  const el=n=>f.elements[n],of=n=>[...f.elements].filter(x=>x.name===n),last=a=>a.length?a[a.length-1]:"",base=n=>last(of(n).map(x=>x.tagName==="SELECT"?([...x.options].find(o=>o.defaultSelected)||x.options[0]||{}).value:x.type==="checkbox"?(x.defaultChecked?x.value:null):x.defaultValue).filter(x=>x!=null)),nl=x=>String(x).replace(/\r\n/g,"\n"),ch=n=>nl(last(fd.getAll(n)))!==nl(base(n));
+  const was=f._was||{},gone=[];for(const key of new Set(fd.keys()))if(key!=="taxRatesText"&&ch(key)&&key in was&&JSON.stringify(S.settings[key])!==was[key])gone.push(key);
+  if(gone.length&&!confirm("Поки ви редагували, це вже змінили в іншій вкладці або інший користувач: "+gone.map(x=>Seller.setName(x)).join(", ")+".\n\nOK — записати ваш варіант. «Скасувати» — нічого не зберігати (сторінку можна оновити й побачити новий текст)."))return;
+  for(const[key,v]of fd.entries()){if(key==="taxRatesText"||!ch(key))continue;if(key in NUM){const n=Number(String(v).replace(",","."));S.settings[key]=v===""||isNaN(n)||n<0?NUM[key]:n}else if(key==="expressOn"||key==="taxShipping"||key==="paymentsOn")S.settings[key]=v==="1";else S.settings[key]=String(v)}
+  if(el("taxRatesText")&&ch("taxRatesText"))S.settings.taxRates=R;
+  [...f.elements].forEach(x=>{if(!x.name)return;if(x.tagName==="SELECT")[...x.options].forEach(o=>o.defaultSelected=o.selected);else if(x.type==="checkbox"||x.type==="radio")x.defaultChecked=x.checked;else if(x.type!=="file"&&x.type!=="hidden")x.defaultValue=x.value});f._was=Object.fromEntries(Object.entries(S.settings).map(([k,v])=>[k,JSON.stringify(v)]));
+  save();chrome();toast("Зберігаю налаштування…");return}
  if(k==="product"){const fd=new FormData(f);const name=String(fd.get("name")).trim(),price=fd.get("price");
   f.name.style.borderColor=name?"":"#c0563a";f.price.style.borderColor=price!==""?"":"#c0563a";
   if(!name||price===""){$("#pErr").innerHTML='<div class="note" style="margin-bottom:10px">Вкажіть назву й ціну</div>';return}

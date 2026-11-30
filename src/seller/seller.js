@@ -22,7 +22,7 @@ async check(msg){
  sessionStorage.removeItem("teamCode");this.role=adm.role||"owner";
  const{data:aal}=await sb.auth.mfa.getAuthenticatorAssuranceLevel();
  if(aal&&aal.currentLevel==="aal2"){
-  try{S=await this.loadSup(await fetchCatalog());this.snapshot();this.state="ready";LS.set("noTrack",true);this.chrome();if(!/^#\/admin/.test(location.hash))location.hash="#/admin";else render()}
+  try{S=await this.loadSup(await fetchCatalog());this.snapshot();await Admin.tplLoad();this.state="ready";LS.set("noTrack",true);this.chrome();if(!/^#\/admin/.test(location.hash))location.hash="#/admin";else render()}
   catch(e){this.state="error";this.msg=e.message;this.render0()}
   return}
  const{data:f}=await sb.auth.mfa.listFactors();
@@ -81,7 +81,8 @@ async signOut(msg){
  if(this.dirty||this.syncing){try{await this.flush()}catch(e){}}
  try{await sb.auth.signOut()}catch(e){}S=normalize(demoState());this.state="login";this.msg=typeof msg==="string"?msg:"";this.synced=null;location.hash="#/";this.render0()},
 /* ---- sync S → database ---- */
-snapshot(){this.synced={sp:Object.fromEntries(S.products.map(p=>[p.id,JSON.stringify(supRow(p))])),p:Object.fromEntries(S.products.map(p=>[p.id,JSON.stringify(toRow(p))])),c:Object.fromEntries(S.categories.map((c,i)=>[c.id,JSON.stringify({id:c.id,name:c.name,image:c.image||null,position:i,parent_id:c.parent||null})])),s:JSON.stringify(S.settings)}},
+snapshot(){this.synced=this.snapOf()},
+snapOf(){return{sp:Object.fromEntries(S.products.map(p=>[p.id,JSON.stringify(supRow(p))])),p:Object.fromEntries(S.products.map(p=>[p.id,JSON.stringify(toRow(p))])),c:Object.fromEntries(S.categories.map((c,i)=>[c.id,JSON.stringify({id:c.id,name:c.name,image:c.image||null,position:i,parent_id:c.parent||null})])),s:JSON.stringify(S.settings)}},
 pill(t,cls){const p=$("#syncPill");if(p){p.textContent=t;p.className="syncpill "+(cls||"")}},
 /* supplier data lives in its own admin-only table (product_suppliers) and is merged into S.products here */
 async loadSup(st){let m={};st.suppliers=[];try{const[a,b]=await Promise.all([sb.from("product_suppliers").select("product_id,supplier_id,supplier_sku,cost_price,supplier_url,links,brand"),sb.from("suppliers").select("*").order("name")]);if(a.error)throw a.error;if(b.error)throw b.error;(a.data||[]).forEach(r=>m[r.product_id]=r);st.suppliers=b.data||[]}catch(e){console.warn("suppliers load failed",e&&e.message)}
@@ -92,6 +93,18 @@ async upload(dataUrl,prefix){
  const path=`${prefix}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.${ext}`;
  const{error}=await sb.storage.from("product-images").upload(path,blob,{contentType:blob.type||"image/jpeg",cacheControl:"31536000",upsert:false});
  if(error)throw error;return sb.storage.from("product-images").getPublicUrl(path).data.publicUrl},
+setName(k){const e=document.querySelector(`form[data-form="settings"] [name="${CSS.escape(k)}"]`),l=e&&e.closest("div")&&e.closest("div").querySelector("label");return l?l.textContent.trim():{filters:"характеристики товарів",heroImage:"фото банера",heroImageMobile:"фото банера для телефону",seoTitle:"SEO-заголовок головної",seoDescription:"SEO-опис головної"}[k]||k},
+/* only the changed keys go to the server; a key changed elsewhere meanwhile comes back in «conflicts» and the person decides */
+async saveSettings(now,was,snap){const ch={};new Set([...Object.keys(now),...Object.keys(was)]).forEach(k=>{if(JSON.stringify(now[k])!==JSON.stringify(was[k]))ch[k]=now[k]===undefined?null:now[k]});
+ const call=async(set,force)=>{const{data,error}=await sb.rpc("seller_save_settings",{p_set:set,p_was:Object.fromEntries(Object.keys(set).map(k=>[k,was[k]===undefined?null:was[k]])),p_force:force||[]});if(error)throw error;return data};
+ let d=await call(ch),c=d.conflicts||[];
+ if(c.length&&confirm("Це вже змінили в іншій вкладці або інший користувач: "+c.map(k=>this.setName(k)).join(", ")+".\n\nOK — записати ваш варіант. «Скасувати» — лишити той, що вже на сайті.")){d=await call(Object.fromEntries(c.map(k=>[k,ch[k]])),c);c=[]}
+ /* other keys saved elsewhere are taken from the answer; keys edited here during the request stay for the next flush */
+ const fresh=normalize({settings:d.data||{}}).settings,mine=S.settings;
+ for(const k of Object.keys(fresh))if(JSON.stringify(mine[k])===JSON.stringify(now[k]))mine[k]=fresh[k];
+ for(const k of Object.keys(mine))if(!(k in fresh)&&JSON.stringify(mine[k])===JSON.stringify(now[k]))delete mine[k];
+ snap.s=JSON.stringify(Object.fromEntries([...Object.keys(mine),...Object.keys(fresh).filter(k=>!(k in mine))].filter(k=>k in fresh).map(k=>[k,fresh[k]])));
+ toast(c.length?"Лишили новіший варіант: "+c.map(k=>this.setName(k)).join(", "):"Налаштування збережено ✓");if(c.length&&/^#\/admin\/settings\/?$/.test(location.hash))render()},
 async flush(){
  if(this.syncing){this.again=true;return}
  this.syncing=true;this.dirty=false;
@@ -100,23 +113,25 @@ async flush(){
   for(const c of S.categories)if(String(c.image||"").startsWith("data:"))c.image=await this.upload(c.image,"categories");
   if(String(S.settings.heroImage||"").startsWith("data:"))S.settings.heroImage=await this.upload(S.settings.heroImage,"site");
   if(String(S.settings.heroImageMobile||"").startsWith("data:"))S.settings.heroImageMobile=await this.upload(S.settings.heroImageMobile,"site");
-  const cats=S.categories.map((c,i)=>({id:c.id,name:c.name,image:c.image||null,position:i,parent_id:c.parent||null}));
-  const cUp=cats.filter(c=>this.synced.c[c.id]!==JSON.stringify(c));
-  if(cUp.length){const{error}=await sb.from("categories").upsert(cUp);if(error)throw error}
-  const rows=S.products.map(toRow);
-  const pNew=rows.filter(r=>!this.synced.p[r.id]);
+  /* everything is taken before the first request: edits made while saving are sent by the next flush */
+  const snap=this.snapOf(),was=this.synced,cats=S.categories.map((c,i)=>({id:c.id,name:c.name,image:c.image||null,position:i,parent_id:c.parent||null})),rows=S.products.map(toRow),sups=S.products.map(supRow),sets=JSON.parse(snap.s);
+  /* only changed fields are sent, so an old tab does not bring back the other ones */
+  const diff=(r,prev)=>{const w=JSON.parse(prev),ch={};for(const k in r)if(JSON.stringify(r[k])!==JSON.stringify(w[k]))ch[k]=r[k];return ch};
+  const cNew=cats.filter(c=>!was.c[c.id]);
+  if(cNew.length){const{error}=await sb.from("categories").upsert(cNew);if(error)throw error}
+  for(const c of cats){const prev=was.c[c.id];if(!prev||prev===JSON.stringify(c))continue;const{error}=await sb.from("categories").update(diff(c,prev)).eq("id",c.id);if(error)throw error}
+  const pNew=rows.filter(r=>!was.p[r.id]);
   if(pNew.length){const{error}=await sb.from("products").insert(pNew);if(error)throw error}
-  for(const r of rows){const prev=this.synced.p[r.id];if(!prev||prev===JSON.stringify(r))continue;
-   const was=JSON.parse(prev),ch={};for(const k in r)if(JSON.stringify(r[k])!==JSON.stringify(was[k]))ch[k]=r[k];
+  for(const r of rows){const prev=was.p[r.id];if(!prev||prev===JSON.stringify(r))continue;const ch=diff(r,prev);
    if(Object.keys(ch).length){const{error}=await sb.from("products").update(ch).eq("id",r.id);if(error)throw error}}
-  const sUp=S.products.map(supRow).filter(r=>{const prev=this.synced.sp[r.product_id];return prev!==JSON.stringify(r)&&(hasSup(r)||(prev&&hasSup(JSON.parse(prev))))});
-  if(sUp.length){const{error}=await sb.from("product_suppliers").upsert(sUp);if(error)throw error}
-  const pDel=Object.keys(this.synced.p).filter(id=>!S.products.some(p=>p.id===id));
+  const sg={};sups.forEach(r=>{const prev=was.sp[r.product_id];if(prev===JSON.stringify(r)||!(hasSup(r)||(prev&&hasSup(JSON.parse(prev)))))return;const row=prev&&hasSup(JSON.parse(prev))?{product_id:r.product_id,...diff(r,prev)}:r;(sg[Object.keys(row).join()]=sg[Object.keys(row).join()]||[]).push(row)});
+  for(const g of Object.values(sg)){const{error}=await sb.from("product_suppliers").upsert(g);if(error)throw error}
+  const pDel=Object.keys(was.p).filter(id=>!rows.some(p=>p.id===id));
   if(pDel.length){const{error}=await sb.from("products").delete().in("id",pDel);if(error)throw error}
-  const cDel=Object.keys(this.synced.c).filter(id=>!S.categories.some(c=>c.id===id));
+  const cDel=Object.keys(was.c).filter(id=>!cats.some(c=>c.id===id));
   if(cDel.length){const{error}=await sb.from("categories").delete().in("id",cDel);if(error)throw error}
-  if(JSON.stringify(S.settings)!==this.synced.s){const{error}=await sb.from("store_settings").update({data:S.settings}).eq("id",1);if(error)throw error}
-  this.snapshot();this.pill("✓ Усі зміни збережено","ok");
+  if(snap.s!==was.s)await this.saveSettings(sets,JSON.parse(was.s),snap);
+  this.synced=snap;this.pill("✓ Усі зміни збережено","ok");
  }catch(e){this.dirty=true;this.pill("⚠ Не збережено — повтор…","err");toast("⚠️ Не вдалося зберегти: "+(e.message||e));
   if(/JWT|aal|row-level|permission/i.test(e.message||"")){this.syncing=false;return this.check()}
   clearTimeout(this.tm);this.tm=setTimeout(()=>this.flush(),5000)}
@@ -135,3 +150,9 @@ addEventListener("beforeunload",e=>{if(window.Admin&&((Admin.pendIds&&Admin.pend
 function refreshAdminCatalog(){setTimeout(()=>Seller.refresh(),400)}
 setInterval(()=>{if(document.visibilityState==="visible")Seller.refresh()},60000);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")Seller.refresh()});
+
+/* a newer version of Seller Central was published while this tab stayed open → offer to reload (nothing is reloaded by itself) */
+(function(){let tag="";const look=async()=>{if(document.visibilityState!=="visible"||document.getElementById("newVer"))return;
+ try{const r=await fetch(location.pathname,{method:"HEAD",cache:"no-store"}),t=r.ok&&(r.headers.get("etag")||r.headers.get("last-modified"))||"";if(!t)return;if(!tag){tag=t;return}
+  if(t!==tag){const d=document.createElement("div");d.id="newVer";d.setAttribute("role","status");d.innerHTML='Кабінет оновлено. Збережіть зміни й оновіть сторінку. <button type="button" class="btn sm">Оновити</button>';d.querySelector("button").onclick=()=>location.reload();document.body.appendChild(d)}}catch(e){}};
+ look();setInterval(look,300000);document.addEventListener("visibilitychange",look)})();
