@@ -507,7 +507,7 @@ const fmtDay=s=>{if(!s)return"";const[y,m,d]=String(s).slice(0,10).split("-").ma
 function payLine(o){const k=o.payment_status;if(!k||o.status==="cancelled")return"";return k==="unpaid"?"":k==="paid"?`<div class="otrk-pay paid">💳 Payment received — thank you!</div>`:`<div class="otrk-pay">💳 ${k==="refunded"?"Refunded":"Partially refunded"}. Refunds can take 5–10 business days to appear.</div>`}
 function orderTracker(o){
  if(o.status==="cancelled"||o.status==="returned")return payLine(o)+ `<div class="otrk-off">${o.status==="cancelled"?"This order was cancelled."+(["paid","partially_refunded"].includes(o.payment_status)?" Your payment will be refunded to the original payment method within 5 business days.":""):"This order was returned."}${o.status==="returned"?" Your refund is being processed.":""}</div>`;
- const steps=[["new",o.status==="new"?"Pending":"Ordered"],["confirmed","Unshipped"],["shipped","Shipped"],["completed","Delivered"]],paid=["paid","partially_refunded"].includes(o.payment_status);
+ const steps=[["new","Order received"],["confirmed","Preparing"],["shipped","Shipped"],["completed","Delivered"]],paid=["paid","partially_refunded"].includes(o.payment_status);
  const P=o.shipments||[],part=o.status==="confirmed"&&P.length>0;
  const idx=o.status==="completed"?3:o.status==="shipped"||part?2:o.status==="new"?0:1;
  const tu=o.tracking_number?trackUrl(o.carrier,o.tracking_number):"";

@@ -53,16 +53,16 @@ const RET_SHORT={requested:"Return requested",approved:"Return approved",receive
 const liveQty=i=>Math.max((+i.qty||0)-(+i.cancelled_qty||0),0);
 const isPartShip=o=>o.status==="confirmed"&&(o.shipments||[]).length>0;
 function oCancNote(i){return +i.cancelled_qty?`<span class="ocancel small">✕ ${liveQty(i)?`${+i.cancelled_qty} cancelled`:"Cancelled"} · ${esc(String(i.cancel_reason||"Out of stock").toLowerCase())}</span>`:""}
-/* order status as shown to the customer (Amazon-style): Pending · Unshipped · Shipped · Delivered · Cancelled · Returned */
+/* order status as shown to the customer in plain words: Order received · Preparing · Partially shipped · Shipped · Delayed · Delivered · Cancelled · Returned */
 function oStatus(o){
- if(o.status==="cancelled")return{k:"off",pill:"Cancelled",head:"Order cancelled",desc:"This order was cancelled."};
+ if(o.status==="cancelled")return{k:"off",pill:"Cancelled",head:"Order cancelled",sub:["paid","partially_refunded"].includes(o.payment_status)?"Refund within 5 business days":o.payment_status==="refunded"?"Refund issued":"",desc:"This order was cancelled."};
  if(o.status==="returned")return{k:"off",pill:"Returned",head:"Order returned",desc:"Your return was processed."};
- if(o.status==="completed")return{k:"del",pill:"Delivered",head:o.delivered_at?fmtDate(o.delivered_at):"Delivered",sub:canReturn(o)?"Returns open until "+fmtDate(retWindow(o).until):"",desc:"Your order was delivered."};
- if(o.status==="shipped"&&o.delayed_at)return{k:"late",pill:"Shipped",head:o.delivery_eta?"Delayed — now arriving "+fmtDay(o.delivery_eta):"Delayed",sub:o.delay_reason||"",desc:"Your order is on its way."};
+ if(o.status==="completed")return{k:"del",pill:"Delivered",head:o.delivered_at?"Delivered "+fmtDate(o.delivered_at):"Delivered",sub:canReturn(o)?"Returns open until "+fmtDate(retWindow(o).until):"",desc:"Your order was delivered."};
+ if(o.status==="shipped"&&o.delayed_at)return{k:"late",pill:"Delayed",head:o.delivery_eta?"Now arriving "+fmtDay(o.delivery_eta):"Your delivery is running late",sub:o.delay_reason||"",desc:"Your order is on its way."};
  if(o.status==="shipped")return{k:"ship",pill:"Shipped",head:o.delivery_eta?"Arriving "+fmtDay(o.delivery_eta):"On its way",desc:"Your order is on its way."};
  if(isPartShip(o))return{k:"ship",pill:"Partially shipped",head:`${o.shipments.length} package${o.shipments.length>1?"s":""} on the way`,sub:"The rest ships separately",desc:"Part of your order has shipped; the remaining items will ship separately."};
- if(o.status==="new")return{k:"new",pill:"Pending",head:"Order received",sub:"We’ll confirm it shortly",desc:"We’ve received your order and will confirm it shortly."};
- return{k:"prep",pill:"Unshipped",head:o.delivery_eta?"Preparing · arriving "+fmtDay(o.delivery_eta):"We’re preparing your order",desc:"Your order is ready for processing and will ship soon."}}
+ if(o.status==="new")return{k:"new",pill:"Order received",head:"We’ll confirm it shortly",desc:"We’ve received your order and will confirm it shortly."};
+ return{k:"prep",pill:"Preparing",head:"We’re getting your order ready",sub:o.delivery_eta?"Arriving "+fmtDay(o.delivery_eta):"",desc:"Your order is confirmed and will ship soon."}}
 function oBar(o,inList){const c=o.customer||{};return `<div class="ocbar"><div><small>Order placed</small>${fmtDate(o.created_at)}</div><div><small>Total</small>${money(o.total)}</div>
  ${c.name?`<div class="ocship"><small>Ship to</small><details class="ocaddr"><summary>${esc(c.name)}</summary><div>${esc(c.name)}<br>${esc(c.address||"")}<br>${esc([c.city,[c.state,c.zip].filter(Boolean).join(" ")].filter(Boolean).join(", "))}<br>United States</div></details></div>`:"<div></div>"}
  <div class="ocno"><small>Order # ${esc(o.order_no)}</small>${inList?`<a href="${oUrl(o)}">View order details</a>`:""}${inList&&o.status!=="cancelled"?`<span aria-hidden="true"> · </span><a href="#/account/invoice/${encodeURIComponent(o.order_no)}">Invoice</a>`:""}</div></div>`}
