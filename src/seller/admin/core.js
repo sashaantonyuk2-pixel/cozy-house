@@ -84,7 +84,7 @@ click(a,el,e){const id=el.dataset.id;const need=()=>{if(!this.sel.size){toast("�
  optadd:()=>{if(document.querySelectorAll("#opts .specrow").length>=5)return toast("Максимум 5 параметрів");$("#opts").insertAdjacentHTML("beforeend",this.optRow({name:"",values:[]}))},
  optdel:()=>el.closest(".specrow").remove(),
  chatstatus:()=>{const v=el.dataset.v;sb.from("chat_threads").update({status:v}).eq("id",id).then(({error})=>{if(error)return toast("⚠️ "+error.message);toast(v==="closed"?"Розмову закрито":"Розмову відкрито");this.chatSig="";this.fillChat(id)})},
- chatdel:()=>{if(!confirm("Видалити розмову разом з усіма повідомленнями? Це не можна скасувати."))return;sb.from("chat_threads").delete().eq("id",id).then(({error})=>{if(error)return toast("⚠️ "+error.message);toast("Розмову видалено");location.hash="#/admin/chat"})},
+ chatdel:()=>{if(!confirm("Видалити розмову разом з усіма повідомленнями? Це не можна скасувати."))return;sb.from("chat_threads").delete().eq("id",id).then(({error})=>{if(error)return toast("⚠️ "+error.message);toast("Розмову видалено");location.hash=this.chHref({t:""})})},
  opaid:()=>{const o=this.ordersData.find(x=>x.id===+id);if(!o)return;this.orderUpdate(+id,{...(o.status==="new"?{status:"confirmed"}:{}),payment_status:"paid",paid_amount:+o.total,paid_at:new Date().toISOString(),payment_method:o.payment_method||null},"Позначено оплаченим ✓")},
  oaddrEdit:()=>{const f=$('[data-form="oaddr"]');if(f){f.hidden=!f.hidden;if(!f.hidden)f.querySelector("input").focus()}},
  ocopy:()=>copy(el.dataset.text||""),
@@ -164,6 +164,7 @@ submit(k,f){
  if(k==="finrates")return this.finRates(f);
  if(k==="fincats")return this.finCats(f);
  if(k==="ocosts")return this.costSave(f);
+ if(k==="chlink")return this.chLink(f);
  if(k==="oetamove")return this.etaMoveSubmit(f);
  if(k==="tgToken"){const tok=f.token.value.trim();const b=f.querySelector("button");b.disabled=true;sb.rpc("seller_set_telegram_token",{token:tok}).then(({data,error})=>{b.disabled=false;if(!error&&data==="same"){f.reset();toast("Цей токен уже збережено — підключення не змінилось");Admin.tgStatus();return}if(error)return toast(/BAD_TOKEN/.test(error.message)?"⚠️ Це не схоже на токен бота. Скопіюйте його з @BotFather повністю.":"⚠️ "+error.message);f.reset();toast("Токен збережено. Тепер крок 3.");Admin.tgStatus()});return}
  if(k==="aprodfilter"){const fd=new FormData(f),n=new URLSearchParams();fd.get("q")&&n.set("q",fd.get("q"));fd.get("cat")&&n.set("cat",fd.get("cat"));fd.get("sup")&&n.set("sup",fd.get("sup"));const cs=new URLSearchParams(location.hash.split("?")[1]||"").get("stock");cs&&n.set("stock",cs);const so=fd.get("sort");so&&so!==(cs?"stock":"new")&&n.set("sort",so);location.hash="#/admin/products"+(n.toString()?"?"+n:"");return}
