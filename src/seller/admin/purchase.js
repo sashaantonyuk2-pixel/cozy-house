@@ -30,7 +30,7 @@ itemsPanel(o){const can=["new","confirmed"].includes(o.status)&&this.multi(o),cm
  const rows=items.map((x,i)=>{const p=prod(x.id),live=this.liveQ(x),cq=+x.cancelled_qty||0,sq=this.shipQ(o,i),rem=this.remQ(o,i),pk=(o.shipments||[]).filter(s=>(s.items||[]).some(l=>+l.i===i)).map(s=>s.n);
   return `<div class="oit"><div class="oline ${cm?"osel":""} ${live===0?"ocanc":""}">${cm?`<span class="ocheck">${rem?`<input type="checkbox" name="ci" value="${i}" data-ach="ocisel" aria-label="Вибрати «${esc(x.name)}»">`:""}</span>`:""}
   <img src="${esc(p?img0(p):"")}" alt=""><div><b>${p?`<a class="textlink" href="#/admin/product/${p.id}">${esc(x.name)}</a>`:esc(x.name)}</b>${x.opt?`<div class="small">${esc(optStr(x.opt,p))}</div>`:""}
-  <div class="small muted">${x.sku?"SKU "+esc(x.sku)+" · ":""}на складі: ${p&&p.stock!=null?+p.stock:"—"}</div>
+  ${Array.isArray(x.lead)?`<div class="small"><span class="ptag w">🎨 на замовлення: ${leadTxt(x.lead.map(Number),true)}</span></div>`:""}<div class="small muted">${x.sku?"SKU "+esc(x.sku)+" · ":""}на складі: ${p&&p.stock!=null?+p.stock:"—"}</div>
   ${cq?`<div class="small ocnote">✕ Скасовано ${cq} шт. · ${esc(this.creasonUa(x.cancel_reason))}</div>`:""}
   ${pk.length?`<div class="small opkg">📦 ${pk.map(n=>"посилка "+n).join(", ")}${sq<live?` · відправлено ${sq} з ${live}`:""}</div>`:""}
   ${cm&&rem>1?`<label class="small ociq">Скасувати шт.: <input type="number" class="field" name="cq_${i}" min="1" max="${rem}" value="${rem}"></label>`:""}</div>

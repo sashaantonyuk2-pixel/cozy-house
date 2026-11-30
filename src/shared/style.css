@@ -1155,3 +1155,7 @@ form.setlist.stack{gap:10px}
 @media(max-width:700px){.lnkrow{flex-wrap:wrap}.lnkrow [name=ln]{flex:1 1 100%}}
 .onote{background:#fbfaf6;border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:0 0 10px;font-size:13.5px;white-space:pre-line}
 .pbrand{font-size:14px;color:var(--muted);margin:0 0 6px}.pbrand a{color:var(--forest);font-weight:600}.pbrand a:hover{text-decoration:underline}
+
+/* made to order */
+.mto{display:block;background:#fbf6ec;color:#7a4d08;border-radius:10px;padding:8px 12px;font-size:14px;margin:8px 0}.mto.small{font-size:13px;margin:10px 0}.cmto{font-size:12px;color:#8a5a0b;margin-top:4px}.optline.mtol{color:#8a5a0b}
+.leadrow{display:flex;gap:6px;align-items:center;margin-top:8px;font-size:13.5px}.leadrow[hidden]{display:none}.leadrow .field{padding:6px 8px}.leadrow input.field{width:52px;text-align:center}.leadrow select.field{flex:1;min-width:0;width:auto;padding-right:24px}

@@ -8,6 +8,12 @@
 
 <!-- NEW ENTRIES BELOW -->
 
+### 30.11.2026 — Термін виготовлення (made to order)
+- Картка товару: «Виготовляється на замовлення» і термін (тижні або робочі дні); Excel: Make days min / max.
+- Сайт: «Made to order · ships in 2–3 weeks» на сторінці товару, у швидкому перегляді, каталозі, кошику й оформленні; у замовленні покупця й «Track your order». Для Google — MadeToOrder.
+- Кабінет: «Відправити до», орієнтовна доставка й тексти листів рахуються за найдовшим терміном невідправлених товарів; біля товару позначка «на замовлення». Термін фіксується в замовленні на момент покупки.
+- Supabase: `products.lead_min / lead_max`, `quote_order` (item.lead), `track_order`; міграція `product_make_time`. Налаштування `deliveryText`: додано речення про вироби на замовлення.
+
 ### 30.11.2026 — Нова категорія «Handmade & Custom Art»
 - Supabase `categories`: «Handmade & Custom Art» з підкатегоріями «Custom Paintings» і «Handwoven Decor» (без фото, у кінці списку).
 

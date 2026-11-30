@@ -408,3 +408,9 @@ end $$;
 revoke execute on function public.seller_ship_package(bigint, jsonb, text, text, date) from public, anon;
 grant execute on function public.seller_ship_package(bigint, jsonb, text, text, date) to authenticated;
 -- track_order() also returns 'shipments' and, per item, 'cancelled_qty' / 'cancel_reason'.
+
+-- Make time (migration product_make_time, 30.11.2026): products.lead_min / lead_max in business days (made-to-order products);
+-- private.quote_order() copies it into the order item as "lead": [min, max]; track_order() returns it too.
+alter table public.products add column if not exists lead_min int;
+alter table public.products add column if not exists lead_max int;
+alter table public.products add constraint products_lead_check check ((lead_min is null and lead_max is null) or (lead_min between 1 and 120 and lead_max between 1 and 120 and lead_min <= lead_max));
