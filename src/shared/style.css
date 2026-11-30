@@ -1102,3 +1102,12 @@ form.setlist.stack{gap:10px}
 .finexp{border:0!important;border-radius:0!important}.fincat{display:flex;gap:8px;margin-bottom:6px;max-width:420px}
 .costh{font-size:12px;font-weight:700;color:#566258;margin:10px 0 2px}.costline{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:3px 0;font-size:13.5px}.costline>span:first-child{min-width:0}.costline .field{width:96px;flex:none;padding:5px 8px;text-align:right}.costline .field[name=exn]{width:auto;flex:1;text-align:left}.costin{display:flex;gap:4px;align-items:center}.costline .field.invalid{border-color:#b0442c}
 .ordgrid>*{min-width:0}
+
+/* Витрати → По замовленнях */
+.finsw{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}.finsw a{text-decoration:none}
+.fcbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:12px 16px}.fcbar .search{flex:1 1 240px;max-width:420px}
+.fct .fcrow{cursor:pointer}.admin .tablewrap .fct tr.fcrow>td{white-space:nowrap;vertical-align:middle;border-bottom:1px solid #c8cdcd;font-variant-numeric:tabular-nums}.admin .tablewrap .fct tr.fcrow.open>td{border-bottom-color:#eeeee9;background:#fafaf8}
+.fct td.fcitems{width:100%;max-width:0;min-width:120px;overflow:hidden;text-overflow:ellipsis}
+.fcmiss{color:#a0620f;font-weight:700}.fcdet>td{background:#fff}.fcbox{max-width:560px;padding:4px 0 10px 34px}.fcbox>h2{display:none}
+@media(max-width:760px){.fcbox{padding-left:0}.finform label,.finform label.w{flex:1 1 100%;min-width:0}}
+.shopbar.fcbar{margin-bottom:0}.finadd .check{white-space:normal;max-width:100%}

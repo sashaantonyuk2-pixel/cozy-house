@@ -27,7 +27,7 @@ view(parts,q){const k=parts[1]||"";
  if(k==="seo")return this.wrap("seo",this.seo(q));
  if(k==="chat")return this.wrap("chat",this.chat(q));
  if(k==="returns")return this.wrap("returns",this.returns(q));
- if(k==="analytics"&&(parts[2]==="profit"||parts[2]==="expenses"))return this.wrap("analytics",!this.isOwner()?this.noAccess():parts[2]==="profit"?this.profit():this.expensesPage());
+ if(k==="analytics"&&(parts[2]==="profit"||parts[2]==="expenses"))return this.wrap("analytics",!this.isOwner()?this.noAccess():parts[2]==="profit"?this.profit():this.expensesPage(parts[3]==="orders"));
  if(k==="analytics")return this.wrap("analytics",this.analytics());
  if(k==="suppliers")return this.wrap("suppliers",this.suppliers(q));
  if(k==="supplier")return this.wrap("suppliers",this.supplierEdit(parts[2]));
