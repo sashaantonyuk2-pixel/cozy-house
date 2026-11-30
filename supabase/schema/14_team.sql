@@ -171,3 +171,21 @@ do $$ declare f text; begin
   end loop;
 end $$;
 revoke all on function private.team_log(text,text,jsonb) from public, anon, authenticated;
+
+-- store settings: the manager may change only product characteristics (filters) and home page SEO; everything else keeps its
+-- old value (kept silently, not refused: Seller Central always sends the whole settings object). Owner and service role: no limits.
+-- Migration: settings_owner_guard (30.11.2026)
+create or replace function private.settings_guard() returns trigger
+language plpgsql security definer set search_path to '' as $$
+begin
+  if (select auth.uid()) is not null and not private.is_owner() then
+    new.id := old.id;
+    new.data := old.data || coalesce((
+      select jsonb_object_agg(e.key, e.value)
+        from jsonb_each(case when jsonb_typeof(new.data) = 'object' then new.data else '{}'::jsonb end) e
+       where e.key in ('filters', 'seoTitle', 'seoDescription')), '{}'::jsonb);
+  end if;
+  return new;
+end $$;
+revoke all on function private.settings_guard() from public, anon, authenticated;
+create trigger settings_owner_guard before update on public.store_settings for each row execute function private.settings_guard();
