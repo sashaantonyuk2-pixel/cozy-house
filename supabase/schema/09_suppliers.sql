@@ -88,3 +88,8 @@ create policy "Admins delete suppliers" on public.product_suppliers as permissiv
 revoke all on public.product_suppliers from anon, authenticated;
 grant select, insert, update, delete on public.product_suppliers to authenticated;
 create trigger product_suppliers_updated_at before update on public.product_suppliers for each row execute function public.set_updated_at();
+
+-- Brand (migration product_brand, 30.11.2026): products.brand is public and filled only when the brand is shown on the site;
+-- the brand itself (also a hidden one) is in product_suppliers.brand (owner and manager only).
+alter table public.products add column if not exists brand text check (char_length(brand) <= 60);
+alter table public.product_suppliers add column if not exists brand text check (char_length(brand) <= 60);
