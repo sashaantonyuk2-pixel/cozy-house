@@ -80,7 +80,7 @@ orderSubmit(k,f){const id=+f.dataset.id,o=this.ordersData.find(x=>x.id===id);if(
   if(st&&!/^[A-Z]{2}$/.test(st))return toast("Штат — 2 літери, напр. TX");if(zip&&!/^\d{5}(-\d{4})?$/.test(zip))return toast("ZIP — 5 цифр");
   const c={...(o.customer||{}),name:String(fd.name).trim(),email:String(fd.email).trim().toLowerCase(),phone:String(fd.phone).trim(),address:String(fd.address).trim(),city:String(fd.city).trim(),state:st,zip};
   return this.orderUpdate(id,{customer:c},"Адресу оновлено ✓")}},
-/* ---- orders list: server pages of 20, period, status filter with counts, sort, search; rows coloured by status ---- */
+/* ---- orders list: server pages of 20, period, status filter with counts, search, always newest first; rows coloured by status ---- */
 ORD_PER:20,
 ordQ(){return new URLSearchParams((location.hash.split("?")[1])||"")},
 ordHref(o){const q=this.ordQ();Object.entries(o).forEach(([k,v])=>v===""||v==null?q.delete(k):q.set(k,v));const s=q.toString();return "#/admin/orders"+(s?"?"+s:"")},
@@ -97,7 +97,7 @@ ordFilter(qq,q,st){const[from,to]=this.ordRange(q);if(from)qq=qq.gte("created_at
  if(st==="unpaid")qq=qq.eq("payment_status","unpaid").not("status","in","(cancelled,returned)");else if(st==="ship")qq=qq.in("status",["new","confirmed"]);else if(st&&st!=="all")qq=qq.eq("status",st);
  return qq},
 OSTAT:[["all","Усі",""],["new","Нові / не підтверджені","s-new"],["confirmed","Підтверджені","s-confirmed"],["shipped","Відправлені","s-shipped"],["completed","Доставлені","s-completed"],["returned","Повернення","s-returned"],["cancelled","Скасовані","s-cancelled"]],
-orders(q){const st=q.get("status")||"all",per=q.get("period")||"all",so=q.get("sort")||"new";
+orders(q){const st=q.get("status")||"all",per=q.get("period")||"all";
  if(this.ordTerm==null)this.ordTerm="";const pq=sessionStorage.getItem("ordQ");if(pq){sessionStorage.removeItem("ordQ");this.ordTerm=pq}
  setTimeout(()=>this.fillOrders(),0);
  const y0=new Date().getFullYear(),years=[y0,y0-1,y0-2].map(String);
@@ -107,8 +107,7 @@ orders(q){const st=q.get("status")||"all",per=q.get("period")||"all",so=q.get("s
   <span class="ostsep"></span><a class="ostchip ${st==="ship"?"on":""}" href="${this.ordHref({status:"ship",page:""})}">📦 Потребують відправлення <b data-cnt="ship">·</b></a></div>
  <form class="shopbar ordbar" data-form="ordbar"><label class="search">${ICON.search}<input id="ordSearch" value="${esc(this.ordTerm)}" placeholder="Пошук: номер, ім’я, телефон або email" autocomplete="off"></label>
   <label class="ordsel"><span>Період</span><select class="field" name="period" data-ach="ordper">${pers.map(([v,l])=>`<option value="${v}" ${per===v?"selected":""}>${l}</option>`).join("")}</select></label>
-  <span class="ordcustom" ${per==="custom"?"":"hidden"}><input class="field" type="date" name="from" value="${esc(q.get("from")||"")}" aria-label="Від"><span>–</span><input class="field" type="date" name="to" value="${esc(q.get("to")||"")}" aria-label="До"><button class="btn sm primary">Показати</button></span>
-  <label class="ordsel"><span>Сортування</span><select class="field" name="sort" data-ach="ordsort">${[["new","Спочатку нові"],["old","Спочатку старі"],["sumdesc","Сума: більша → менша"],["sum","Сума: менша → більша"]].map(([v,l])=>`<option value="${v}" ${so===v?"selected":""}>${l}</option>`).join("")}</select></label></form>
+  <span class="ordcustom" ${per==="custom"?"":"hidden"}><input class="field" type="date" name="from" value="${esc(q.get("from")||"")}" aria-label="Від"><span>–</span><input class="field" type="date" name="to" value="${esc(q.get("to")||"")}" aria-label="До"><button class="btn sm primary">Показати</button></span></form>
  <div class="ostlegend">${this.OSTAT.slice(1).map(([k,l,c])=>`<span class="${c}"><i></i>${l}</span>`).join("")}</div>
  <div id="ordList"><p class="muted">Завантаження…</p></div><div id="ordPager"></div>`},
 ST:{new:"Нове",confirmed:"Підтверджене",shipped:"Відправлене",completed:"Доставлене",cancelled:"Скасоване",returned:"Повернення"},
@@ -198,9 +197,8 @@ CARRIERS:["USPS","UPS","FedEx","DHL","Other"],/* saved in English — the custom
 etaDefault(o){const c=o.customer||{},n=/express/i.test(c.delivery||"")?2:5,d=new Date();let k=0;while(k<n){d.setDate(d.getDate()+1);if(d.getDay()%6)k++}return d.toISOString().slice(0,10)},
 day(s){if(!s)return"";const[y,m,d]=String(s).slice(0,10).split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString("uk-UA",{weekday:"short",day:"2-digit",month:"2-digit"})},
 ordersData:[],
-async fillOrders(){const box=$("#ordList");if(!box)return;const q=this.ordQ(),st=q.get("status")||"all",so=q.get("sort")||"new",page=Math.max(1,parseInt(q.get("page"))||1),seq=(this.ordSeq=(this.ordSeq||0)+1);
- const order=so==="old"?["created_at",true]:so==="sum"?["total",true]:so==="sumdesc"?["total",false]:["created_at",false];
- const list=this.ordFilter(sb.from("orders").select("*",{count:"exact"}),q,st).order(order[0],{ascending:order[1]}).order("id",{ascending:false}).range((page-1)*this.ORD_PER,page*this.ORD_PER-1);
+async fillOrders(){const box=$("#ordList");if(!box)return;const q=this.ordQ(),st=q.get("status")||"all",page=Math.max(1,parseInt(q.get("page"))||1),seq=(this.ordSeq=(this.ordSeq||0)+1);
+ const list=this.ordFilter(sb.from("orders").select("*",{count:"exact"}),q,st).order("created_at",{ascending:false}).order("id",{ascending:false}).range((page-1)*this.ORD_PER,page*this.ORD_PER-1);
  const keys=[...this.OSTAT.map(x=>x[0]),"ship"],counts=keys.map(k=>this.ordFilter(sb.from("orders").select("id",{count:"exact",head:true}),q,k));
  const[res,...cs]=await Promise.all([list,...counts]);if(seq!==this.ordSeq||!$("#ordList"))return;
  cs.forEach((r,i)=>{const b=document.querySelector(`#ostChips [data-cnt="${keys[i]}"]`);if(b)b.textContent=r&&r.count!=null?r.count:"·"});

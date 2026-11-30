@@ -1051,7 +1051,7 @@ footer .copy{padding-bottom:84px}
 .admin .tablewrap .t tr.ordrow>td{border-bottom:1px solid #c8cdcd}
 .t tr.ordrow:first-child>td{border-top:0}
 #ordList .t thead th{border-bottom:2px solid #c9cdcd}
-#ordList .tablewrap{border:1px solid #d5d9d9;border-radius:10px;overflow:hidden}
+#ordList .tablewrap{border:1px solid #d5d9d9;border-radius:10px}
 .admin .tablewrap .t tr.odetrow>td{border-bottom:1px solid #c8cdcd}
 .admin .tablewrap .t tr.ordrow.expanded>td{border-bottom-color:#eeeee9}
 /* orders list: items column takes the free width, other columns hug their content — no big gaps on the right */
