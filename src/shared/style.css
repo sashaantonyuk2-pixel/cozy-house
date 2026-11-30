@@ -1148,3 +1148,8 @@ form.setlist.stack{gap:10px}
 .opur select.field{width:165px}.opur input[name=url]{flex:1 1 110px}.opur .btn.sm{white-space:nowrap}
 @media(max-width:700px){.otopact .actsel{flex:1;width:auto}.opur select.field{width:100%}.opur input[name=url]{flex-basis:100%}}
 @media(max-width:700px){.osteps{grid-auto-columns:minmax(0,1fr)}.osteps li{font-size:9.5px;letter-spacing:-.02em;line-height:1.25;overflow-wrap:anywhere;hyphens:auto}.osteps li span{display:block}}
+
+/* purchase links */
+.lnkbox{flex-basis:100%;display:flex;flex-direction:column;gap:6px;align-items:flex-start}.lnkrows{width:100%;display:flex;flex-direction:column;gap:6px}.lnkrow{display:flex;gap:6px;align-items:center}.lnkrow .field{padding:6px 10px;font-size:13px;min-width:0}.lnkrow [name=ln]{flex:0 0 130px;width:130px}.lnkrow [name=lu]{flex:1 1 120px}.lnkrow .btn{flex:none;white-space:nowrap}.lnkrow [hidden],.lnkbox>[hidden]{display:none!important}
+.edside .lnkrow,[data-form="product"] .lnkrow{flex-wrap:wrap}[data-form="product"] .lnkrow [name=ln]{flex:1 1 100%}
+@media(max-width:700px){.lnkrow{flex-wrap:wrap}.lnkrow [name=ln]{flex:1 1 100%}}
