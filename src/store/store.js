@@ -570,6 +570,20 @@ function richText(txt){
  return blocks.map(one).join("")}
 function viewLegal(k){const T={privacy:["Privacy Policy","privacyText"],terms:["Terms of Service","termsText"],returns:["Returns & Refunds","returnsText"]}[k];
  return `<div class="page-head"><div class="shell"><div class="crumbs"><a href="#/">${t("home")}</a> / ${esc(T[0])}</div><h1>${esc(T[0])}</h1></div></div><div class="shell section"><div class="legal">${richText(S.settings[T[1]])}</div><p class="small muted" style="margin-top:30px">Other policies: ${[["returns","Returns & refunds"],["privacy","Privacy policy"],["terms","Terms of service"],["delivery","Shipping & payment"]].filter(x=>x[0]!==k).map(([h,l])=>`<a class="textlink" href="#/${h}">${l}</a>`).join(" · ")}</p></div>`}
+/* Returns page: the text comes from settings (returnsText). «## Title» = section (a number at the start becomes a badge),
+   lines «= value | caption» = key facts on top, a list where every item starts with **bold** = cards */
+function viewReturns(){const raw=String(S.settings.returnsText||"").replace(/\r/g,""),P=raw.split(/^## /m),facts=[],intro=(P.shift()||"").split("\n").filter(l=>{const m=l.match(/^= (.+?)\s*\|\s*(.+)$/);if(m)facts.push([fillTokens(m[1]),fillTokens(m[2])]);return !m}).join("\n");
+ const upd=(intro.match(/^Last updated:.*$/m)||[""])[0],lead=intro.replace(upd,"").trim();
+ const secs=P.map(b=>{const i=b.indexOf("\n"),h=(i<0?b:b.slice(0,i)).trim(),m=h.match(/^(\d+)\.\s*(.+)$/);
+  const html=richText(i<0?"":b.slice(i+1)).replace(/<ul>((?:<li>.*?<\/li>)+)<\/ul>/g,(x,l)=>{const it=l.split("</li>").filter(Boolean);return it.length>1&&it.every(y=>y.startsWith("<li><b>"))?`<ul class="rpcards">${l}</ul>`:x});return{n:m?m[1]:"",t:fillTokens(m?m[2]:h),html}});
+ return `<div class="page-head"><div class="shell"><div class="crumbs"><a href="#/">${t("home")}</a> / Return policy</div><h1>Return policy</h1></div></div>
+ <div class="shell section rpwrap">${lead?`<div class="rplead legal">${richText(lead)}</div>`:""}
+ ${facts.length?`<div class="rpfacts">${facts.map(([v,c])=>`<div><b>${esc(v)}</b><span>${esc(c)}</span></div>`).join("")}</div>`:""}
+ <div class="rpcta"><a class="btn primary" href="#/account/orders">Start a return</a><a class="btn" href="#/track">Ordered as a guest? Track your order</a></div>
+ <div class="rpgrid"><nav class="rptoc" aria-label="On this page"><b>On this page</b>${secs.map((s,i)=>`<button type="button" data-rpgo="${i}">${s.n?s.n+". ":""}${esc(s.t)}</button>`).join("")}</nav>
+ <div class="rpmain legal">${secs.map((s,i)=>`<section class="rpsec" id="rp-${i}" tabindex="-1"><h2>${s.n?`<span class="rpn" aria-hidden="true">${s.n}</span>`:""}${esc(s.t)}</h2>${s.html}</section>`).join("")}${upd?`<p class="small muted">${esc(upd)}</p>`:""}
+ <p class="small muted" style="margin-top:8px">Other policies: ${[["privacy","Privacy policy"],["terms","Terms of service"],["delivery","Shipping & payment"]].map(([h,l])=>`<a class="textlink" href="#/${h}">${l}</a>`).join(" · ")}</p></div></div></div>`}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-rpgo]"),s=b&&document.getElementById("rp-"+b.dataset.rpgo);if(s){s.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});s.focus({preventScroll:true})}});
 function viewAbout(){
  const s=S.settings,paras=String(s.aboutStory||s.aboutText||"").replace(/\r/g,"").split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
  const vals=String(s.aboutValues||"").split("\n").map(x=>x.split("|").map(y=>y.trim())).filter(x=>x.length>=2&&x[1]);
@@ -607,7 +621,7 @@ let lastPath="";
 function render(){
  const h=location.hash.slice(1)||"/";const[path,qs]=h.split("?");const q=new URLSearchParams(qs||"");const parts=path.split("/").filter(Boolean);
  document.body.classList.toggle("invoice-mode",path.startsWith("/account/invoice"));markNav(path);hsClose();hsSync(path,q);let html;
- html=({"":()=>viewHome(),shop:()=>viewShop(q),product:()=>viewProduct(parts[1]),cart:viewCart,checkout:viewCheckout,order:()=>viewOrder(q),favorites:viewFavs,account:()=>viewAccount(parts),delivery:()=>viewText(t("delivery"),S.settings.deliveryText),about:viewAbout,contacts:viewContacts,track:()=>viewTrack(q),privacy:()=>viewLegal("privacy"),terms:()=>viewLegal("terms"),returns:()=>viewLegal("returns")}[parts[0]||""]||notFound)();
+ html=({"":()=>viewHome(),shop:()=>viewShop(q),product:()=>viewProduct(parts[1]),cart:viewCart,checkout:viewCheckout,order:()=>viewOrder(q),favorites:viewFavs,account:()=>viewAccount(parts),delivery:()=>viewText(t("delivery"),S.settings.deliveryText),about:viewAbout,contacts:viewContacts,track:()=>viewTrack(q),privacy:()=>viewLegal("privacy"),terms:()=>viewLegal("terms"),returns:viewReturns}[parts[0]||""]||notFound)();
  if(html!==undefined&&html!=="")app.innerHTML=html;
  catZoom(); if(path!==lastPath)window.scrollTo(0,0);lastPath=path;if(parts[0]==="product"&&q.get("review")==="1")setTimeout(()=>{const r=$("#reviews");r&&r.scrollIntoView({behavior:"smooth"})},120);applySeo(parts,q);Trk.page(parts);
 }

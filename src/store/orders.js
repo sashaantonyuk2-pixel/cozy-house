@@ -27,7 +27,7 @@ async function submitCancel(f){const msg=f.querySelector(".cancelmsg"),btn=f.que
  if(error){const m=error.message||"";msg.innerHTML=`<div class="note">${/ALREADY_SHIPPED/.test(m)?"This order has already shipped, so it can’t be cancelled. Once it’s delivered you can request a return.":/ALREADY_CANCELLED/.test(m)?"This order is already cancelled.":"Couldn’t cancel the order. Please try again or contact us."}</div>`;return}
  toast("Order "+data.order_no+" cancelled");if(f.dataset.email){const tf=$('[data-form="track"]');tf&&tf.requestSubmit()}else fillOrders()}
 function retStatus(r){const free=r.free_return,note=r.seller_note?`<br><span class="muted">Note from us: ${esc(r.seller_note)}</span>`:"";
- const M={requested:`↩ Return requested on ${fmtDate(r.created_at)}. We’ll review it and reply by email within 1–2 business days.`,
+ const M={requested:`↩ Return requested on ${fmtDate(r.created_at)}. We’ll review it and reply by email within 48 hours.`,
   approved:`✓ Return approved. ${free?"We’ll email you a prepaid return label — return shipping is free.":"Please ship the item(s) to the address in our email. Return shipping is paid by you."} Pack the items in their original packaging.`,
   rejected:`Your return request was declined.`,received:`📦 We’ve received your return. Your refund is being processed.`,refunded:`💳 Your refund has been issued. It can take 5–10 business days to appear.`};
  return `<div class="retstat r-${r.status}">${M[r.status]||esc(r.status)}${note}</div>`}
