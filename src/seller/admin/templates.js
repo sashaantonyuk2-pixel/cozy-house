@@ -51,7 +51,7 @@ chTpl(k){const t=this.chT||{},x=this.chOrd,o=x&&x.how==="ok"?x.o:null,go=id=>thi
 /* ---- editor: Налаштування → Шаблони ---- */
 canTpl(){return["owner","manager"].includes(this.role())},
 tplLink(){return this.canTpl()?`<a class="textlink small" href="#/admin/settings/templates">✏️ Змінити шаблони</a>`:""},
-templates(){setTimeout(()=>this.tplLoad().then(e=>{const b=$("#tplBox");if(b)b.innerHTML=e?`<div class="note">${esc(e.message)}</div>`:this.tplList()}),0);
+templates(){setTimeout(()=>this.tplLoad().then(e=>{const b=$("#tplBox");if(b)b.className="",b.innerHTML=e?`<div class="note">${esc(e.message)}</div>`:this.tplList()}),0);
  return `<div class="ahead"><div><h1>Шаблони відповідей</h1><p class="muted" style="margin:4px 0 0">Тексти для чату й листів по замовленню. Пишіть англійською. Слова у дужках, як-от <code>{order}</code>, замінюються даними замовлення; рядок без даних (немає трек-номера чи дати) у листі не з’явиться.</p></div></div><div id="tplBox" class="muted">Завантаження…</div>`},
 tplList(){const g=(kind,t,h)=>{const own=this.tplOwn(kind);return `<section class="tplsec"><h2>${t}</h2><p class="muted small">${h}</p>${Object.keys(this.TPL).filter(id=>id.startsWith(kind+".")).map(id=>this.tplCard(this.tplGet(id))).join("")}${own.map(x=>this.tplCard(x)).join("")}<div data-tplnew="${kind}"></div><button type="button" class="btn sm" data-tpl="add" data-kind="${kind}">+ Свій шаблон</button></section>`};
  return g("chat","💬 Чат","Дані замовлення підставляються, лише якщо його підтверджено акаунтом покупця. Інакше піде текст із запитом номера замовлення.")+g("mail","✉️ Листи по замовленню","Вибираються на сторінці замовлення → «Зв’язатися з покупцем».")},
