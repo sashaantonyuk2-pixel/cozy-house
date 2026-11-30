@@ -194,7 +194,7 @@ delayForm(o){const t=this.nyToday(),base=o.delivery_eta&&o.delivery_eta>t?o.deli
  <label class="check small"><input type="checkbox" name="mail" value="1" ${(o.customer||{}).email?"checked":"disabled"}> Відкрити лист покупцю з новою датою</label>
  <button class="btn primary sm">Зберегти затримку</button><button type="button" class="btn sm ghost" data-act="a:delayForm" data-id="${o.id}">Скасувати</button>
  <span class="help">Покупець побачить «Delayed», нову дату й причину в «My orders» і на «Track your order». Замовлення стане «Доставлене» вже після нової дати.</span></form>`},
-RREASONS:["Краща ціна","Товар у поганому стані","Бракований товар","Товарний вигляд (не як на фото)","Інше"],
+RREASONS:["Краща ціна","Товар у поганому стані","Бракований товар","Надіслано не той товар","Товарний вигляд (не як на фото)","Передумав(-ла)","Інше"],
 CARRIERS:["USPS","UPS","FedEx","DHL","Other"],/* saved in English — the customer sees it */
 etaDefault(o){const c=o.customer||{},n=/express/i.test(c.delivery||"")?2:5,d=new Date();let k=0;while(k<n){d.setDate(d.getDate()+1);if(d.getDay()%6)k++}return d.toISOString().slice(0,10)},
 day(s){if(!s)return"";const[y,m,d]=String(s).slice(0,10).split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString("uk-UA",{weekday:"short",day:"2-digit",month:"2-digit"})},

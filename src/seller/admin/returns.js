@@ -1,7 +1,7 @@
 /* ===== Seller Central · Повернення (заявки покупців з фото / відео) =====
    requested → approved / rejected → received (stock goes back) → refunded */
 Object.assign(Admin,{
-RR:{better_price:"Краща ціна",poor_condition:"Товар у поганому стані",defective:"Бракований товар",not_as_expected:"Товарний вигляд (не як на фото)"},
+RR:{better_price:"Краща ціна",poor_condition:"Товар у поганому стані",defective:"Бракований товар",wrong_item:"Надіслано не той товар",not_as_expected:"Товарний вигляд (не як на фото)",changed_mind:"Передумав(-ла)"},
 RST:{requested:"Нова заявка",approved:"Схвалено",rejected:"Відхилено",received:"Товар отримано",refunded:"Кошти повернено"},
 retData:[],
 async retBadge(){const{count}=await sb.from("return_requests").select("id",{count:"exact",head:true}).eq("status","requested");const b=$("#retBadge");if(b){b.textContent=count||"";b.title=count?`Нових заявок на повернення: ${count}`:""}},
@@ -23,7 +23,7 @@ async fillReturns(st){const box=$("#retList");if(!box)return;
 retRefund(r){const o=r.orders||{},items=r.items||[],its=items.reduce((s,i)=>s+(+i.price||0)*(+i.qty||0),0),sub=+o.subtotal||its||1;
  const full=this.retFull(r),tax=Math.round((+o.tax||0)*Math.min(1,its/sub)*100)/100,ship=r.free_return&&full?+o.shipping||0:0;
  return{its,tax,ship,total:Math.round((its+tax+ship)*100)/100}},
-retFull(r){const o=r.orders||{},oi=o.items||[];return oi.length>0&&oi.every((x,k)=>{const it=(r.items||[]).find(i=>+i.i===k);return it&&+it.qty>=+x.qty})},
+retFull(r){const o=r.orders||{},oi=o.items||[];return oi.some(x=>this.liveQ(x)>0)&&oi.every((x,k)=>{const q=this.liveQ(x);if(!q)return true;const it=(r.items||[]).find(i=>+i.i===k);return it&&+it.qty>=q})},
 retCard(r,U){const o=r.orders||{},c=o.customer||{},R=this.retRefund(r),dt=x=>new Date(x).toLocaleString("uk-UA",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
  const media=(r.media||[]).map(p=>{const u=U[p];if(!u)return `<span class="muted small">файл недоступний</span>`;return /\.(mp4|mov|webm|m4v)$/i.test(p)?`<video src="${esc(u)}" controls preload="metadata"></video>`:`<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="Фото від покупця" loading="lazy"></a>`}).join("");
  const act=r.status==="requested"?`<textarea class="field" id="rnote-${r.id}" placeholder="Коментар для покупця (необов’язково) — буде видно в його кабінеті" maxlength="2000">${esc(r.seller_note||"")}</textarea>
@@ -40,7 +40,7 @@ retCard(r,U){const o=r.orders||{},c=o.customer||{},R=this.retRefund(r),dt=x=>new
  ${act}${c.email?`<div class="retmail">✉️ Лист покупцю: ${r.status==="requested"?"":""}<a class="textlink" href="${esc(this.retMail(r,"approved"))}">схвалено</a> · <a class="textlink" href="${esc(this.retMail(r,"rejected"))}">відмова</a> · <a class="textlink" href="${esc(this.retMail(r,"refunded"))}">кошти повернено</a></div>`:""}</div>`},
 retMail(r,kind){const o=r.orders||{},c=o.customer||{},st=S.settings,first=String(c.name||"").split(" ")[0]||"there",R=this.retRefund(r),note=r.seller_note||(($("#rnote-"+r.id)||{}).value||"");
  const items=(r.items||[]).map(i=>`- ${i.name} × ${i.qty}`).join("\n"),addr=String(st.address||"").trim();
- const T={approved:[`Your return for order ${o.order_no} is approved`,`Hi ${first},\n\nGood news — your return for order ${o.order_no} is approved:\n${items}\n\n`+(r.free_return?`Since the item was ${r.reason==="defective"?"defective":"not in good condition"}, the return is free. We'll send you a prepaid return label in a separate email shortly.`:`Please ship the item(s) to:\n${addr||"[return address]"}\n\nReturn shipping is paid by you. Please keep your tracking number.`)+`\n\nPlease pack the items in their original packaging with all tags and parts. Once we receive and check them, we'll refund ${money(R.total)} to your original payment method within 2 business days.${note?"\n\n"+note:""}\n\nThank you,\n${st.name}`],
+ const T={approved:[`Your return for order ${o.order_no} is approved`,`Hi ${first},\n\nGood news — your return for order ${o.order_no} is approved:\n${items}\n\n`+(r.free_return?`Since ${r.reason==="wrong_item"?"we sent the wrong item":r.reason==="defective"?"the item was defective":"the item was not in good condition"}, the return is free. We'll send you a prepaid return label in a separate email shortly.`:`Please ship the item(s) to:\n${addr||"[return address]"}\n\nReturn shipping is paid by you. Please keep your tracking number.`)+`\n\nPlease pack the items in their original packaging with all tags and parts. Once we receive and check them, we'll refund ${money(R.total)} to your original payment method within 2 business days.${note?"\n\n"+note:""}\n\nThank you,\n${st.name}`],
   rejected:[`About your return request for order ${o.order_no}`,`Hi ${first},\n\nThank you for your request. Unfortunately we can't accept the return for order ${o.order_no}${note?":\n\n"+note:"."}\n\nIf you have any questions, just reply to this email.\n\nThank you,\n${st.name}`],
   refunded:[`Your refund for order ${o.order_no}`,`Hi ${first},\n\nWe've received your return and issued a refund of ${money(R.total)} to your original payment method. It can take 5–10 business days to appear on your statement.\n\nThank you,\n${st.name}`]}[kind];
  return `mailto:${c.email}?subject=${encodeURIComponent(T[0])}&body=${encodeURIComponent(T[1])}`},

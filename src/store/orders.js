@@ -15,7 +15,7 @@ async function saveOrderToDb(o){
   console.warn("order save failed",m);return{ok:false}}
  return{ok:false}}
 
-const RET_REASONS={better_price:["Found a better price",0],poor_condition:["Item arrived in poor condition",1],defective:["Defective item",1],not_as_expected:["Doesn’t look as expected",0]};
+const RET_REASONS={better_price:["Found a better price",0],poor_condition:["Item arrived in poor condition",1],defective:["Defective item",1],wrong_item:["Wrong item received",1],not_as_expected:["Doesn’t look as expected",0],changed_mind:["Changed my mind",0]};
 const RET_MAX_FILES=6,RET_MAX_MB=50;
 function retWindow(o){const days=shipCfg().days,base=o.delivered_at?Date.parse(o.delivered_at):Date.now();return{until:base+days*864e5,days}}
 function canReturn(o){return o.status==="completed"&&Date.now()<=retWindow(o).until}

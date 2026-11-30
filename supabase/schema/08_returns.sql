@@ -2,14 +2,15 @@
 -- 08 · Returns: customer return requests with photos / video (needs 00, 04, 06, 07)
 -- Only for delivered orders (status 'completed'), within returnDays of delivery. Before shipping the customer cancels instead (public.cancel_order).
 -- Flow: requested → approved / rejected → received (stock back) → refunded
--- Free return shipping for "defective" and "poor_condition"; the customer pays for the others.
+-- Free return shipping for "defective", "poor_condition" and "wrong_item"; the customer pays for the others.
+-- 30.11.2026 (return_reasons_wrong_item_changed_mind): two new reasons; only items that were not cancelled can be returned.
 -- =====================================================================
 
 create table if not exists public.return_requests (
   id bigint generated always as identity not null,
   order_id bigint not null,
   user_id uuid default auth.uid(),
-  reason text not null,                           -- better_price | poor_condition | defective | not_as_expected
+  reason text not null,                           -- better_price | poor_condition | defective | not_as_expected | wrong_item | changed_mind
   details text,
   items jsonb default '[]'::jsonb not null,      -- [{i, id, name, sku, price, qty, opt}] — filled by the database from the order
   media jsonb default '[]'::jsonb not null,      -- storage paths in bucket return-media: "<user id>/<file>"
@@ -21,7 +22,7 @@ create table if not exists public.return_requests (
   constraint return_requests_pkey primary key (id),
   constraint return_requests_order_id_fkey foreign key (order_id) references public.orders(id) on delete cascade,
   constraint return_requests_user_id_fkey foreign key (user_id) references auth.users(id) on delete set null,
-  constraint return_requests_reason_check check (reason = any (array['better_price','poor_condition','defective','not_as_expected'])),
+  constraint return_requests_reason_check check (reason = any (array['better_price','poor_condition','defective','not_as_expected','wrong_item','changed_mind'])),
   constraint return_requests_details_check check (details is null or char_length(details) <= 2000),
   constraint return_requests_items_check check (jsonb_typeof(items) = 'array' and pg_column_size(items) < 20000),
   constraint return_requests_media_check check (jsonb_typeof(media) = 'array' and jsonb_array_length(media) <= 8),
@@ -64,7 +65,7 @@ begin
   for it in select * from jsonb_array_elements(new.items) loop
     begin idx := (it->>'i')::int; q := (it->>'qty')::int; exception when others then raise exception 'BAD_ITEM'; end;
     oi := o.items->idx;
-    if oi is null or q is null or q < 1 or q > coalesce((oi->>'qty')::int, 0) then raise exception 'BAD_ITEM'; end if;
+    if oi is null or q is null or q < 1 or q > coalesce((oi->>'qty')::int, 0) - coalesce((oi->>'cancelled_qty')::int, 0) then raise exception 'BAD_ITEM'; end if;
     out_items := out_items || jsonb_build_array(jsonb_build_object('i', idx, 'id', oi->>'id', 'name', oi->>'name', 'sku', oi->>'sku', 'price', oi->'price', 'qty', q)
                  || case when oi ? 'opt' then jsonb_build_object('opt', oi->'opt') else '{}'::jsonb end);
   end loop;
@@ -73,7 +74,7 @@ begin
     if jsonb_typeof(m) <> 'string' or left(m #>> '{}', 37) <> auth.uid()::text || '/' or char_length(m #>> '{}') > 200 then raise exception 'BAD_MEDIA'; end if;
   end loop;
   new.items := out_items; new.user_id := auth.uid(); new.status := 'requested'; new.seller_note := null; new.created_at := now(); new.updated_at := now();
-  new.free_return := new.reason in ('defective', 'poor_condition');
+  new.free_return := new.reason in ('defective', 'poor_condition', 'wrong_item');
   new.details := nullif(btrim(coalesce(new.details, '')), '');
   return new;
 end; $function$;
@@ -101,7 +102,7 @@ begin
     body := jsonb_build_object('chat_id', s.telegram_chat_id, 'disable_web_page_preview', true,
       'text', '🔁 Заявка на повернення ' || coalesce(ono, '') || E'\n' ||
               'Причина: ' || case new.reason when 'better_price' then 'Краща ціна' when 'poor_condition' then 'Товар у поганому стані'
-                                             when 'defective' then 'Бракований товар' else 'Товарний вигляд (не як на фото)' end ||
+                                             when 'defective' then 'Бракований товар' when 'wrong_item' then 'Надіслано не той товар' when 'changed_mind' then 'Передумав(-ла)' else 'Товарний вигляд (не як на фото)' end ||
               case when new.free_return then ' · доставка за наш рахунок' else ' · доставку оплачує покупець' end ||
               E'\n' || coalesce(lines, '') || coalesce(E'\n\n' || left(new.details, 800), '') ||
               E'\n\nhttps://sashaantonyuk2-pixel.github.io/cozy-house/seller/#/admin/returns'),
