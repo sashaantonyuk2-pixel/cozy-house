@@ -158,7 +158,7 @@ function chrome(){
  $("#promo").textContent=st.promo||"";$("#brandName").textContent=st.name;$("#brandTag").textContent=st.tagline||"";
  $("#nav").innerHTML=[["#/",t("home")],["#/shop","All products"]].map(([h,l])=>`<a href="${h}">${esc(l)}</a>`).join("")+topCats().map(c=>{const subs=subCats(c.id);if(!subs.length)return `<a href="#/shop?cat=${c.id}">${esc(c.name)}</a>`;
   return `<div class="navitem"><a href="#/shop?cat=${c.id}" class="navpar" aria-haspopup="true">${esc(c.name)}<span class="navcaret" aria-hidden="true"></span></a><button type="button" class="navexp" data-act="navexp" aria-expanded="false" aria-label="${esc(c.name)}: subcategories"></button>
-  <div class="navsubs"><a href="#/shop?cat=${c.id}" class="navall">All ${esc(c.name)}</a>${subs.map(x=>`<a href="#/shop?cat=${x.id}">${esc(x.name)}</a>`).join("")}</div></div>`}).join("")+`<a href="#/account" class="navacct" id="navAcct">${user?"My account":"Sign in / Register"}</a>`;
+  <div class="navsubs"><a href="#/shop?cat=${c.id}" class="navall">All ${esc(c.name)}</a>${subs.map(x=>`<a href="#/shop?cat=${x.id}">${esc(x.name)}</a>`).join("")}</div></div>`}).join("")+`<a href="#/account" class="navacct" id="navAcct">${user?"My account":"Sign in / Register"}</a>`;navFit();
  const c=S.settings;
  const logo=($(".brand img")||{}).src||"";
  $("#footer").innerHTML=`<div class="shell foot"><div><a class="footlogo" href="#/">${logo?`<img src="${esc(logo)}" alt="" width="48" height="48">`:""}<span>${esc(c.name)}</span></a><p>${esc(c.tagline)}</p>${c.hours?`<p>${esc(c.hours)}</p>`:""}</div>
@@ -168,7 +168,19 @@ function chrome(){
  <div class="shell copy"><span>© ${new Date().getFullYear()} ${esc(c.name)}. ${t("rights")}.</span>${payIcons()}</div>`;
  hsSetup();badges();acctBadge();
 }
-function markNav(path){const full=(location.hash.slice(1)||"/"),cat=new URLSearchParams(full.split("?")[1]||"").get("cat");document.querySelectorAll("#nav a").forEach(a=>{const h=a.getAttribute("href").slice(1);const on=h==="/"?path==="/":h.includes("?cat=")?path==="/shop"&&(h.endsWith("="+cat)||a.classList.contains("navpar")&&!!cat&&(catOf(cat)||{}).parent===h.split("=")[1]):h==="/shop"?path==="/shop"&&!cat:path.startsWith(h);a.classList.toggle("active",on)});$("#nav").classList.remove("open");NavDrop.hide(0)}
+/* desktop menu: one row; categories that don't fit go under «More» (with their subcategories). Phones show the full list. */
+function navFit(){const N=$("#nav");if(!N)return;const old=N.querySelector(".navmore");if(old)old.remove();[...N.children].forEach(e=>e.classList.remove("navhid"));if(innerWidth<=860)return;
+ const fits=()=>N.scrollWidth<=N.clientWidth+1;if(fits())return;
+ const items=[...N.children].filter(e=>!e.classList.contains("navacct")).slice(2),more=document.createElement("div");more.className="navitem navmore";
+ more.innerHTML=`<button type="button" class="navpar navmorebtn" aria-haspopup="true">More<span class="navcaret" aria-hidden="true"></span></button><div class="navsubs"></div>`;N.insertBefore(more,N.querySelector(".navacct"));
+ const hid=[];while(items.length&&!fits()){const e=items.pop();e.classList.add("navhid");hid.unshift(e)}
+ more.querySelector(".navsubs").innerHTML=hid.map(e=>{const a=e.matches("a")?e:e.querySelector(".navpar");return `<a href="${esc(a.getAttribute("href"))}" class="navcat">${esc(a.textContent)}</a>`+[...e.querySelectorAll(".navsubs a:not(.navall)")].map(s=>`<a href="${esc(s.getAttribute("href"))}" class="navsub2">${esc(s.textContent)}</a>`).join("")}).join("");
+ navMoreOn()}
+function navMoreOn(){const m=document.querySelector("#nav .navmore");if(m)m.querySelector(".navmorebtn").classList.toggle("active",!!document.querySelector("#nav .navhid.active,#nav .navhid .active"))}
+let navW=0;addEventListener("resize",()=>{if(innerWidth===navW)return;navW=innerWidth;cancelAnimationFrame(navFit.t);navFit.t=requestAnimationFrame(()=>{NavDrop.hide(0);navFit()})});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>navFit());
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".navmorebtn");if(b)NavDrop.show(b.closest(".navitem"))});
+function markNav(path){const full=(location.hash.slice(1)||"/"),cat=new URLSearchParams(full.split("?")[1]||"").get("cat");document.querySelectorAll("#nav a").forEach(a=>{const h=a.getAttribute("href").slice(1);const on=h==="/"?path==="/":h.includes("?cat=")?path==="/shop"&&(h.endsWith("="+cat)||a.classList.contains("navpar")&&!!cat&&(catOf(cat)||{}).parent===h.split("=")[1]):h==="/shop"?path==="/shop"&&!cat:path.startsWith(h);a.classList.toggle("active",on)});navMoreOn();$("#nav").classList.remove("open");NavDrop.hide(0)}
 
 /* ===== header: subcategory dropdown (desktop). The list is copied from .navsubs into one floating box ===== */
 const NavDrop={el:null,t:null,cur:null,
