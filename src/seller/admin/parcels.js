@@ -12,23 +12,6 @@ multi(o){const r=this.remLines(o);return r.length>1||r.some(l=>l.qty>1)},
 isPartial(o){return o.status==="confirmed"&&(o.shipments||[]).length>0},
 hasCancelled(o){return (o.items||[]).some(x=>+x.cancelled_qty>0)},
 lineName(x){return esc(x.name)+(x.opt?` <span class="muted">(${esc(optStr(x.opt,prod(x.id)))})</span>`:"")},
-/* order page «Товари»: checkboxes for the items that are not shipped yet → «✕ Скасувати вибрані» */
-itemsPanel(o){const items=o.items||[],sel=["new","confirmed"].includes(o.status)&&this.multi(o),c=o.customer||{};
- const sub=items.reduce((s,x)=>s+(+x.price||0)*this.liveQ(x),0);
- const rows=items.map((x,i)=>{const p=prod(x.id),live=this.liveQ(x),cq=+x.cancelled_qty||0,sq=this.shipQ(o,i),rem=this.remQ(o,i),pk=(o.shipments||[]).filter(s=>(s.items||[]).some(l=>+l.i===i)).map(s=>s.n);
-  return `<div class="oline ${sel?"osel":""} ${live===0?"ocanc":""}">${sel?`<span class="ocheck">${rem?`<input type="checkbox" name="ci" value="${i}" data-ach="ocisel" aria-label="Вибрати «${esc(x.name)}»">`:""}</span>`:""}
-  <img src="${esc(p?img0(p):"")}" alt=""><div><b>${p?`<a class="textlink" href="#/admin/product/${p.id}">${esc(x.name)}</a>`:esc(x.name)}</b>${x.opt?`<div class="small">${esc(optStr(x.opt,p))}</div>`:""}
-  <div class="small muted">${x.sku?"SKU "+esc(x.sku)+" · ":""}на складі: ${p&&p.stock!=null?+p.stock:"—"}</div>
-  ${cq?`<div class="small ocnote">✕ Скасовано ${cq} шт. · ${esc(this.creasonUa(x.cancel_reason))}</div>`:""}
-  ${pk.length?`<div class="small opkg">📦 ${pk.map(n=>"посилка "+n).join(", ")}${sq<live?` · відправлено ${sq} з ${live}`:""}</div>`:""}
-  ${sel&&rem>1?`<label class="small ociq">Скасувати шт.: <input type="number" class="field" name="cq_${i}" min="1" max="${rem}" value="${rem}"></label>`:""}</div>
-  <div class="small">${live?`${live} × ${money(x.price)}${cq?` <s class="muted" title="Було замовлено">${+x.qty}</s>`:""}`:`<s class="muted">${+x.qty} × ${money(x.price)}</s>`}</div><b>${money((+x.price||0)*live)}</b></div>`}).join("");
- const totals=`<div class="row" style="margin-top:10px"><span>Разом за товари</span><b>${money(sub)}</b></div><div class="row"><span>Доставка <span class="muted small">· ${esc(c.delivery||"")}</span></span><span>${+o.shipping?money(o.shipping):"безкоштовно"}</span></div><div class="row"><span>Податок з продажів${+o.tax_rate?` <span class="muted small">(${esc(c.state||"")} ${+o.tax_rate}%)</span>`:""}</span><span>${money(o.tax||0)}</span></div><div class="row total"><span>До оплати</span><span>${money(o.total)}</span></div>`;
- if(!sel)return `<div class="panel"><h2>Товари</h2>${rows}${totals}</div>`;
- return `<div class="panel"><h2>Товари</h2><form data-form="ocitems" data-id="${o.id}" novalidate>${rows}
-  <div class="ocibar"><span class="small muted">Чогось немає в наявності? Позначте товар і скасуйте лише його — сума перерахується.</span>
-  <select class="field" name="reason" aria-label="Причина (бачить покупець)">${this.CREASONS.map(([v,l])=>`<option value="${v}">${l}</option>`).join("")}</select>
-  <button class="btn sm danger" disabled>✕ Скасувати вибрані</button></div></form>${totals}</div>`},
 async ocitemsSubmit(f){const id=+f.dataset.id,o=this.ordersData.find(x=>x.id===id);if(!o)return;
  const lines=[...f.querySelectorAll("[name=ci]:checked")].map(c=>{const i=+c.value,inp=f.querySelector(`[name="cq_${i}"]`);return{i,qty:inp?Math.round(+inp.value):this.remQ(o,i)}});
  if(!lines.length)return toast("Позначте товари, яких немає");
@@ -38,7 +21,7 @@ async ocitemsSubmit(f){const id=+f.dataset.id,o=this.ordersData.find(x=>x.id===i
  const b=f.querySelector("button.danger");b.disabled=true;
  const{data,error}=await sb.rpc("seller_cancel_items",{p_order:id,p_lines:lines,p_reason:reason});b.disabled=false;
  if(error)return toast("⚠️ "+(/TOO_MANY/.test(error.message)?"Стільки товару в замовленні вже немає — оновіть сторінку":/NOT_CANCELLABLE/.test(error.message)?"Це замовлення вже не можна змінити":error.message));
- refreshAdminCatalog();
+ this.itemsCancel=0;refreshAdminCatalog();
  toast(data.cancelled_all?"Замовлення скасовано повністю":`Скасовано · нова сума ${money(data.total)}`+(+data.refund_due>0?` · поверніть покупцю ${money(data.refund_due)}`:""));
  await this.fillOrder(id);
  const o2=this.ordersData.find(x=>x.id===id);if(o2&&(o2.customer||{}).email&&confirm("Відкрити лист покупцю про скасовані товари?"))location.href=this.mailFor(o2,"cancel")},
@@ -75,7 +58,7 @@ ordTopBar(o){const s=o.status,t=this.nyToday();if(!["new","confirmed","shipped",
  const e=this.estDelivery(o);let info="";
  if(s==="new"||s==="confirmed"){const cb=this.shipBy(o),late=cb<t;info=`<span class="shipby">📦 Відправити до ${this.day(cb)}${late?" · прострочено":cb===t?" · сьогодні":""}</span>`}
  const dl=s==="completed"?(o.delivered_at?`<span class="odl ok">✓ Доставлено ${this.day(o.delivered_at)}</span>`:""):`<span class="odl">🚚 Доставка: <b>${e.est?"~":""}${this.day(e.d)}</b>${e.est?` <span class="muted">(орієнтовно)</span>`:""}</span>`;
- return `<div class="panel otopbar"><div class="otopinfo">${info}${dl}</div><div class="acts">${this.actSelect(o,true)}</div>
+ return `<div class="otopbar"><div class="otopinfo">${info}${dl}</div>
   ${s==="completed"?"":s==="shipped"?`<div id="delay-${o.id}" hidden style="margin-top:12px">${this.delayForm(o)}</div>`:`<form class="shipform" id="etamove-${o.id}" data-form="oetamove" data-id="${o.id}" hidden style="margin-top:12px"><label class="small etarow">📅 Нова очікувана дата доставки<input class="field" type="date" name="eta" value="${esc(o.delivery_eta||e.d)}" min="${esc(this.addDays(t,1))}" required></label><button class="btn primary sm">Зберегти дату</button><button type="button" class="btn sm ghost" data-act="a:etaMove" data-id="${o.id}">Скасувати</button><span class="help">Покупець побачить нову дату в «My orders» і на «Track your order». Якщо посилка вже в дорозі й запізнюється — після відправки скористайтеся «⏰ Перенести дату доставки» з причиною.</span></form>`}</div>`},
 etaMoveSubmit(f){const id=+f.dataset.id,o=this.ordersData.find(x=>x.id===id),v=f.eta.value;if(!o)return;if(!v)return toast("Вкажіть дату");if(v<=this.nyToday())return toast("Дата має бути пізніше сьогоднішньої");
  if(!confirm(`Перенести очікувану доставку ${o.order_no} на ${this.day(v)}?`))return;return this.orderUpdate(id,{delivery_eta:v},"Дату доставки змінено ✓")},
