@@ -8,6 +8,9 @@
 
 <!-- NEW ENTRIES BELOW -->
 
+### 30.11.2026 — Підкатегорії світильників
+- Supabase `categories`: «Lighting» у Home & Kitchen та «Outdoor Lighting» у Garden & Outdoor (без фото, без товарів).
+
 ### 30.11.2026 — Термін виготовлення (made to order)
 - Картка товару: «Виготовляється на замовлення» і термін (тижні або робочі дні); Excel: Make days min / max.
 - Сайт: «Made to order · ships in 2–3 weeks» на сторінці товару, у швидкому перегляді, каталозі, кошику й оформленні; у замовленні покупця й «Track your order». Для Google — MadeToOrder.
