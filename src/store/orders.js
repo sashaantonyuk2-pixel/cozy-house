@@ -53,12 +53,12 @@ const RET_SHORT={requested:"Return requested",approved:"Return approved",receive
 const liveQty=i=>Math.max((+i.qty||0)-(+i.cancelled_qty||0),0);
 const isPartShip=o=>o.status==="confirmed"&&(o.shipments||[]).length>0;
 function oCancNote(i){return +i.cancelled_qty?`<span class="ocancel small">✕ ${liveQty(i)?`${+i.cancelled_qty} cancelled`:"Cancelled"} · ${esc(String(i.cancel_reason||"Out of stock").toLowerCase())}</span>`:""}
-/* order status as shown to the customer in plain words: Order received · Preparing · Partially shipped · Shipped · Delayed · Delivered · Cancelled · Returned */
+/* order status as shown to the customer in plain words: Order received · Preparing · Partially shipped · Shipped (+ Delayed) · Delivered · Cancelled · Returned */
 function oStatus(o){
  if(o.status==="cancelled")return{k:"off",pill:"Cancelled",head:"Order cancelled",sub:["paid","partially_refunded"].includes(o.payment_status)?"Refund within 5 business days":o.payment_status==="refunded"?"Refund issued":"",desc:"This order was cancelled."};
  if(o.status==="returned")return{k:"off",pill:"Returned",head:"Order returned",desc:"Your return was processed."};
  if(o.status==="completed")return{k:"del",pill:"Delivered",head:o.delivered_at?"Delivered "+fmtDate(o.delivered_at):"Delivered",sub:canReturn(o)?"Returns open until "+fmtDate(retWindow(o).until):"",desc:"Your order was delivered."};
- if(o.status==="shipped"&&o.delayed_at)return{k:"late",pill:"Delayed",head:o.delivery_eta?"Now arriving "+fmtDay(o.delivery_eta):"Your delivery is running late",sub:o.delay_reason||"",desc:"Your order is on its way."};
+ if(o.status==="shipped"&&o.delayed_at)return{k:"ship",pill:"Shipped",late:true,head:o.delivery_eta?"Now arriving "+fmtDay(o.delivery_eta):"Your delivery is running late",sub:o.delay_reason||"",desc:"Your order is on its way."};
  if(o.status==="shipped")return{k:"ship",pill:"Shipped",head:o.delivery_eta?"Arriving "+fmtDay(o.delivery_eta):"On its way",desc:"Your order is on its way."};
  if(isPartShip(o))return{k:"ship",pill:"Partially shipped",head:`${o.shipments.length} package${o.shipments.length>1?"s":""} on the way`,sub:"The rest ships separately",desc:"Part of your order has shipped; the remaining items will ship separately."};
  if(o.status==="new")return{k:"new",pill:"Order received",head:"We’ll confirm it shortly",desc:"We’ve received your order and will confirm it shortly."};
@@ -73,7 +73,7 @@ function oCard(o){const r=MY_RETURNS[o.id],st=oStatus(o),items=o.items||[],shown
  else if(canCancel(o))acts.push(`<a class="btn sm" href="${oUrl(o,"cancel")}">Cancel order</a>`);
  if(acts.length<3&&["completed","shipped","cancelled","returned"].includes(o.status))acts.push(`<button class="btn sm" data-act="buyagain" data-id="${o.id}">Buy it again</button>`);
  return `<article class="ocard">${oBar(o,true)}<div class="ocbody"><div class="ocmain">
- <div class="ocstat"><span class="opill o-${st.k}" title="${esc(st.desc||"")}">${st.pill}</span><b>${esc(st.head)}</b>${st.sub&&!(r&&RET_SHORT[r.status])?`<span class="muted small">${esc(st.sub)}</span>`:""}${r&&RET_SHORT[r.status]?`<span class="opill o-ret">${RET_SHORT[r.status]}</span>`:""}</div>
+ <div class="ocstat"><span class="opill o-${st.k}" title="${esc(st.desc||"")}">${st.pill}</span>${st.late?`<span class="opill o-late">Delayed</span>`:""}<b>${esc(st.head)}</b>${st.sub&&!(r&&RET_SHORT[r.status])?`<span class="muted small">${esc(st.sub)}</span>`:""}${r&&RET_SHORT[r.status]?`<span class="opill o-ret">${RET_SHORT[r.status]}</span>`:""}</div>
  ${shown.map(i=>{const h=oItemLink(i);return `<div class="ocitem">${h?`<a href="${h}" tabindex="-1">`:"<span>"}<img src="${esc(oItemImg(i))}" alt="" loading="lazy">${h?"</a>":"</span>"}<div>${h?`<a class="ocname" href="${h}">${esc(i.name)}</a>`:`<span class="ocname">${esc(i.name)}</span>`}<span class="muted small">${i.opt?esc(optStr(i.opt,prod(i.id)))+" · ":""}Qty ${liveQty(i)||+i.qty||1}</span>${oCancNote(i)}</div></div>`}).join("")}
  ${items.length>shown.length?`<a class="textlink small" href="${oUrl(o)}">+ ${items.length-shown.length} more item${items.length-shown.length===1?"":"s"}</a>`:""}
  </div><div class="ocacts">${acts.join("")}</div></div></article>`}

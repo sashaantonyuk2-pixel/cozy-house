@@ -8,6 +8,9 @@
 
 <!-- NEW ENTRIES BELOW -->
 
+### 30.11.2026 — Кабінет покупця: Shipped і Delayed разом
+- Відправлене із затримкою замовлення в «My orders» показує обидві мітки: «Shipped» і «Delayed» (раніше лише «Delayed»).
+
 ### 30.11.2026 — Кабінет покупця: зрозуміліші статуси
 - Pending → «Order received», Unshipped → «Preparing», відправлене із затримкою → «Delayed» (раніше «Shipped»); підписи простішою мовою, у скасованого оплаченого — «Refund within 5 business days», у доставленого — «Delivered <дата>». Шлях: Order received → Preparing → Shipped → Delivered. Статуси в кабінеті продавця не змінились.
 
