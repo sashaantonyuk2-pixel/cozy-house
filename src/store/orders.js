@@ -61,6 +61,7 @@ function oStatus(o){
  if(o.status==="shipped"&&o.delayed_at)return{k:"late",pill:"Shipped",head:o.delivery_eta?"Delayed — now arriving "+fmtDay(o.delivery_eta):"Delayed",sub:o.delay_reason||"",desc:"Your order is on its way."};
  if(o.status==="shipped")return{k:"ship",pill:"Shipped",head:o.delivery_eta?"Arriving "+fmtDay(o.delivery_eta):"On its way",desc:"Your order is on its way."};
  if(isPartShip(o))return{k:"ship",pill:"Partially shipped",head:`${o.shipments.length} package${o.shipments.length>1?"s":""} on the way`,sub:"The rest ships separately",desc:"Part of your order has shipped; the remaining items will ship separately."};
+ if(o.status==="new")return{k:"new",pill:"Pending",head:"Order received",sub:"We’ll confirm it shortly",desc:"We’ve received your order and will confirm it shortly."};
  return{k:"prep",pill:"Unshipped",head:o.delivery_eta?"Preparing · arriving "+fmtDay(o.delivery_eta):"We’re preparing your order",desc:"Your order is ready for processing and will ship soon."}}
 function oBar(o,inList){const c=o.customer||{};return `<div class="ocbar"><div><small>Order placed</small>${fmtDate(o.created_at)}</div><div><small>Total</small>${money(o.total)}</div>
  ${c.name?`<div class="ocship"><small>Ship to</small><details class="ocaddr"><summary>${esc(c.name)}</summary><div>${esc(c.name)}<br>${esc(c.address||"")}<br>${esc([c.city,[c.state,c.zip].filter(Boolean).join(" ")].filter(Boolean).join(", "))}<br>United States</div></details></div>`:"<div></div>"}
@@ -191,3 +192,7 @@ function buyAgain(id,ix){const o=MY_ORDERS[id];if(!o)return;let added=0;const mi
  if(!added){toast(miss.length?"These items aren’t available right now":"Nothing to add");return}
  openCart();const d=$("#cartDrawer .dbody");if(d&&miss.length)d.insertAdjacentHTML("afterbegin",`<div class="note small" style="margin-bottom:10px">Added ${added} item${added===1?"":"s"} from order ${esc(o.order_no)}. Not added: ${miss.map(esc).join("; ")}.</div>`);
  toast(`Added ${added} item${added===1?"":"s"} to your cart`)}
+/* «My orders» refreshes when the customer comes back to the tab (at most every 15 s; never while a form is open or being filled in) */
+let ordSeenAt=Date.now();
+document.addEventListener("visibilitychange",()=>{if(document.hidden||!/^#\/account\/orders/.test(location.hash)||!user||!$("#acMain")||Date.now()-ordSeenAt<15000)return;
+ const a=document.activeElement;if(/[?&]act=/.test(location.hash)||a&&a.matches("input,textarea,select")||document.querySelector('#acMain [data-form="retreq"]:not([hidden]),#acMain [data-form="cancelord"]:not([hidden])'))return;ordSeenAt=Date.now();fillOrders()});
