@@ -72,7 +72,7 @@ chClick(b){const a=b.dataset.ch;
  if(a==="unlink"){if(confirm("Відв’язати замовлення від розмови?"))this.chSetOrder(null,"Замовлення відв’язано");return}
  if(a==="act"){sessionStorage.setItem("ordAct",b.dataset.id+":"+b.dataset.a);location.hash="#/admin/order/"+b.dataset.id}},
 /* opens the action chosen in the chat panel on the order page */
-runOrdAct(o){const v=sessionStorage.getItem("ordAct");if(!v)return;sessionStorage.removeItem("ordAct");const[id,a]=v.split(":");if(+id===o.id&&["oconfirm","shipForm","delayForm","retForm"].includes(a))this.click(a,{dataset:{id},closest:()=>null,parentNode:null},{preventDefault(){},stopPropagation(){}})},
+runOrdAct(o){const v=sessionStorage.getItem("ordAct");if(!v)return;sessionStorage.removeItem("ordAct");const[id,a]=v.split(":");if(+id===o.id&&["oconfirm","shipForm","delayForm","etaMove","retForm"].includes(a))this.click(a,{dataset:{id},closest:()=>null,parentNode:null},{preventDefault(){},stopPropagation(){}})},
 async chSetTopic(s){const id=s.dataset.chtopic,v=s.value||null,{error}=await sb.from("chat_threads").update({topic:v}).eq("id",id),t=this.chTh.find(x=>x.id===id);if(error){s.value=(t&&t.topic)||"";return toast("⚠️ "+error.message)}if(t)t.topic=v;this.chList()},
 });
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-ch]");if(b)Admin.chClick(b)});
