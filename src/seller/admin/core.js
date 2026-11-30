@@ -27,6 +27,7 @@ view(parts,q){const k=parts[1]||"";
  if(k==="seo")return this.wrap("seo",this.seo(q));
  if(k==="chat")return this.wrap("chat",this.chat(q));
  if(k==="returns")return this.wrap("returns",this.returns(q));
+ if(k==="analytics"&&(parts[2]==="profit"||parts[2]==="expenses"))return this.wrap("analytics",!this.isOwner()?this.noAccess():parts[2]==="profit"?this.profit():this.expensesPage());
  if(k==="analytics")return this.wrap("analytics",this.analytics());
  if(k==="suppliers")return this.wrap("suppliers",this.suppliers(q));
  if(k==="supplier")return this.wrap("suppliers",this.supplierEdit(parts[2]));
@@ -159,6 +160,10 @@ submit(k,f){
    toast("Повернення оформлено · товари повернено на склад"+(amt&&!stripe?" · кошти "+money(amt):""));refreshAdminCatalog();if(stripe)await this.stripeRefund(id,amt);else this.afterOrderChange(id)});return}
  if(k==="ship")return this.shipSubmit(f);
  if(k==="ocitems")return this.ocitemsSubmit(f);
+ if(k==="expadd")return this.expAdd(f);
+ if(k==="finrates")return this.finRates(f);
+ if(k==="fincats")return this.finCats(f);
+ if(k==="ocosts")return this.costSave(f);
  if(k==="oetamove")return this.etaMoveSubmit(f);
  if(k==="tgToken"){const tok=f.token.value.trim();const b=f.querySelector("button");b.disabled=true;sb.rpc("seller_set_telegram_token",{token:tok}).then(({data,error})=>{b.disabled=false;if(!error&&data==="same"){f.reset();toast("Цей токен уже збережено — підключення не змінилось");Admin.tgStatus();return}if(error)return toast(/BAD_TOKEN/.test(error.message)?"⚠️ Це не схоже на токен бота. Скопіюйте його з @BotFather повністю.":"⚠️ "+error.message);f.reset();toast("Токен збережено. Тепер крок 3.");Admin.tgStatus()});return}
  if(k==="aprodfilter"){const fd=new FormData(f),n=new URLSearchParams();fd.get("q")&&n.set("q",fd.get("q"));fd.get("cat")&&n.set("cat",fd.get("cat"));fd.get("sup")&&n.set("sup",fd.get("sup"));const cs=new URLSearchParams(location.hash.split("?")[1]||"").get("stock");cs&&n.set("stock",cs);const so=fd.get("sort");so&&so!==(cs?"stock":"new")&&n.set("sort",so);location.hash="#/admin/products"+(n.toString()?"?"+n:"");return}

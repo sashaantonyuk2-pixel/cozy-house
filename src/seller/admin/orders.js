@@ -24,6 +24,7 @@ async fillOrder(id){
   if(d.customer_changed)ev.push({at:h.at,t:`✏️ Змінено контакти / адресу${who}`})});
  if(o.shipped_at&&!ev.some(e=>/Відправлене/.test(e.t)))ev.push({at:o.shipped_at,t:"📦 Відправлено"});
  ev.sort((a,b)=>Date.parse(a.at)-Date.parse(b.at));
+ setTimeout(()=>this.fillCosts(o),0);
  box.innerHTML=`<div class="ahead" style="align-items:flex-start"><div><h1 style="margin:0">${esc(o.order_no)}</h1><div class="muted small" style="margin-top:4px">${dt(o.created_at)} · ${items.reduce((s,x)=>s+this.liveQ(x),0)} шт. · <b>${money(o.total)}</b></div><div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">${this.statusBadge(o)}${this.payPill(o)}</div></div>
  <div class="acts"><button class="btn sm primary" data-act="a:ocontact" data-id="${o.id}" aria-expanded="false" aria-controls="ocontact">💬 Зв’язатися з покупцем</button></div></div>
  ${this.contactPanel(o)}
@@ -31,6 +32,7 @@ async fillOrder(id){
  <div class="ordgrid"><div class="stack">
  ${this.itemsPanel(o)}
  ${this.payPanel(o)}
+ ${this.costBox(o)}
  <div class="panel"><h2>Історія</h2><ol class="ohist">${ev.map(e=>`<li><span class="muted small">${dt(e.at)}</span><div>${e.t}</div></li>`).join("")}</ol></div></div>
  <div class="stack">
  <div class="panel"><h2>Покупець</h2><b>${esc(c.name||"—")}</b> <span class="muted small">${o.user_id?"· з акаунтом":"· гість"}</span>

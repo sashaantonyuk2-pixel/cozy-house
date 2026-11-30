@@ -1090,3 +1090,15 @@ form.setlist.stack{gap:10px}
 
 /* ship-by date: bold red until the order ships */
 .shipby{display:inline-block;color:#c0392b;font-weight:800;white-space:nowrap;background:#fdecea;border-radius:6px;padding:2px 7px}
+
+/* Seller Central · Прибуток і витрати */
+#finBox>.dbcard,#finBox>.note,#finBox>.panel{margin-bottom:16px}
+.finpos{color:#2f6b37}.finneg{color:#b0442c}
+.finrows{padding:6px 16px 10px}.finrow{display:flex;justify-content:space-between;gap:14px;padding:7px 0;border-bottom:1px solid #eceee9;font-variant-numeric:tabular-nums;font-size:14px}.finrow.s>span:first-child{padding-left:14px;color:#566258}.finrow.t{font-weight:700}.finrow>:last-child{white-space:nowrap}
+.finhelp{padding:0 16px 12px;margin:0}
+.finbars{padding:12px 16px}.finbar{display:grid;grid-template-columns:minmax(90px,150px) minmax(0,1fr) auto;gap:10px;align-items:center;padding:4px 0;font-size:13px}.finbar i{display:block}.finbar i b{display:block;height:12px;background:var(--forest);border-radius:0 4px 4px 0}.finbar>span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.finmiss summary{cursor:pointer}.finmiss ul{margin:8px 0;padding-left:18px;line-height:1.7}
+.finadd h2{margin:0 0 10px;font-size:17px}.finform{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:8px}.finform label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:#566258;flex:0 1 170px}.finform label.w{flex:1 1 220px}
+.finexp{border:0!important;border-radius:0!important}.fincat{display:flex;gap:8px;margin-bottom:6px;max-width:420px}
+.costh{font-size:12px;font-weight:700;color:#566258;margin:10px 0 2px}.costline{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:3px 0;font-size:13.5px}.costline>span:first-child{min-width:0}.costline .field{width:96px;flex:none;padding:5px 8px;text-align:right}.costline .field[name=exn]{width:auto;flex:1;text-align:left}.costin{display:flex;gap:4px;align-items:center}.costline .field.invalid{border-color:#b0442c}
+.ordgrid>*{min-width:0}

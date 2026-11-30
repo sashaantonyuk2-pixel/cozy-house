@@ -8,9 +8,7 @@ AN_DEV:{mobile:"📱 Телефон",tablet:"📟 Планшет",desktop:"💻 
 anPct(a,b){return b?Math.round(a/b*1000)/10+"%":"—"},
 anSrc(s){return this.AN_SRC[s]||esc(s)},
 analytics(){const R=this.dRange();setTimeout(()=>this.fillAn(),0);
- return `<div class="dbhead"><h1>📈 Аналітика</h1><span class="dbhint">${esc(R.label)}</span>
- <div class="dbper"><div class="seg">${this.DPRESETS.map(([k,v])=>`<button class="${R.p===k?"on":""}" data-act="a:dashP" data-p="${k}">${v}</button>`).join("")}</div></div></div>
- <form class="dbrange" data-form="dashrange" ${R.p==="custom"?"":"hidden"}><label>З <input class="field" type="date" name="from" value="${this.dISO(R.from)}" max="${this.dISO(new Date())}" required></label><label>по <input class="field" type="date" name="to" value="${this.dISO(R.to)}" max="${this.dISO(new Date())}" required></label><button class="btn sm primary">Показати</button></form>
+ return this.anHead(R,"visits","📈 Аналітика")+`
  <p class="help" style="margin:-4px 0 14px">Анонімна статистика відвідувань магазину: без cookies і без персональних даних. Ваші власні візити не рахуються на пристроях, де ви входили в кабінет. Період — той самий, що на дашборді.</p>
  <div id="anBox"><div class="dbcard"><p class="muted small" style="padding:16px">Завантаження…</p></div></div>`},
 async fillAn(){const R=this.dRange(),tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC";

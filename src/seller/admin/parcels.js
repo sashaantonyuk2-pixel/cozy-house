@@ -51,13 +51,14 @@ shipFormHtml(o,inList){const multi=this.multi(o),n=(o.shipments||[]).length,toda
  <input class="field" name="carrier_other" placeholder="Назва служби англійською (її бачить покупець)" value="${esc(own?o.carrier:"")}" maxlength="40" autocomplete="off" ${own?"":"hidden"}>
  <input class="field" name="tracking" placeholder="${own?"Номер відправлення (необов’язково)":"Трек-номер "+(o.carrier&&C.includes(o.carrier)&&o.carrier!=="Other"?o.carrier:"USPS")+" (обов’язково)"}" value="${n?"":esc(o.tracking_number||"")}" maxlength="80" autocomplete="off" oninput="this.classList.remove('invalid')">
  <label class="small etarow">📅 Очікувана дата доставки<input class="field" type="date" name="eta" value="${esc(n?this.etaDefault(o):o.delivery_eta||this.etaDefault(o))}" min="${today}"></label>
- <button class="btn primary sm">${n||multi?"Відправити посилку":"Позначити відправленим"}</button>${inList?`<button type="button" class="btn sm ghost" data-act="a:shipCancel" data-id="${o.id}">Скасувати</button>`:""}
+ ${this.isOwner()?`<label class="small etarow">💰 Ваші витрати на доставку, $ (необов’язково)<input class="field" name="cost" inputmode="decimal" placeholder="11.40" autocomplete="off"></label>`:""}<button class="btn primary sm">${n||multi?"Відправити посилку":"Позначити відправленим"}</button>${inList?`<button type="button" class="btn sm ghost" data-act="a:shipCancel" data-id="${o.id}">Скасувати</button>`:""}
  <span class="help">Кожна посилка має свій трек-номер — покупець побачить усі посилки в «My orders» і на «Track your order». Для USPS/UPS/FedEx/DHL трек-номер обов’язковий, для «Власна доставка» — ні. Замовлення стане «Відправлене», коли поїде остання посилка.</span></form>`},
 async shipSubmit(f){const id=+f.dataset.id,o=this.ordersData.find(x=>x.id===id);if(!o)return;
  const other=f.carrier.value==="Other",carrier=other?f.carrier_other.value.trim():f.carrier.value,tracking=f.tracking.value.trim(),eta=f.eta.value||null;
  if(other&&!carrier){f.carrier_other.focus();return toast("Вкажіть назву служби доставки")}
  if(!other&&!tracking){f.tracking.classList.add("invalid");f.tracking.focus();return toast(`Вкажіть трек-номер ${carrier} — без нього покупець не зможе відстежити посилку`)}
  if(/[А-Яа-яІіЇїЄєҐґ]/.test(carrier)){f.carrier_other.focus();return toast("Назву служби напишіть англійською — її бачить покупець")}
+ const cost=f.cost?this.numIn(f.cost.value):null;if(Number.isNaN(cost)){f.cost.focus();return toast("Витрати на доставку — число від 0, напр. 11.40")}
  const mode=(f.querySelector("[name=smode]:checked")||{}).value||"all",rem=this.remLines(o);let lines=rem;
  if(mode==="pick"){lines=[...f.querySelectorAll("[name=si]:checked")].map(c=>{const i=+c.value,inp=f.querySelector(`[name="sq_${i}"]`);return{i,qty:inp?Math.round(+inp.value):1}});
   if(!lines.length)return toast("Позначте товари, які їдуть у цій посилці");
@@ -66,7 +67,8 @@ async shipSubmit(f){const id=+f.dataset.id,o=this.ordersData.find(x=>x.id===id);
  const b=f.querySelector("button.primary");b.disabled=true;
  const{data,error}=await sb.rpc("seller_ship_package",{p_order:id,p_lines:lines,p_carrier:carrier,p_tracking:tracking||null,p_eta:eta});b.disabled=false;
  if(error)return toast("⚠️ "+(/TRACKING_REQUIRED/.test(error.message)?"Вкажіть трек-номер":/TOO_MANY/.test(error.message)?"Цей товар уже відправлено — оновіть сторінку":/NOT_SHIPPABLE/.test(error.message)?"Спочатку підтвердіть замовлення":error.message));
- toast(data.all_shipped?"Відправлено"+(data.package>1?` · усі ${data.package} посилки`:"")+(tracking?" · трек "+tracking:""):`Посилку ${data.package} відправлено · решту відправте окремо`);
+ let costErr=null;if(cost!=null){const r=await sb.rpc("order_cost_ship",{p_order:id,p_n:data.package,p_cost:cost});costErr=r.error}
+ if(costErr)toast("⚠️ Посилку відправлено, але витрати не збереглися — вкажіть їх у блоці «Витрати і прибуток»");else toast(data.all_shipped?"Відправлено"+(data.package>1?` · усі ${data.package} посилки`:"")+(tracking?" · трек "+tracking:""):`Посилку ${data.package} відправлено · решту відправте окремо`);
  this.afterOrderChange(id)},
 /* order page: action bar under the header — confirm (with the confirm-by deadline) and move the delivery date */
 ordTopBar(o){const s=o.status,t=this.nyToday();if(!["new","confirmed","shipped","completed"].includes(s))return"";
