@@ -91,17 +91,28 @@ function orderLead(o){const it=(o.items||[]).map((x,i)=>({x,q:(+x.qty||0)-(+x.ca
  return leadMaxOf((left.length?left:it).map(z=>Array.isArray(z.x.lead)&&z.x.lead.length===2?z.x.lead.map(Number):null))}
 const shipsIn=o=>{const L=orderLead(o);return L?"includes made-to-order items and ships in "+leadTxt(L):"ships within 1–2 business days"};
 
-/* ===== custom paintings (page #/paintings): settings S.settings.art, prices by size ===== */
-const ART_CAT="custom-paintings";
+/* ===== made-for-you pages: paintings (#/paintings, S.settings.art) and weaving (#/handwoven, S.settings.weave) ===== */
 const ART_DEF={on:false,title:"Your photo, painted by hand",lead:"Send us a photo or any picture you love. We paint it in the size you choose, and you can follow the work as it happens.",
  fromTitle:"Made from a photo or a picture",fromText:"A family portrait, your pet, the house you grew up in, a place from a trip. A phone photo is enough.",fromList:"Any photo, screenshot or picture as a reference\nAny size\nPhotos and videos of the work on request",
  galNote:"",storyTitle:"The story behind the canvas",story:"",artist:"",storyImg:"",storyImg2:"",
  sizes:[[8,10],[11,14],[12,16],[16,20],[18,24],[24,30],[24,36]].map(([w,h])=>({w,h,price:null,time:""})),max:864,face:0,
  repTitle:"Watch it being painted",repText:"If you’d like, we send photos and short videos while we work.",
  faq:"## What photo do I need?\nA clear photo that isn’t too dark. If it isn’t good enough, we’ll ask for another one before we start.\n\n## How long does it take?\nIt depends on the size. The exact date comes with your quote.\n\n## Do I pay now?\nNo. First we look at your photo and send the final price."};
-const artCfg=()=>{const a=S.settings.art||{};return{...ART_DEF,...a,sizes:Array.isArray(a.sizes)?a.sizes:ART_DEF.sizes}};
+const WV_T=["Wall hanging","Table runner","Pillow cover","Throw","Rug"];
+const WV_DEF={on:false,title:"Woven by hand for your home",lead:"Choose a piece, a size and the colors, or send us a photo of your room. We weave it by hand, and you can follow the work as it happens.",
+ fromTitle:"Your colors, your pattern",fromText:"Try the colors and the pattern here. The picture shows the idea; we confirm the yarn colors with you before we start.",fromList:"Pick the colors or match them to a photo of your room\nAny size\nPhotos and videos of the work on request",
+ galNote:"",storyTitle:"The story behind the loom",story:"",artist:"",storyImg:"",storyImg2:"",
+ colors:"Natural #efe6d4\nSand #d8bf98\nTerracotta #b5654a\nMustard #d1a13f\nSage #8c9f82\nForest #3c5743\nDusty blue #7d97a8\nIndigo #34466b\nRose #c99490\nCharcoal #3a3a3a",
+ sizes:[["Wall hanging",12,24],["Wall hanging",18,30],["Wall hanging",24,36],["Table runner",14,48],["Table runner",14,72],["Pillow cover",18,18],["Pillow cover",20,20],["Throw",50,60],["Rug",24,36],["Rug",36,60]].map(([type,w,h])=>({type,w,h,price:null,time:""})),max:0,face:0,
+ repTitle:"Watch it being woven",repText:"If you’d like, we send photos and short videos while we work.",
+ faq:"## Can you match the colors of my room?\nSend us a photo of the room. We choose the yarn colors with you before we start.\n\n## How long does it take?\nIt depends on the piece and the size. The exact date comes with your quote.\n\n## Do I pay now?\nNo. First we look at your request and send the final price."};
+const ART_K={paint:{set:"art",cat:"custom-paintings",path:"paintings",def:ART_DEF},weave:{set:"weave",cat:"handwoven-decor",path:"handwoven",def:WV_DEF}};
+const artCfg=k=>{const K=ART_K[k]||ART_K.paint,a=S.settings[K.set]||{};return{...K.def,...a,sizes:Array.isArray(a.sizes)?a.sizes:K.def.sizes}};
+const wvColors=A=>String(A.colors||"").split("\n").map(l=>l.trim().match(/^(.{1,30}?)\s+(#[0-9a-f]{6})$/i)).filter(Boolean).map(m=>({n:m[1],c:m[2]})).slice(0,16);
+const artSz=(w,h,ft)=>`${+w}×${+h} in`+(ft&&w>=24&&h>=36&&w%12===0&&h%12===0?` (${w/12}×${h/12} ft)`:"");
 /* price and time for a size: listed size → its price; a custom size between two listed ones → in proportion to the area;
-   larger than the limit (or no price) → null = individual quote */
-function artPrice(w,h,faces,A){A=A||artCfg();const a=w*h,k=1+(+A.face||0)/100*Math.max(0,faces||0),P=A.sizes.filter(s=>+s.price>0).map(s=>({a:s.w*s.h,p:+s.price})).sort((x,y)=>x.a-y.a),ex=A.sizes.find(s=>s.w===w&&s.h===h||s.w===h&&s.h===w),T=[...A.sizes].sort((x,y)=>x.w*x.h-y.w*y.h).find(s=>s.w*s.h>=a&&s.time);
+   larger than the limit (or no price) → null = individual quote. Weaving: sizes of one product type; the limit is its largest listed size */
+function artPrice(w,h,faces,A,type){A=A||artCfg();if(type!=null&&A.sizes.some(s=>s.type)){const L=A.sizes.filter(s=>s.type===type);A={...A,sizes:L,max:Math.max(0,...L.map(s=>s.w*s.h))}}
+ const a=w*h,k=1+(+A.face||0)/100*Math.max(0,faces||0),P=A.sizes.filter(s=>+s.price>0).map(s=>({a:s.w*s.h,p:+s.price})).sort((x,y)=>x.a-y.a),ex=A.sizes.find(s=>s.w===w&&s.h===h||s.w===h&&s.h===w),T=[...A.sizes].sort((x,y)=>x.w*x.h-y.w*y.h).find(s=>s.w*s.h>=a&&s.time);
  const big=!(a>0)||a>(+A.max||0);let p=null;if(!big){if(ex)p=+ex.price>0?+ex.price:null;else if(P.length){if(a<=P[0].a)p=P[0].p;else for(let i=1;i<P.length;i++)if(a<=P[i].a){p=P[i-1].p+(P[i].p-P[i-1].p)*(a-P[i-1].a)/(P[i].a-P[i-1].a);break}}}
  return{big,price:p==null?null:ex&&k===1?p:Math.round(p*k/5)*5,time:big?"":ex?ex.time||"":T?T.time:""}}

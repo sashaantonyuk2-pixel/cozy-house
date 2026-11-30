@@ -1,6 +1,6 @@
-// Custom paintings: files for customers (no account needed). The customer proves ownership with the secret request key.
+// Custom paintings and weaving: files for customers (no account needed). The customer proves ownership with the secret request key.
 //   POST {action:"upload", key, type, size} → one-time signed upload URL for r/<key>/<uuid>.<ext> (private bucket art-media); only while
-//        the paintings page is open and the request is not sent yet; images up to 10 MB, 8 uploads per key
+//        the paintings or weaving page is open and the request is not sent yet; images up to 10 MB, 8 uploads per key
 //   POST {action:"read", key} → signed URLs (1 hour) of this request's photos and progress photos / videos
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 
@@ -33,8 +33,9 @@ Deno.serve(async (req) => {
     const ext = EXT[String(b.type || "")];
     if (!ext) return json({ error: "BAD_TYPE" }, 400);
     if (!(Number(b.size) > 0) || Number(b.size) > MAX) return json({ error: "TOO_BIG" }, 400);
-    const { data: st } = await db.from("store_settings").select("on:data->art->on").eq("id", 1).maybeSingle();
-    if ((st as { on?: unknown } | null)?.on !== true) return json({ error: "ART_OFF" }, 403);
+    const { data: st } = await db.from("store_settings").select("art:data->art->on,weave:data->weave->on").eq("id", 1).maybeSingle();
+    const s = st as { art?: unknown; weave?: unknown } | null;
+    if (s?.art !== true && s?.weave !== true) return json({ error: "ART_OFF" }, 403);
     const { data: list } = await bucket.list("r/" + key, { limit: 20 });
     if ((list || []).length >= 8) return json({ error: "TOO_MANY" }, 429);
     const path = `r/${key}/${crypto.randomUUID()}.${ext}`;

@@ -623,8 +623,8 @@ function applySeo(parts,q){const st=S.settings,base=st.name||"CozyHouseVibe",cli
   ld={"@context":"https://schema.org","@type":"Product",name:p.name,sku:p.sku||undefined,description:clip(p.desc||p.short,500),image:(p.images||[]).filter(u=>/^https?:/.test(u)).slice(0,5),brand:{"@type":"Brand",name:p.brand||base},offers:{"@type":"Offer",priceCurrency:"USD",price:String(p.price),availability:"https://schema.org/"+(p.stock>0?(leadOf(p)?"MadeToOrder":"InStock"):"OutOfStock"),url:location.href},...(r?{aggregateRating:{"@type":"AggregateRating",ratingValue:r.avg.toFixed(1),reviewCount:r.n}}:{})}}}
  else if(pg==="shop"){const c=catOf(q.get("cat"));title=(c?c.name:"All products")+" | "+base;desc=c?`Shop ${c.name.toLowerCase()} at ${base}: ${clip(desc,110)}`:desc}
  else if(pg==="faq"){title="FAQ | "+base;desc="Answers about orders, shipping, returns and refunds at "+base;const plain=x=>{const d=document.createElement("div");d.innerHTML=richText(x);return d.textContent.trim()};ld={"@context":"https://schema.org","@type":"FAQPage",mainEntity:faqParse().flatMap(g=>g.q).map(q=>({"@type":"Question",name:q.t,acceptedAnswer:{"@type":"Answer",text:plain(q.a)}}))}}
- else if(pg==="paintings"&&!parts[1]){const A=artCfg();title="Custom paintings from your photo | "+base;desc=A.lead;const w=(Paint.works||[])[0];if(w)img=w.image}
- else if(pg){const T={paintings:"Your painting request",about:"Our story",contacts:"Contact us",delivery:"Shipping & payment",returns:"Returns & refunds",privacy:"Privacy policy",terms:"Terms of service",track:"Track your order",faq:"FAQ"};if(T[pg])title=T[pg]+" | "+base}
+ else if((pg==="paintings"||pg==="handwoven")&&!parts[1]){const A=artCfg(pg==="handwoven"?"weave":"paint");title=(pg==="handwoven"?"Handwoven decor made to order":"Custom paintings from your photo")+" | "+base;desc=A.lead;const w=(Paint.works||[])[0];if(w)img=w.image}
+ else if(pg){const T={paintings:"Your painting request",handwoven:"Your request",about:"Our story",contacts:"Contact us",delivery:"Shipping & payment",returns:"Returns & refunds",privacy:"Privacy policy",terms:"Terms of service",track:"Track your order",faq:"FAQ"};if(T[pg])title=T[pg]+" | "+base}
  document.title=clip(title,70);desc=clip(desc,160);setMetaTag("name","description",desc);setMetaTag("property","og:title",document.title);setMetaTag("property","og:description",desc);setMetaTag("property","og:type",pg==="product"?"product":"website");if(/^https?:/.test(img))setMetaTag("property","og:image",img);
  let s=document.getElementById("ldjson");if(ld){if(!s){s=document.createElement("script");s.type="application/ld+json";s.id="ldjson";document.head.appendChild(s)}s.textContent=JSON.stringify(ld).replace(/</g,"\\u003c")}else if(s)s.remove()}
 function notFound(){return `<div class="shell section"><div class="empty"><b>404</b>${lang==="en"?"Page not found.":"Сторінку не знайдено."}<br><br><a class="btn" href="#/">${t("backHome")}</a></div></div>`}
@@ -645,11 +645,11 @@ async function sendContact(f){
 let lastPath="";
 function render(){
  const h=location.hash.slice(1)||"/";const[path,qs]=h.split("?");const q=new URLSearchParams(qs||"");const parts=path.split("/").filter(Boolean);
- if(parts[0]==="shop"&&q.get("cat")===ART_CAT&&!q.get("q")&&!q.get("all")&&Paint.on()){location.replace("#/paintings");return}
+ if(parts[0]==="shop"&&!q.get("q")&&!q.get("all")){const ak=Object.keys(ART_K).find(k=>ART_K[k].cat===q.get("cat"));if(ak&&Paint.on(ak)){location.replace("#/"+ART_K[ak].path);return}}
  document.body.classList.toggle("invoice-mode",path.startsWith("/account/invoice"));markNav(path);hsClose();hsSync(path,q);let html;
- html=({"":()=>viewHome(),shop:()=>viewShop(q),product:()=>viewProduct(parts[1]),cart:viewCart,checkout:viewCheckout,order:()=>viewOrder(q),favorites:viewFavs,account:()=>viewAccount(parts),delivery:()=>viewText(t("delivery"),S.settings.deliveryText),about:viewAbout,contacts:viewContacts,track:()=>viewTrack(q),privacy:()=>viewLegal("privacy"),terms:()=>viewLegal("terms"),returns:viewReturns,faq:viewFaq,paintings:()=>Paint.view(parts,q)}[parts[0]||""]||notFound)();
+ html=({"":()=>viewHome(),shop:()=>viewShop(q),product:()=>viewProduct(parts[1]),cart:viewCart,checkout:viewCheckout,order:()=>viewOrder(q),favorites:viewFavs,account:()=>viewAccount(parts),delivery:()=>viewText(t("delivery"),S.settings.deliveryText),about:viewAbout,contacts:viewContacts,track:()=>viewTrack(q),privacy:()=>viewLegal("privacy"),terms:()=>viewLegal("terms"),returns:viewReturns,faq:viewFaq,paintings:()=>Paint.view(parts,q),handwoven:()=>Paint.view(parts,q)}[parts[0]||""]||notFound)();
  if(html!==undefined&&html!=="")app.innerHTML=html;
- if(parts[0]==="paintings"&&!parts[1])Paint.after();
+ if((parts[0]==="paintings"||parts[0]==="handwoven")&&!parts[1])Paint.after();
  catZoom(); if(path!==lastPath)window.scrollTo(0,0);lastPath=path;if(parts[0]==="product"&&q.get("review")==="1")setTimeout(()=>{const r=$("#reviews");r&&r.scrollIntoView({behavior:"smooth"})},120);applySeo(parts,q);Trk.page(parts);
 }
 
