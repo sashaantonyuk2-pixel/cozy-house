@@ -90,3 +90,18 @@ const leadMaxOf=list=>list.filter(Boolean).reduce((m,x)=>!m||x[1]>m[1]?x:m,null)
 function orderLead(o){const it=(o.items||[]).map((x,i)=>({x,q:(+x.qty||0)-(+x.cancelled_qty||0),s:(o.shipments||[]).reduce((a,p)=>a+(p.items||[]).filter(l=>+l.i===i).reduce((b,l)=>b+(+l.qty||0),0),0)})).filter(z=>z.q>0),left=it.filter(z=>z.q>z.s);
  return leadMaxOf((left.length?left:it).map(z=>Array.isArray(z.x.lead)&&z.x.lead.length===2?z.x.lead.map(Number):null))}
 const shipsIn=o=>{const L=orderLead(o);return L?"includes made-to-order items and ships in "+leadTxt(L):"ships within 1–2 business days"};
+
+/* ===== custom paintings (page #/paintings): settings S.settings.art, prices by size ===== */
+const ART_CAT="custom-paintings";
+const ART_DEF={on:false,title:"Your photo, painted by hand",lead:"Send us a photo or any picture you love. We paint it in the size you choose, and you can follow the work as it happens.",
+ fromTitle:"Made from a photo or a picture",fromText:"A family portrait, your pet, the house you grew up in, a place from a trip. A phone photo is enough.",fromList:"Any photo, screenshot or picture as a reference\nAny size\nPhotos and videos of the work on request",
+ storyTitle:"The story behind the canvas",story:"",artist:"",storyImg:"",storyImg2:"",
+ sizes:[[8,10],[11,14],[12,16],[16,20],[18,24],[24,30],[24,36]].map(([w,h])=>({w,h,price:null,time:""})),max:864,face:0,
+ repTitle:"Watch it being painted",repText:"If you’d like, we send photos and short videos while we work.",
+ faq:"## What photo do I need?\nA clear photo that isn’t too dark. If it isn’t good enough, we’ll ask for another one before we start.\n\n## How long does it take?\nIt depends on the size. The exact date comes with your quote.\n\n## Do I pay now?\nNo. First we look at your photo and send the final price."};
+const artCfg=()=>{const a=S.settings.art||{};return{...ART_DEF,...a,sizes:Array.isArray(a.sizes)?a.sizes:ART_DEF.sizes}};
+/* price and time for a size: listed size → its price; a custom size between two listed ones → in proportion to the area;
+   larger than the limit (or no price) → null = individual quote */
+function artPrice(w,h,faces,A){A=A||artCfg();const a=w*h,k=1+(+A.face||0)/100*Math.max(0,faces||0),P=A.sizes.filter(s=>+s.price>0).map(s=>({a:s.w*s.h,p:+s.price})).sort((x,y)=>x.a-y.a),ex=A.sizes.find(s=>s.w===w&&s.h===h||s.w===h&&s.h===w),T=[...A.sizes].sort((x,y)=>x.w*x.h-y.w*y.h).find(s=>s.w*s.h>=a&&s.time);
+ const big=!(a>0)||a>(+A.max||0);let p=null;if(!big){if(ex)p=+ex.price>0?+ex.price:null;else if(P.length){if(a<=P[0].a)p=P[0].p;else for(let i=1;i<P.length;i++)if(a<=P[i].a){p=P[i-1].p+(P[i].p-P[i-1].p)*(a-P[i-1].a)/(P[i].a-P[i-1].a);break}}}
+ return{big,price:p==null?null:ex&&k===1?p:Math.round(p*k/5)*5,time:big?"":ex?ex.time||"":T?T.time:""}}

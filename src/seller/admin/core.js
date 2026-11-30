@@ -2,9 +2,9 @@
    Each section lives in its own file in this folder and adds its methods to Admin. */
 const Admin={draft:null,sel:new Set(),
 nav(cur){/* menu groups: daily work on top, analysis and system at the bottom; ["#","Name"] = group label (hidden on phones) */
- const L=[["","📊","Дашборд"],["#","Продажі"],["orders","🧾","Замовлення"],["returns","🔁","Повернення"],["#","Спілкування"],["chat","💬","Чат"],["messages","✉️","Повідомлення"],["reviews","⭐","Відгуки"],["#","Каталог"],["products","📦","Товари"],["categories","🗂","Категорії"],["suppliers","🏭","Постачальники"],["#","Аналіз і маркетинг"],["analytics","📈","Аналітика"],["customers","👥","Покупці"],["seo","🔎","SEO"],["#","Система"],["settings","⚙️","Налаштування"],["log","🛡","Журнал дій"],["backup","💾","Резервні копії"]];
+ const L=[["","📊","Дашборд"],["#","Продажі"],["orders","🧾","Замовлення"],["returns","🔁","Повернення"],["art","🎨","Картини"],["#","Спілкування"],["chat","💬","Чат"],["messages","✉️","Повідомлення"],["reviews","⭐","Відгуки"],["#","Каталог"],["products","📦","Товари"],["categories","🗂","Категорії"],["suppliers","🏭","Постачальники"],["#","Аналіз і маркетинг"],["analytics","📈","Аналітика"],["customers","👥","Покупці"],["seo","🔎","SEO"],["#","Система"],["settings","⚙️","Налаштування"],["log","🛡","Журнал дій"],["backup","💾","Резервні копії"]];
  const V=L.filter(([k])=>k==="#"||this.canPage(k)&&(k!==""||this.role()!=="warehouse")&&(k!=="log"||this.role()!=="warehouse")).filter((x,i,a)=>x[0]!=="#"||(a[i+1]&&a[i+1][0]!=="#"));
- return `<nav class="aside" id="adminNav"><button type="button" class="navhide" data-act="a:navToggle" title="Сховати меню" aria-label="Сховати меню">«<span> Сховати меню</span></button>${V.map(([k,i,n])=>k==="#"?`<div class="navgrp">${i}</div>`:`<a href="#/admin${k?"/"+k:""}" class="${cur===k?"on":""}">${i} ${n}${k==="orders"?`<span class="navbadge warn" id="ordBadge"></span>`:k==="messages"?`<span class="navbadge warn" id="msgBadge"></span>`:k==="reviews"?`<span class="navbadge warn" id="revBadge"></span>`:k==="returns"?`<span class="navbadge warn" id="retBadge"></span>`:k==="chat"?`<span class="navbadge warn" id="chatBadge"></span>`:k==="products"?(()=>{const n=Admin.lowList().length;return n?`<span class="navbadge warn" title="Закінчуються або немає">${n}</span>`:""})():""}</a>`).join("")}<hr><a href="${SITE_URL}" target="_blank" rel="noopener">🏠 Відкрити магазин ↗</a><a href="#" data-act="a:signout">🚪 Вийти</a></nav>`},
+ return `<nav class="aside" id="adminNav"><button type="button" class="navhide" data-act="a:navToggle" title="Сховати меню" aria-label="Сховати меню">«<span> Сховати меню</span></button>${V.map(([k,i,n])=>k==="#"?`<div class="navgrp">${i}</div>`:`<a href="#/admin${k?"/"+k:""}" class="${cur===k?"on":""}">${i} ${n}${k==="orders"?`<span class="navbadge warn" id="ordBadge"></span>`:k==="messages"?`<span class="navbadge warn" id="msgBadge"></span>`:k==="reviews"?`<span class="navbadge warn" id="revBadge"></span>`:k==="returns"?`<span class="navbadge warn" id="retBadge"></span>`:k==="art"?`<span class="navbadge warn" id="artBadge"></span>`:k==="chat"?`<span class="navbadge warn" id="chatBadge"></span>`:k==="products"?(()=>{const n=Admin.lowList().length;return n?`<span class="navbadge warn" title="Закінчуються або немає">${n}</span>`:""})():""}</a>`).join("")}<hr><a href="${SITE_URL}" target="_blank" rel="noopener">🏠 Відкрити магазин ↗</a><a href="#" data-act="a:signout">🚪 Вийти</a></nav>`},
 wrap(cur,html){return `<div class="shell admin ${LS.get("navOff",false)?"navoff":""}">${this.nav(cur)}<div class="navrail"><button type="button" data-act="a:navToggle" title="Показати меню" aria-label="Показати меню" aria-controls="adminNav">☰</button></div><div>${html}</div></div>`},
 view(parts,q){const k=parts[1]||"";
  if(this.role()==="warehouse"&&(!k||k==="log")){location.hash="#/admin/orders";return""}
@@ -30,6 +30,7 @@ view(parts,q){const k=parts[1]||"";
  if(k==="returns")return this.wrap("returns",this.returns(q));
  if(k==="analytics"&&(parts[2]==="profit"||parts[2]==="expenses"))return this.wrap("analytics",!this.isOwner()?this.noAccess():parts[2]==="profit"?this.profit():this.expensesPage(parts[3]==="orders"));
  if(k==="analytics")return this.wrap("analytics",this.analytics());
+ if(k==="art")return this.wrap("art",this.artView(parts,q));
  if(k==="suppliers")return this.wrap("suppliers",this.suppliers(q));
  if(k==="supplier")return this.wrap("suppliers",this.supplierEdit(parts[2]));
  return this.wrap("",this.dash())},
@@ -167,6 +168,9 @@ submit(k,f){
  if(k==="fincats")return this.finCats(f);
  if(k==="ocosts")return this.costSave(f);
  if(k==="tpl")return this.tplSave(f);
+ if(k==="artup")return this.artUpdate(f);
+ if(k==="artw")return this.artWSave(f);
+ if(k==="artset")return this.artSet(f);
  if(k==="chlink")return this.chLink(f);
  if(k==="opur")return this.purSave(f);
  if(k==="oetamove")return this.etaMoveSubmit(f);

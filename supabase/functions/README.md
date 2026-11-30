@@ -20,5 +20,6 @@ Note: when deploying, the import path `../_shared/pay.ts` was packaged as `./_sh
 | Function | JWT | What it does |
 |---|---|---|
 | `chat-files` | no (checks the visitor's secret chat key) | `upload` → one-time signed upload URL into `chat-media/c/<key>/`; `read` → signed URLs (1 h) for files of that visitor's own conversation |
+| `art-files` | no (checks the secret request key) | `upload` → one-time signed upload URL into `art-media/r/<key>/` (only while the paintings page is open and the request isn't sent); `read` → signed URLs (1 h) of that request's photos and progress files |
 
 Bucket `chat-media` is private; the seller reads/uploads directly (admin policies). See `supabase/schema/15_chat_files.sql`.
