@@ -88,7 +88,7 @@ function hsMove(d){const els=[...hsList().querySelectorAll(".hs-item")];if(!els.
 function hsGo(href,q){if(q){const r=[q,...LS.get("recent",[]).filter(x=>norm(x)!==norm(q))].slice(0,6);LS.set("recent",r)}hsClose();hsIn().blur();if(location.hash===href)render();else location.hash=href}
 function hsSetup(){
  const inp=hsIn(),f=$("#hsearch");
- hsCat().innerHTML=`<option value="">${t("allShort")}</option>`+openCats().map(c=>`<option value="${c.id}">${esc(c.name)}</option>`+openSubs(c.id).map(x=>`<option value="${x.id}">\u00a0\u00a0${esc(x.name)}</option>`).join("")).join("");
+ hsCat().innerHTML=`<option value="">${t("allShort")}</option>`+topCats().map(c=>`<option value="${c.id}">${esc(c.name)}</option>`+subCats(c.id).map(x=>`<option value="${x.id}">\u00a0\u00a0${esc(x.name)}</option>`).join("")).join("");
  hcBuild();
  inp.placeholder=t("searchPh");
  if(f.dataset.ready)return;f.dataset.ready=1;
@@ -103,7 +103,7 @@ function hsSetup(){
 }
 /* category list of the search: own menu, because the system one can't show categories and subcategories differently */
 function hcBuild(){const m=$("#hcMenu");if(!m)return;const o=(id,n,c)=>`<button type="button" role="option" class="hc-o ${c}" data-hc="${esc(id)}" tabindex="-1">${esc(n)}</button>`;
- m.innerHTML=o("",t("allShort")==="All"?"All categories":t("allShort"),"hc-all")+openCats().map(c=>{const L=openSubs(c.id);return `<div class="hc-g" role="group" aria-label="${esc(c.name)}">${o(c.id,c.name,"hc-top")}${L.map(x=>o(x.id,x.name,"hc-sub")).join("")}</div>`}).join("");hcLabel()}
+ m.innerHTML=o("",t("allShort"),"hc-all")+topCats().map(c=>{const L=subCats(c.id);return `<div class="hc-g" role="group" aria-label="${esc(c.name)}">${o(c.id,c.name,"hc-top")}${L.map(x=>o(x.id,x.name,"hc-sub")).join("")}</div>`}).join("");hcLabel()}
 function hcLabel(){const b=$("#hcBtn"),c=catOf(hsCat().value),n=c?c.name:t("allShort");if(!b)return;b.firstElementChild.textContent=n;b.setAttribute("aria-label","Search in category: "+n);
  document.querySelectorAll("#hcMenu .hc-o").forEach(x=>x.setAttribute("aria-selected",x.dataset.hc===(c?c.id:"")))}
 function hcClose(focus){const m=$("#hcMenu");if(!m||m.hidden)return;m.hidden=true;$("#hcBtn").setAttribute("aria-expanded","false");if(focus)$("#hcBtn").focus()}
@@ -121,7 +121,7 @@ function hsSync(path,q){if(path==="/shop"){hsIn().value=q.get("q")||"";hsCat().v
 /* ===== home: «Shop by category» mosaic. Lays out any number of categories without a lonely tile:
    5, 7, 9–11 → a big first tile + 4 or 6 small ones (+ one stretched row); otherwise rows (≤4 → one row, 6 → 3+3, else rows of 4);
    an incomplete last row stretches to full width. Phone: big tile full width, then 2 per row, odd last tile full width. ===== */
-/* the store shows only categories with something inside: active products or an open made-to-order page (paintings, weaving) */
+/* home tiles, filters and footer show only categories with something inside (the menu above the banner and the search list show all): active products or an open made-to-order page (paintings, weaving) */
 const artOfCat=id=>Object.keys(ART_K).find(k=>ART_K[k].cat===id&&Paint.on(k));
 const catOpen=c=>visible().some(p=>inCat(p,c.id))||!!artOfCat(c.id)||subCats(c.id).some(x=>artOfCat(x.id));
 const openCats=()=>{const L=topCats().filter(catOpen);return L.length?L:topCats()};
@@ -177,7 +177,7 @@ function payIcons(){return `<span class="payicons" aria-label="Accepted payment 
 function chrome(){
  const st=S.settings;document.title=st.name+(st.tagline?" — "+st.tagline:"");
  $("#promo").textContent=st.promo||"";$("#brandName").textContent=st.name;$("#brandTag").textContent=st.tagline||"";
- $("#nav").innerHTML=[["#/",t("home")],["#/shop","All products"]].map(([h,l])=>`<a href="${h}"${h==="#/"?' class="navhome"':""}>${esc(l)}</a>`).join("")+openCats().map(c=>{const subs=openSubs(c.id);if(!subs.length)return `<a href="#/shop?cat=${c.id}">${esc(c.name)}</a>`;
+ $("#nav").innerHTML=[["#/",t("home")],["#/shop","All products"]].map(([h,l])=>`<a href="${h}"${h==="#/"?' class="navhome"':""}>${esc(l)}</a>`).join("")+topCats().map(c=>{const subs=subCats(c.id);if(!subs.length)return `<a href="#/shop?cat=${c.id}">${esc(c.name)}</a>`;
   return `<div class="navitem"><a href="#/shop?cat=${c.id}" class="navpar" aria-haspopup="true">${esc(c.name)}<span class="navcaret" aria-hidden="true"></span></a><button type="button" class="navexp" data-act="navexp" aria-expanded="false" aria-label="${esc(c.name)}: subcategories"></button>
   <div class="navsubs"><a href="#/shop?cat=${c.id}" class="navall">All ${esc(c.name)}</a>${subs.map(x=>`<a href="#/shop?cat=${x.id}">${esc(x.name)}</a>`).join("")}</div></div>`}).join("")+`<a href="#/account" class="navacct" id="navAcct">${user?"My account":"Sign in / Register"}</a>`;navFit();
  const c=S.settings;
