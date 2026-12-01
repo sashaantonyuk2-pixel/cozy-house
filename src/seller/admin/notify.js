@@ -4,7 +4,7 @@
 Object.assign(Admin,{
 nt:null,ntT:null,ntBusy:false,
 ntStart(){if(this.ntT)return;this.nt=null;this.ntT=setInterval(()=>this.ntCheck(),30000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)this.ntCheck()});this.ntCheck()},
-ntStop(){this.nt=null;TabCount.set(0)},
+ntStop(){this.nt=null;this.gsCust=null;this.custData=[];TabCount.set(0)},
 /* sources: page it needs, query, how to read rows, sound */
 ntSrc(){const t=a=>Date.parse(a)||0;return[
  {k:"orders",page:"orders",q:()=>sb.from("orders").select("id,order_no,total,customer").order("id",{ascending:false}).limit(10),v:r=>+r.id,snd:"order",tx:r=>`Нове замовлення ${r.order_no} · ${money(r.total)}`,h:r=>"#/admin/order/"+r.id},

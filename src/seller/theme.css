@@ -84,3 +84,23 @@ h1,h2,h3,h3.serif,.panel h2{font-family:var(--ui);font-weight:600;letter-spacing
 .ntr{display:flex;align-items:center;gap:9px;font-size:14px;margin-bottom:10px;cursor:pointer}.ntr input[type=checkbox]{width:17px;height:17px;accent-color:var(--forest);flex:none}.ntv{cursor:default}.ntv input{flex:1;min-width:0;accent-color:var(--forest)}
 .ntt{display:flex;gap:8px;margin-bottom:12px}.sellerright .ntm .btn{color:var(--ink);border-color:#c9d0d5}.sellerright .ntm .btn:hover{background:#f4f6f7}.ntm .help{margin:0;font-size:12.5px}
 @media (max-width:600px){.ntm{position:fixed;left:16px;right:16px;top:auto;margin-top:8px;width:auto;max-width:none}.sellerhead .ntw{position:static}}
+/* search over the whole panel (header) */
+.gsw{flex:1;max-width:560px;min-width:0}.gs{position:relative}
+.gsf{display:flex;align-items:center;gap:9px;height:36px;padding:0 10px;background:#2c343b;border:1px solid #3b454d;border-radius:4px;color:#aab3ba}.gsf:focus-within{background:#fff;border-color:#fff;color:#56606a}
+.gsf input{flex:1;min-width:0;border:0;background:none;outline:0;color:#fff;font-size:14px}.gsf:focus-within input{color:var(--ink)}.gsf input::placeholder{color:#aab3ba}.gsf:focus-within input::placeholder{color:#7b858d}
+.gsf kbd{font:500 12px/1 var(--ui);border:1px solid #48525a;border-radius:3px;padding:3px 6px}.gsf:focus-within kbd{display:none}
+.gsl{position:absolute;left:0;right:0;top:calc(100% + 6px);max-height:min(70vh,620px);overflow:auto;overscroll-behavior:contain;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:6px;box-shadow:0 10px 30px rgba(20,28,34,.2);z-index:70;padding:6px 0}.gsl[hidden]{display:none}
+.gsh{padding:8px 14px 3px;font-size:12px;color:#7b858d}.gsg+.gsg{border-top:1px solid #e9ecee;margin-top:5px}
+.gso{display:flex;align-items:baseline;justify-content:space-between;gap:14px;padding:7px 14px;font-size:14px}.gso b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.gso span{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex-shrink:2}
+.gso:hover,.gso.on{background:var(--sage2)}.gse{margin:0;padding:12px 14px;color:var(--muted);font-size:14px}
+/* customer card */
+.cpgrid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(280px,1fr);gap:16px;align-items:start}.cpgrid .panel{margin-bottom:16px}.cpstats .stat b{font-size:20px;white-space:nowrap}
+.cplist{display:flex;flex-direction:column}.cprow{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid #e9ecee;font-size:14.5px;color:var(--ink)}.cprow:last-child{border-bottom:0}a.cprow:hover b,a.cprow:hover>span{color:#1c5a86}
+.cprow>span{min-width:0;overflow-wrap:anywhere}.cprow b{font-weight:600}.cprow small{display:block;color:var(--muted);font-size:13px;margin-top:1px}.cprow em{font-style:normal;color:#56606a;font-size:13.5px;text-align:right;flex:none;max-width:50%}.cprow em b{color:var(--ink);font-size:14.5px;margin-left:8px}
+.cpdl{margin:0}.cpdl dt{font-size:13px;color:var(--muted)}.cpdl dd{margin:0 0 10px;font-size:14.5px;overflow-wrap:anywhere}.cpdl dd:last-child{margin-bottom:0}
+@media (max-width:860px){.gsf kbd{display:none}.gsf input{font-size:16px}.cpgrid{grid-template-columns:1fr;gap:0}.cpstats.stats{grid-template-columns:1fr 1fr}}
+@media (max-width:860px){.gso{flex-direction:column;align-items:stretch;gap:1px;padding:8px 14px}.cprow{align-items:flex-start}.cprow em{max-width:46%}}
+/* header in one row everywhere: logo, search, bell, sign out; on narrow screens the save state shows only while saving or on an error */
+@media (max-width:1000px){.sellerright .hide-sm{display:none}}
+@media (max-width:860px){.sellerhead.headinner{flex-wrap:wrap;gap:8px;min-height:0}.sellerhead .brand>span{display:none}.gsw{flex:1 1 0;max-width:none}.gs{position:static}.gsl{position:fixed;left:16px;right:16px;top:auto;margin-top:8px}.sellerright{gap:8px}.sellerright .syncpill:not(.busy):not(.err){display:none}.sellerright .syncpill{position:fixed;right:16px;top:56px;background:#1b2126;padding:4px 10px;border-radius:0 0 4px 4px;z-index:41}}
+@media (max-width:860px){.sellerhead:not(:has(.gs)) .brand>span{display:block}}

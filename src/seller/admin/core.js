@@ -27,6 +27,7 @@ view(parts,q){const k=parts[1]||"";
  if(k==="log")return this.wrap("log",this.log());
  if(k==="messages")return this.wrap("messages",this.messages(q));
  if(k==="customers")return this.wrap("customers",this.customers());
+ if(k==="customer")return this.wrap("customers",this.custPage(q));
  if(k==="reviews")return this.wrap("reviews",this.reviews(q));
  if(k==="seo")return this.wrap("seo",this.seo(q));
  if(k==="chat")return this.wrap("chat",this.chat(q));

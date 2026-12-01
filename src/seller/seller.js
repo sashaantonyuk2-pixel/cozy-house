@@ -30,7 +30,7 @@ async check(msg){
  if(verified.length){this.factorId=verified[0].id;this.state="challenge"}else{this.state="enroll";this.enroll=null}
  this.render0()},
 chrome(){
- const r=$("#sellerRight");if(!r)return;
+ const r=$("#sellerRight");if(!r)return;{const g=$("#gsWrap");if(g){if(this.state!=="ready")g.innerHTML="";else if(!g.firstChild)g.innerHTML=Admin.gsHtml()}}
  r.innerHTML=this.state==="ready"?`${Admin.ntBell()}<span class="syncpill" id="syncPill">✓ Усі зміни збережено</span><span class="muted small hide-sm">${esc(this.email)}</span><button class="btn sm" data-act="a:signout">Вийти</button>`:"";
  document.title="Seller Central — CozyHouseVibe"},
 render(parts,q){
@@ -79,7 +79,7 @@ async submit(k,f){const fd=Object.fromEntries(new FormData(f)),btn=f.querySelect
  }catch(e){btn.disabled=false;this.sMsg(esc(e.message))}},
 async signOut(msg){
  if(this.dirty||this.syncing){try{await this.flush()}catch(e){}}
- try{await sb.auth.signOut()}catch(e){}S=normalize(demoState());this.state="login";Admin.ntStop();this.msg=typeof msg==="string"?msg:"";this.synced=null;location.hash="#/";this.render0()},
+ try{await sb.auth.signOut()}catch(e){}S=normalize(demoState());this.state="login";Admin.ntStop();Admin.gsCust=null;Admin.custData=[];this.msg=typeof msg==="string"?msg:"";this.synced=null;location.hash="#/";this.render0()},
 /* ---- sync S → database ---- */
 snapshot(){this.synced=this.snapOf()},
 snapOf(){return{sp:Object.fromEntries(S.products.map(p=>[p.id,JSON.stringify(supRow(p))])),p:Object.fromEntries(S.products.map(p=>[p.id,JSON.stringify(toRow(p))])),c:Object.fromEntries(S.categories.map((c,i)=>[c.id,JSON.stringify({id:c.id,name:c.name,image:c.image||null,position:i,parent_id:c.parent||null})])),s:JSON.stringify(S.settings)}},
