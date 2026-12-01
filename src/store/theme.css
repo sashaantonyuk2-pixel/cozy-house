@@ -46,7 +46,7 @@ h1,h2,h3.serif{letter-spacing:-.012em;text-wrap:balance}
  .catmosaic{gap:18px 12px}.catmosaic .ctile,.catmosaic .ctile.big,.catmosaic .ctile.wide-m{aspect-ratio:auto}
  .catmosaic .ctile img{flex:none;height:auto;aspect-ratio:1}.catmosaic .ctile.big img{aspect-ratio:16/10}.catmosaic .ctile.wide-m img{aspect-ratio:16/8}}
 .card .bottom{margin-top:0;padding-top:4px;align-items:flex-start}.card .addbtn{width:38px;height:38px}
-.hsearch select{border-radius:2px 0 0 2px}.hsearch button{border-radius:0 2px 2px 0}
+.hsearch .hs-go{border-radius:0 2px 2px 0}
 .textlink{font-size:inherit}.section-head .textlink,.cathead .textlink{font-size:16px}
 @media (max-width:860px){.headinner{padding-top:10px}}
 @media (max-width:700px){.card .qvbtn{display:none}}
@@ -88,7 +88,16 @@ body{font-weight:450}h1,h2,h3.serif,.hero2 h1{font-weight:600}.card h3{font-weig
 @media (max-width:700px){.hero2::before{background:linear-gradient(0deg,rgba(24,33,27,.72) 0%,rgba(24,33,27,.4) 45%,rgba(24,33,27,0) 80%)}}
 @media (max-width:600px){.chatbtn{height:44px;padding:0 12px}}
 .hero2 p{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.35)}
-/* search: the category list takes only the room its text needs */
-.hsearch select{width:66px;max-width:66px;padding:0 4px 0 12px}
-.hsearch select:has(option:checked:not([value=""])){width:150px;max-width:150px}
-@media (max-width:600px){.hsearch select:has(option:checked:not([value=""])){width:104px;max-width:104px}}
+/* search: category button and menu */
+.hc-btn{border:0;border-right:1px solid var(--line);background:#f1f3ed;border-radius:2px 0 0 2px;padding:0 12px;display:flex;align-items:center;gap:9px;font-size:14px;font-weight:600;color:#3d4740;max-width:210px;flex:none}
+.hc-btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hc-btn i{flex:none;width:6px;height:6px;border-right:1.6px solid;border-bottom:1.6px solid;transform:translateY(-2px) rotate(45deg)}
+.hc-btn:hover{background:#e8ece3}.hc-btn:focus-visible,.hc-o:focus-visible{outline:2px solid var(--forest);outline-offset:-2px}
+.hc-menu{position:absolute;top:calc(100% + 8px);left:-2px;width:300px;max-width:calc(100% + 4px);max-height:min(70vh,560px);overflow:auto;overscroll-behavior:contain;background:#fff;border:1px solid var(--line);border-radius:6px;box-shadow:0 10px 30px rgba(36,49,36,.16);z-index:61;padding:6px 0}
+.hc-menu[hidden]{display:none}
+.hc-o{display:block;width:100%;border:0;background:none;text-align:left;padding:8px 16px;font-size:15px;line-height:1.35;color:var(--ink)}
+.hc-all,.hc-top{font-weight:600}.hc-sub{padding:6px 16px 6px 30px;color:#565f58;font-weight:450}
+.hc-g{border-top:1px solid var(--line);padding:6px 0}.hc-all{margin-bottom:6px}.hc-g:last-child{padding-bottom:0}
+.hc-o:hover,.hc-o:focus{background:var(--sand0)}.hc-o[aria-selected=true]{background:var(--sand);color:var(--ink)}
+/* shop filters: subcategories are indented and lighter, categories are bold */
+.filters .fopt.fsub{padding-left:22px;font-weight:450;color:#565f58}.filters .fopt.fsub span:before{content:none}
+@media (max-width:600px){.hc-btn{max-width:118px;padding:0 10px}.hc-menu{width:calc(100% + 4px)}.hc-o{padding-top:10px;padding-bottom:10px}}

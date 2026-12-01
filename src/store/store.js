@@ -89,6 +89,7 @@ function hsGo(href,q){if(q){const r=[q,...LS.get("recent",[]).filter(x=>norm(x)!
 function hsSetup(){
  const inp=hsIn(),f=$("#hsearch");
  hsCat().innerHTML=`<option value="">${t("allShort")}</option>`+openCats().map(c=>`<option value="${c.id}">${esc(c.name)}</option>`+openSubs(c.id).map(x=>`<option value="${x.id}">\u00a0\u00a0${esc(x.name)}</option>`).join("")).join("");
+ hcBuild();
  inp.placeholder=t("searchPh");
  if(f.dataset.ready)return;f.dataset.ready=1;
  inp.addEventListener("input",hsRender);inp.addEventListener("focus",hsRender);
@@ -100,7 +101,22 @@ function hsSetup(){
  hsList().addEventListener("mousedown",e=>{const it=e.target.closest(".hs-item");if(!it)return;e.preventDefault();const href=HS.items[+it.dataset.i];hsGo(href,href.startsWith("#/shop")?new URLSearchParams(href.split("?")[1]).get("q"):"")});
  document.addEventListener("mousedown",e=>{if(!e.target.closest("#hsearch"))hsClose()});
 }
-function hsSync(path,q){if(path==="/shop"){hsIn().value=q.get("q")||"";hsCat().value=q.get("cat")||""}else if(path==="/"){hsIn().value="";hsCat().value=""}}
+/* category list of the search: own menu, because the system one can't show categories and subcategories differently */
+function hcBuild(){const m=$("#hcMenu");if(!m)return;const o=(id,n,c)=>`<button type="button" role="option" class="hc-o ${c}" data-hc="${esc(id)}" tabindex="-1">${esc(n)}</button>`;
+ m.innerHTML=o("",t("allShort")==="All"?"All categories":t("allShort"),"hc-all")+openCats().map(c=>{const L=openSubs(c.id);return `<div class="hc-g" role="group" aria-label="${esc(c.name)}">${o(c.id,c.name,"hc-top")}${L.map(x=>o(x.id,x.name,"hc-sub")).join("")}</div>`}).join("");hcLabel()}
+function hcLabel(){const b=$("#hcBtn"),c=catOf(hsCat().value),n=c?c.name:t("allShort");if(!b)return;b.firstElementChild.textContent=n;b.setAttribute("aria-label","Search in category: "+n);
+ document.querySelectorAll("#hcMenu .hc-o").forEach(x=>x.setAttribute("aria-selected",x.dataset.hc===(c?c.id:"")))}
+function hcClose(focus){const m=$("#hcMenu");if(!m||m.hidden)return;m.hidden=true;$("#hcBtn").setAttribute("aria-expanded","false");if(focus)$("#hcBtn").focus()}
+function hcOpen(){const m=$("#hcMenu");hsClose();hcLabel();m.hidden=false;m.scrollTop=0;$("#hcBtn").setAttribute("aria-expanded","true");const x=m.querySelector('[aria-selected="true"]')||m.firstElementChild;x.focus({preventScroll:true});x.scrollIntoView({block:"nearest"})}
+function hcPick(id){hsCat().value=id;hcLabel();hcClose();hsIn().focus();hsCat().dispatchEvent(new Event("change"))}
+document.addEventListener("click",e=>{if(e.target.closest("#hcBtn")){if($("#hcMenu").hidden)hcOpen();else hcClose(true);return}const o=e.target.closest(".hc-o");if(o)return hcPick(o.dataset.hc);if(!e.target.closest("#hcMenu"))hcClose()});
+document.addEventListener("keydown",e=>{const m=$("#hcMenu");if(e.target.id==="hcBtn"&&m.hidden&&(e.key==="ArrowDown"||e.key==="ArrowUp")){e.preventDefault();return hcOpen()}
+ if(!m||m.hidden)return;if(e.key==="Escape"){e.preventDefault();return hcClose(true)}if(e.key==="Tab")return hcClose();
+ const L=[...m.querySelectorAll(".hc-o")],i=L.indexOf(document.activeElement);let n=-1;
+ if(e.key==="ArrowDown")n=Math.min(L.length-1,i+1);else if(e.key==="ArrowUp")n=Math.max(0,i-1);else if(e.key==="Home")n=0;else if(e.key==="End")n=L.length-1;
+ else if(e.key.length===1&&/\S/.test(e.key)&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&i>=0){const k=e.key.toLowerCase();n=L.findIndex((x,j)=>j>i&&x.textContent.toLowerCase().startsWith(k));if(n<0)n=L.findIndex(x=>x.textContent.toLowerCase().startsWith(k))}
+ if(n>=0){e.preventDefault();L[n].focus()}});
+function hsSync(path,q){if(path==="/shop"){hsIn().value=q.get("q")||"";hsCat().value=q.get("cat")||""}else if(path==="/"){hsIn().value="";hsCat().value=""};hcLabel();hcClose()}
 
 /* ===== home: «Shop by category» mosaic. Lays out any number of categories without a lonely tile:
    5, 7, 9–11 → a big first tile + 4 or 6 small ones (+ one stretched row); otherwise rows (≤4 → one row, 6 → 3+3, else rows of 4);
