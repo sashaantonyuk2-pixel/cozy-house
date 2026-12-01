@@ -1,7 +1,7 @@
 const I18N={
 uk:{home:"Головна",shop:"Каталог",delivery:"Доставка й оплата",contacts:"Контакти",about:"Про нас",favorites:"Обране",cart:"Кошик",
 shopNow:"До каталогу",learnMore:"Про нас",categories:"Категорії",allCats:"Усі категорії",featured:"Наш вибір",newArrivals:"Новинки",viewAll:"Дивитися все →",
-perk1:"Швидка відправка",perk1s:"1–2 робочі дні",perk2:"Оплата при отриманні",perk2s:"або на картку",perk3:"Обмін і повернення",perk3s:"14 днів",perk4:"Підтримка",perk4s:"відповідаємо щодня",
+perk1:"Швидка відправка",perk1s:"1–2 робочі дні",perk2:"Оплата при отриманні",perk2s:"або на картку",perk3:"Обмін і повернення",perk3s:"{days} днів",perk4:"Підтримка",perk4s:"відповідаємо щодня",
 items:"товарів",search:"Пошук товарів…",sort:"Сортування",sortPop:"Популярні",sortNew:"Нові",sortCheap:"Спочатку дешевші",sortExp:"Спочатку дорожчі",sortName:"За назвою",inStockOnly:"Лише в наявності",
 noResults:"Нічого не знайдено",noResultsS:"Спробуйте інший запит або категорію.",resetFilters:"Скинути фільтри",
 sale:"Знижка",out:"Немає в наявності",inStock:"В наявності",low:"Закінчується",newL:"Новинка",
@@ -16,7 +16,7 @@ adminOff:"Адмін-панель вимкнена в опублікованій
 },
 en:{home:"Home",shop:"Shop",delivery:"Shipping & payment",contacts:"Contacts",about:"About",favorites:"Wishlist",cart:"Cart",
 shopNow:"Shop now",learnMore:"About us",categories:"Categories",allCats:"All categories",featured:"Our picks",newArrivals:"New arrivals",viewAll:"View all",
-perk1:"Fast dispatch",perk1s:"1–2 business days",perk2:"Secure payment",perk2s:"card payments",perk3:"Easy returns",perk3s:"14 days",perk4:"Support",perk4s:"we reply daily",
+perk1:"Fast dispatch",perk1s:"1–2 business days",perk2:"Secure checkout",perk2s:"Protected payments",perk3:"Easy returns",perk3s:"{days}-day return policy",perk4:"Customer care",perk4s:"Here to help",
 items:"items",search:"Search products…",sort:"Sort",sortPop:"Popular",sortNew:"Newest",sortCheap:"Price: low to high",sortExp:"Price: high to low",sortName:"Name",inStockOnly:"In stock only",
 noResults:"Nothing found",noResultsS:"Try another search or category.",resetFilters:"Reset filters",
 sale:"Sale",out:"Sold out",inStock:"In stock",low:"Low stock",newL:"New",
