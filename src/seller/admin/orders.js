@@ -4,7 +4,7 @@ Object.assign(Admin,{
 PAY:{unpaid:"Не оплачено",paid:"Оплачено",partially_refunded:"Частково повернено",refunded:"Кошти повернено"},
 PMETHODS:["Payoneer (payment link)","Western Bid","PayPal","Bank transfer","Cash","Other"],/* saved in English — the customer sees it on the invoice */
 PMLABEL:{"Payoneer (payment link)":"Payoneer (посилання на оплату)","Bank transfer":"Банківський переказ","Cash":"Готівка","Other":"Інше"},
-payPill(o){const k=o.payment_status||"unpaid";if(k==="unpaid")return"";return `<span class="paypill p-${k}">${k==="paid"?"💳 ":""}${this.PAY[k]}</span>`},
+payPill(o){const k=o.payment_status||"unpaid";if(k==="unpaid")return"";return `<span class="paypill p-${k}">${this.PAY[k]}</span>`},
 afterOrderChange(id){if($("#ordPage"))this.fillOrder(id);else this.fillOrders();this.ordBadge()},
 orderPage(id){setTimeout(()=>this.fillOrder(id),0);return `<div class="crumbs" style="margin-bottom:8px"><a href="#/admin/orders">← Замовлення</a></div><div id="ordPage"><p class="muted">Завантаження…</p></div>`},
 addrText(c){return [c.name,c.address,[c.city,[c.state,c.zip].filter(Boolean).join(" ")].filter(Boolean).join(", "),"United States"].filter(Boolean).join("\n")},
@@ -17,13 +17,13 @@ async fillOrder(id){
  const c=o.customer||{},items=o.items||[],addr=this.addrText(c),tu=trackUrl(o.carrier,o.tracking_number);
  const dt=d=>new Date(d).toLocaleString("uk-UA",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});
  const today=new Date().toISOString().slice(0,10),ps=o.payment_status||"unpaid",canShip=o.status==="confirmed",canRet=o.status==="shipped"||o.status==="completed";
- const ev=[{at:o.created_at,t:"🛒 Замовлення оформлено на сайті"+(o.user_id?" (покупець з акаунтом)":" (гість)")}];
+ const ev=[{at:o.created_at,t:"Замовлення оформлено на сайті"+(o.user_id?" (покупець з акаунтом)":" (гість)")}];
  (hist||[]).forEach(h=>{const d=h.details||{},who=h.actor_email?` · ${esc(h.actor_email)}`:"";
-  if(d.old_status&&d.status!==d.old_status)ev.push({at:h.at,to:d.status,t:`🔄 Статус: ${this.ST[d.old_status]||d.old_status} → <b>${this.ST[d.status]||d.status}</b>${d.tracking?` · трек ${esc(d.tracking)}`:""}${who}`});
-  else if(d.tracking&&!d.payment&&!d.customer_changed)ev.push({at:h.at,t:`📦 Трек-номер: ${esc(d.tracking)}${who}`});
-  if(d.payment)ev.push({at:h.at,t:`💳 Оплата: ${this.PAY[d.old_payment]||d.old_payment||"—"} → <b>${this.PAY[d.payment]||d.payment}</b>${d.paid_amount!=null&&d.payment==="paid"?` · ${money(d.paid_amount)}`:""}${d.refund_amount?` · повернено ${money(d.refund_amount)}`:""}${d.method?` · ${esc(d.method)}`:""}${who}`});
-  if(d.customer_changed)ev.push({at:h.at,t:`✏️ Змінено контакти / адресу${who}`})});
- if(o.shipped_at&&!ev.some(e=>/Відправлене/.test(e.t)))ev.push({at:o.shipped_at,t:"📦 Відправлено"});
+  if(d.old_status&&d.status!==d.old_status)ev.push({at:h.at,to:d.status,t:`Статус: ${this.ST[d.old_status]||d.old_status} → <b>${this.ST[d.status]||d.status}</b>${d.tracking?` · трек ${esc(d.tracking)}`:""}${who}`});
+  else if(d.tracking&&!d.payment&&!d.customer_changed)ev.push({at:h.at,t:`Трек-номер: ${esc(d.tracking)}${who}`});
+  if(d.payment)ev.push({at:h.at,t:`Оплата: ${this.PAY[d.old_payment]||d.old_payment||"—"} → <b>${this.PAY[d.payment]||d.payment}</b>${d.paid_amount!=null&&d.payment==="paid"?` · ${money(d.paid_amount)}`:""}${d.refund_amount?` · повернено ${money(d.refund_amount)}`:""}${d.method?` · ${esc(d.method)}`:""}${who}`});
+  if(d.customer_changed)ev.push({at:h.at,t:`Змінено контакти / адресу${who}`})});
+ if(o.shipped_at&&!ev.some(e=>/Відправлене/.test(e.t)))ev.push({at:o.shipped_at,t:"Відправлено"});
  ev.sort((a,b)=>Date.parse(a.at)-Date.parse(b.at));
  setTimeout(()=>{this.fillCosts(o);this.runOrdAct(o)},0);
  this.ordEv=ev;
@@ -31,29 +31,29 @@ async fillOrder(id){
  ${this.contactPanel(o)}
  <div class="ordgrid"><div class="stack">
  ${this.itemsPanel(o)}
- <div class="panel"><h2>Доставка</h2><div class="small" style="line-height:1.8">🚚 ${esc(c.delivery||"—")}
+ <div class="panel"><h2>Доставка</h2><div class="small" style="line-height:1.8">${esc(c.delivery||"—")}
   ${(o.shipments||[]).length?this.pkgList(o):o.carrier||o.tracking_number?`<br>${esc(o.carrier||"")}${o.tracking_number?` · ${tu?`<a class="textlink" href="${esc(tu)}" target="_blank" rel="noopener">${esc(o.tracking_number)} ↗</a>`:esc(o.tracking_number)+' <span class="muted">(не відстежується)</span>'}`:""}`:""}
-  ${o.delivered_at?`<br>✓ Доставлено ${this.day(o.delivered_at)}`:o.delivery_eta?`<br>📅 Очікувана доставка: <b>${this.day(o.delivery_eta)}</b>`:""}</div>
+  ${o.delivered_at?`<br>✓ Доставлено ${this.day(o.delivered_at)}`:o.delivery_eta?`<br>Очікувана доставка: <b>${this.day(o.delivery_eta)}</b>`:""}</div>
   ${o.status==="returned"?`<p class="small" style="color:#9a3d2a;margin:8px 0 0">↩ ${esc(o.return_reason||"Причину не вказано")}${this.noteOf(o).return_note?`: ${esc(this.noteOf(o).return_note)}`:""}</p>`:""}
   ${this.delivNote(o)}
-  ${["confirmed","shipped"].includes(o.status)?`<label class="small etarow" style="margin-top:8px">📅 Очікувана доставка<input type="date" class="field" value="${esc(o.delivery_eta||"")}" min="${today}" data-ach="oeta" data-id="${o.id}"></label>`:""}
-  ${canShip?`<button type="button" class="btn sm primary" style="margin-top:10px" data-act="a:shipForm" data-id="${o.id}">📦 ${this.isPartial(o)?"Відправити решту":"Відправити"}</button>`:""}
-  <p class="small" style="margin:10px 0 0"><button type="button" class="linkbtn textlink" data-act="a:slip" data-id="${o.id}">🖨 Пакувальний лист</button> <span class="muted">— якщо постачальнику потрібен аркуш у посилку</span></p>
+  ${["confirmed","shipped"].includes(o.status)?`<label class="small etarow" style="margin-top:8px">Очікувана доставка<input type="date" class="field" value="${esc(o.delivery_eta||"")}" min="${today}" data-ach="oeta" data-id="${o.id}"></label>`:""}
+  ${canShip?`<button type="button" class="btn sm primary" style="margin-top:10px" data-act="a:shipForm" data-id="${o.id}">${this.isPartial(o)?"Відправити решту":"Відправити"}</button>`:""}
+  <p class="small" style="margin:10px 0 0"><button type="button" class="linkbtn textlink" data-act="a:slip" data-id="${o.id}">Пакувальний лист</button> <span class="muted">— якщо постачальнику потрібен аркуш у посилку</span></p>
   <div id="ship-${o.id}" hidden>${this.shipFormHtml(o,false)}</div>
   <div id="ret-${o.id}" hidden><form class="shipform stack" data-form="ret" data-id="${o.id}" style="margin-top:12px"><select class="field" name="reason">${this.RREASONS.map(x=>`<option>${x}</option>`).join("")}</select>${this.refundChoice(o,true)}<input class="field" name="note" placeholder="Коментар (необов’язково)" maxlength="200"><button class="btn primary sm">Оформити повернення</button><span class="help">Товари повернуться на склад. Гроші — окремо, у блоці «Оплата».</span></form></div></div>
  ${this.costBox(o)}
- <details class="panel odet2"><summary>🕘 Історія <span class="muted small">· ${ev.length} ${ev.length%10===1&&ev.length%100!==11?"подія":ev.length%10>1&&ev.length%10<5&&(ev.length%100<10||ev.length%100>20)?"події":"подій"}</span></summary>${this.noteOf(o).admin_note?`<div class="onote">📝 <span class="muted small">Внутрішня примітка, покупець не бачить</span><br>${esc(this.noteOf(o).admin_note)}</div>`:""}<ol class="ohist">${ev.map(e=>`<li><span class="muted small">${dt(e.at)}</span><div>${e.t}</div></li>`).join("")}</ol></details></div>
+ <details class="panel odet2"><summary>Історія <span class="muted small">· ${ev.length} ${ev.length%10===1&&ev.length%100!==11?"подія":ev.length%10>1&&ev.length%10<5&&(ev.length%100<10||ev.length%100>20)?"події":"подій"}</span></summary>${this.noteOf(o).admin_note?`<div class="onote"><span class="muted small">Внутрішня примітка, покупець не бачить</span><br>${esc(this.noteOf(o).admin_note)}</div>`:""}<ol class="ohist">${ev.map(e=>`<li><span class="muted small">${dt(e.at)}</span><div>${e.t}</div></li>`).join("")}</ol></details></div>
  <div class="stack">
  <div class="panel"><h2>Покупець</h2><b>${esc(c.name||"—")}</b> <span class="muted small">${o.user_id?"· з акаунтом":"· гість"}</span>
-  <div class="small" style="line-height:1.9;margin-top:6px">${c.email?`✉️ <a class="textlink" href="mailto:${esc(c.email)}">${esc(c.email)}</a> <button class="linkbtn" data-act="a:ocopy" data-text="${esc(c.email)}">копіювати</button><br>`:""}${c.phone?`📞 <a class="textlink" href="tel:${esc(String(c.phone).replace(/[^+\d]/g,""))}">${esc(c.phone)}</a> <button class="linkbtn" data-act="a:ocopy" data-text="${esc(c.phone)}">копіювати</button>`:""}</div>
-  <h3 class="ordh3">Адреса доставки</h3><pre class="addrbox">${esc(addr)}</pre><div class="acts"><button class="btn sm" data-act="a:ocopy" data-text="${esc(addr)}">📋 Скопіювати адресу</button><button class="btn sm" data-act="a:oaddrEdit">✏️ Виправити</button></div>
+  <div class="small" style="line-height:1.9;margin-top:6px">${c.email?`<a class="textlink" href="mailto:${esc(c.email)}">${esc(c.email)}</a> <button class="linkbtn" data-act="a:ocopy" data-text="${esc(c.email)}">копіювати</button><br>`:""}${c.phone?`<a class="textlink" href="tel:${esc(String(c.phone).replace(/[^+\d]/g,""))}">${esc(c.phone)}</a> <button class="linkbtn" data-act="a:ocopy" data-text="${esc(c.phone)}">копіювати</button>`:""}</div>
+  <h3 class="ordh3">Адреса доставки</h3><pre class="addrbox">${esc(addr)}</pre><div class="acts"><button class="btn sm" data-act="a:ocopy" data-text="${esc(addr)}">Скопіювати адресу</button><button class="btn sm" data-act="a:oaddrEdit">Виправити</button></div>
   <form class="form" data-form="oaddr" data-id="${o.id}" hidden style="margin-top:12px"><div class="full"><label>Ім'я</label><input class="field" name="name" value="${esc(c.name||"")}" maxlength="120"></div><div><label>Email</label><input class="field" name="email" type="email" value="${esc(c.email||"")}" maxlength="200"></div><div><label>Телефон</label><input class="field" name="phone" value="${esc(c.phone||"")}" maxlength="40"></div><div class="full"><label>Адреса</label><input class="field" name="address" value="${esc(c.address||"")}" maxlength="200"></div><div><label>Місто</label><input class="field" name="city" value="${esc(c.city||"")}" maxlength="100"></div><div><label>Штат</label><input class="field" name="state" value="${esc(c.state||"")}" maxlength="2" placeholder="TX"></div><div><label>ZIP</label><input class="field" name="zip" value="${esc(c.zip||"")}" maxlength="10"></div><div class="full"><button class="btn sm primary">Зберегти адресу</button></div></form>
   ${c.comment?`<h3 class="ordh3">Коментар покупця</h3><div class="small">${esc(c.comment)}</div>`:""}</div>
  ${this.sumPanel(o)}
  ${this.payPanel(o)}
  </div></div>`},
 mailFor(o,t){const[sj,b]=this.mailText(o,t),c=o.customer||{};return `mailto:${encodeURIComponent(c.email||"")}?subject=${encodeURIComponent(sj)}&body=${encodeURIComponent(b)}`},
-async orderUpdate(id,patch,msg){const{error}=await sb.from("orders").update(patch).eq("id",id);if(error){toast("⚠️ "+error.message);return false}toast(msg||"Збережено ✓");this.afterOrderChange(id);return true},
+async orderUpdate(id,patch,msg){const{error}=await sb.from("orders").update(patch).eq("id",id);if(error){toast("⚠︎ "+error.message);return false}toast(msg||"Збережено ✓");this.afterOrderChange(id);return true},
 orderSubmit(k,f){const id=+f.dataset.id,o=this.ordersData.find(x=>x.id===id);if(!o)return;
  if(k==="odelay"){const eta=f.eta.value,other=f.reason.value==="__other",reason=(other?f.reason_other.value.trim():f.reason.value).slice(0,200);
   if(!eta)return toast("Вкажіть нову дату доставки");if(eta<=this.nyToday())return toast("Нова дата має бути пізніше сьогоднішньої");if(!reason){f.reason_other.focus();return toast("Вкажіть причину затримки")}
@@ -95,7 +95,7 @@ orders(q){const st=q.get("status")||"all",per=q.get("period")||"all";
  const pers=[["all","Увесь час"],["today","Сьогодні"],["7d","Останні 7 днів"],["30d","Останні 30 днів"],["3m","Останні 3 місяці"],["6m","Останні 6 місяців"],...years.map(y=>[y,y+" рік"]),["custom","Свої дати…"]];
  return `<div class="ahead"><h1>Замовлення</h1><button class="btn sm" data-act="a:reloadOrders">↻ Оновити</button></div>
  <div class="ostchips" id="ostChips">${this.OSTAT.map(([k,l,c])=>`<a class="ostchip ${c} ${st===k?"on":""}" href="${this.ordHref({status:k==="all"?"":k,page:""})}">${l} <b data-cnt="${k}">·</b></a>`).join("")}
-  <span class="ostsep"></span><a class="ostchip ${st==="ship"?"on":""}" href="${this.ordHref({status:"ship",page:""})}">📦 Потребують відправлення <b data-cnt="ship">·</b></a><a class="ostchip ${st==="check"?"on":""}" href="${this.ordHref({status:"check",page:""})}" title="Відправлені, у яких дата доставки сьогодні, минула або не вказана">🔎 Перевірити сьогодні <b data-cnt="check">·</b></a></div>
+  <span class="ostsep"></span><a class="ostchip ${st==="ship"?"on":""}" href="${this.ordHref({status:"ship",page:""})}">Потребують відправлення <b data-cnt="ship">·</b></a><a class="ostchip ${st==="check"?"on":""}" href="${this.ordHref({status:"check",page:""})}" title="Відправлені, у яких дата доставки сьогодні, минула або не вказана">Перевірити сьогодні <b data-cnt="check">·</b></a></div>
  <form class="shopbar ordbar" data-form="ordbar"><label class="search">${ICON.search}<input id="ordSearch" value="${esc(this.ordTerm)}" placeholder="Пошук: номер, ім’я, телефон або email" autocomplete="off"></label>
   <label class="ordsel"><span>Період</span><select class="field" name="period" data-ach="ordper">${pers.map(([v,l])=>`<option value="${v}" ${per===v?"selected":""}>${l}</option>`).join("")}</select></label>
   <span class="ordcustom" ${per==="custom"?"":"hidden"}><input class="field" type="date" name="from" value="${esc(q.get("from")||"")}" aria-label="Від"><span>–</span><input class="field" type="date" name="to" value="${esc(q.get("to")||"")}" aria-label="До"><button class="btn sm primary">Показати</button></span></form>
@@ -109,24 +109,24 @@ nyToday(){return new Date().toLocaleDateString("en-CA",{timeZone:"America/New_Yo
 addDays(s,n){const[y,m,d]=String(s).slice(0,10).split("-").map(Number),x=new Date(Date.UTC(y,m-1,d+n));return x.toISOString().slice(0,10)},
 /* delay info + warnings for orders on the way */
 delivNote(o,ic){if(o.status!=="shipped")return"";const t=this.nyToday();let h="";
- if(o.delayed_at)h+=ic?`<span class="oicon odelay" title="Затримка${o.delivery_eta?" → "+this.day(o.delivery_eta):""}${o.delay_reason?" · "+esc(o.delay_reason):""}">⏰</span>`:`<div class="small odelay" title="${esc(o.delay_reason||"")}">⏰ Затримка${o.delivery_eta?` → <b>${this.day(o.delivery_eta)}</b>`:""}</div>`;
- if(!o.delivery_eta)h+=`<div class="small owarn" title="Без дати замовлення не стане «Доставлене» автоматично. Вкажіть очікувану дату доставки.">⚠ Немає дати доставки</div>`;
- else if(o.delivery_eta<t)h+=`<div class="small owarn" title="Найближчого ранку замовлення стане «Доставлене». Якщо посилка запізнюється — натисніть «⏰ Затримка».">⚠ Дата доставки минула</div>`;
- else if(o.delivery_eta===t)h+=`<div class="small owarn" title="Перевірте трекінг. Якщо посилка запізнюється — натисніть «⏰ Затримка».">📦 Доставка сьогодні</div>`;
+ if(o.delayed_at)h+=ic?`<span class="oicon odelay" title="Затримка${o.delivery_eta?" → "+this.day(o.delivery_eta):""}${o.delay_reason?" · "+esc(o.delay_reason):""}"></span>`:`<div class="small odelay" title="${esc(o.delay_reason||"")}">Затримка${o.delivery_eta?` → <b>${this.day(o.delivery_eta)}</b>`:""}</div>`;
+ if(!o.delivery_eta)h+=`<div class="small owarn" title="Без дати замовлення не стане «Доставлене» автоматично. Вкажіть очікувану дату доставки.">⚠︎ Немає дати доставки</div>`;
+ else if(o.delivery_eta<t)h+=`<div class="small owarn" title="Найближчого ранку замовлення стане «Доставлене». Якщо посилка запізнюється — натисніть «Затримка».">⚠︎ Дата доставки минула</div>`;
+ else if(o.delivery_eta===t)h+=`<div class="small owarn" title="Перевірте трекінг. Якщо посилка запізнюється — натисніть «Затримка».">Доставка сьогодні</div>`;
  return ic?h.replace(/<div class="small (owarn)" title="([^"]*)">(\S+)[^<]*<\/div>/g,'<span class="oicon $1" title="$3 $2">$3</span>'):h},
 /* order page: «Зв’язатися з покупцем» — email with a ready template, call / SMS, site chat and earlier messages */
 contactPanel(o){const c=o.customer||{},ph=String(c.phone||"").replace(/[^+\d]/g,""),tpl=["blank","confirm","ship",...(o.delayed_at?["delay"]:[]),...(this.hasCancelled(o)?["cancel"]:[]),"review",...this.tplOwn("mail").map(x=>x.id.slice(5))].map(k=>[k,this.tplGet("mail."+k).label]);
  return `<div class="panel ocontact" id="ocontact" hidden><div class="occh">
-  ${c.email?`<a class="btn sm" href="mailto:${esc(c.email)}">✉️ ${esc(c.email)}</a>`:`<span class="muted small">Email не вказано</span>`}
+  ${c.email?`<a class="btn sm" href="mailto:${esc(c.email)}">${esc(c.email)}</a>`:`<span class="muted small">Email не вказано</span>`}
   <span id="ocChat" class="muted small">Чат на сайті: перевіряю…</span><span id="ocMsgs"></span></div>
   <form class="ocform" data-form="ocmail" data-id="${o.id}">
-  <div class="ocvia" role="radiogroup" aria-label="Як написати"><label class="chip2 ocv-chat" title="Перевіряю, чи є чат…"><input type="radio" name="via" value="chat" disabled> 💬 Чат на сайті</label><label class="chip2 ${c.email?"on":""}"><input type="radio" name="via" value="email" ${c.email?"checked":"disabled"}> ✉️ Email</label><span class="muted small ocvianote"></span></div>
+  <div class="ocvia" role="radiogroup" aria-label="Як написати"><label class="chip2 ocv-chat" title="Перевіряю, чи є чат…"><input type="radio" name="via" value="chat" disabled> Чат на сайті</label><label class="chip2 ${c.email?"on":""}"><input type="radio" name="via" value="email" ${c.email?"checked":"disabled"}> Email</label><span class="muted small ocvianote"></span></div>
   <div class="octpl"><span class="muted small">Шаблон:</span>${tpl.map(([k,l],i)=>`<button type="button" class="chip2 ${i?"":"on"}" data-act="a:octpl" data-t="${k}" data-id="${o.id}">${esc(l)}</button>`).join("")}${this.tplLink()}</div>
   <input class="field" name="subject" maxlength="200" value="${esc(this.mailText(o,"blank")[0])}" aria-label="Тема листа">
   <textarea class="field" name="body" rows="8" aria-label="Текст листа">${esc(this.mailText(o,"blank")[1])}</textarea>
-  <div class="acts"><button class="btn primary sm ocsend">✉️ Відкрити лист у пошті</button><span class="help ochelp" style="margin:0">Пишіть англійською — покупець з США. Лист відкриється у вашій пошті з адресою покупця, номером замовлення й підписом магазину.</span></div></form></div>`},
+  <div class="acts"><button class="btn primary sm ocsend">Відкрити лист у пошті</button><span class="help ochelp" style="margin:0">Пишіть англійською — покупець з США. Лист відкриється у вашій пошті з адресою покупця, номером замовлення й підписом магазину.</span></div></form></div>`},
 ocVia(f){const v=(f.querySelector("[name=via]:checked")||{}).value||"email";f.querySelectorAll(".ocvia .chip2").forEach(l=>l.classList.toggle("on",l.querySelector("input").checked));
- f.subject.hidden=v==="chat";f.querySelector(".ocsend").textContent=v==="chat"?"💬 Надіслати в чат":"✉️ Відкрити лист у пошті";
+ f.subject.hidden=v==="chat";f.querySelector(".ocsend").textContent=v==="chat"?"Надіслати в чат":"Відкрити лист у пошті";
  f.querySelector(".ochelp").textContent=v==="chat"?"Повідомлення одразу з’явиться в чаті покупця на сайті (з номером замовлення) і в розділі «Чат». Пишіть англійською.":"Пишіть англійською — покупець з США. Лист відкриється у вашій пошті з адресою покупця, номером замовлення й підписом магазину."},
 async contactExtras(o){const c=o.customer||{},em=String(c.email||"").trim().toLowerCase(),box=$("#ocChat"),mb=$("#ocMsgs");if(!box)return;
  const ors=[];if(em)ors.push(`email.ilike.${em.replace(/[,()*]/g,"")}`);if(o.user_id)ors.push(`user_id.eq.${o.user_id}`);
@@ -137,8 +137,8 @@ async contactExtras(o){const c=o.customer||{},em=String(c.email||"").trim().toLo
   if(t){r.disabled=false;f.dataset.thread=t.id;lab.title="Написати в чат покупця на сайті";if(!c.email){r.checked=true}note.textContent=""}
   else{lab.title="Покупець ще не писав у чат на сайті";note.textContent=c.email?"Чат недоступний — покупець ще не писав у «Chat with us». Можна написати поштою.":"Немає ні чату, ні email покупця."}
   this.ocVia(f)}
- if(box)box.innerHTML=t?`<a class="btn sm" href="#/admin/chat?t=${esc(String(t.id))}">💬 Відкрити чат з покупцем</a>`:`<span class="muted small" title="Чат з’явиться, коли покупець напише в «Chat with us» на сайті">Чату на сайті ще немає</span>`;
- if(mb)mb.innerHTML=ms&&ms.count?`<a class="btn sm" href="#/admin/messages">✉️ Повідомлення з форми: ${ms.count}</a>`:""},
+ if(box)box.innerHTML=t?`<a class="btn sm" href="#/admin/chat?t=${esc(String(t.id))}">Відкрити чат з покупцем</a>`:`<span class="muted small" title="Чат з’явиться, коли покупець напише в «Chat with us» на сайті">Чату на сайті ще немає</span>`;
+ if(mb)mb.innerHTML=ms&&ms.count?`<a class="btn sm" href="#/admin/messages">Повідомлення з форми: ${ms.count}</a>`:""},
 /* deadlines: confirm by = 1 business day after the order (US Eastern); delivery = ETA, or an estimate from the shipping method */
 bizAdd(iso,n){const d=new Date(new Date(iso).toLocaleString("en-US",{timeZone:"America/New_York"}));let k=0;while(k<n){d.setDate(d.getDate()+1);if(d.getDay()%6)k++}const z=x=>String(x).padStart(2,"0");return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`},
 confirmBy(o){return this.shipBy(o)},
@@ -155,19 +155,19 @@ datesCell(o,noCb){const t=this.nyToday(),L=[];
  else if(["new","confirmed","shipped"].includes(o.status)){const e=this.estDelivery(o);L.push(`<span class="odl" title="${e.est?"Орієнтовно, за способом доставки — точну дату вкажіть при відправці":"Очікувана дата доставки"}">${e.est?"~":""}${this.day(e.d)}</span>`)}
  return L.join("")||`<span class="muted small">—</span>`},
 /* orders list: one dropdown «Виберіть дію…» — the chosen action asks for confirmation (or opens its form) */
-OACTS:{oconfirm:"✓ Підтвердити замовлення",shipForm:"📦 Відправити",odeliver:"✓ Позначити доставленим",delayForm:"⏰ Перенести дату доставки (затримка)",etaMove:"📅 Перенести дату доставки",retForm:"↩ Оформити повернення",ocancel:"✕ Скасувати замовлення",slip:"🖨 Пакувальний лист",open:"Відкрити замовлення →"},
+OACTS:{oconfirm:"✓ Підтвердити замовлення",shipForm:"Відправити",odeliver:"✓ Позначити доставленим",delayForm:"Перенести дату доставки (затримка)",etaMove:"Перенести дату доставки",retForm:"↩ Оформити повернення",ocancel:"✕ Скасувати замовлення",slip:"Пакувальний лист",open:"Відкрити замовлення →"},
 actSelect(o,page){const s=o.status,L=[];
  if(s==="new")L.push("oconfirm");if(s==="confirmed")L.push("shipForm");if(page&&["new","confirmed"].includes(s))L.push("etaMove");if(s==="shipped")L.push("odeliver",...(page?["etaMove"]:[]),"delayForm");if(s==="shipped"||s==="completed")L.push("retForm");if((s==="new"||s==="confirmed")&&!this.isPartial(o))L.push("ocancel");if(page)L.push("slip");else L.push("open");
- return `<select class="field actsel" data-ach="oact" data-id="${o.id}" aria-label="Дія із замовленням ${esc(o.order_no)}"><option value="">Виберіть дію…</option>${L.map(k=>`<option value="${k}">${k==="shipForm"&&this.isPartial(o)?"📦 Відправити решту":k==="etaMove"&&s==="shipped"?"📅 Уточнити дату доставки":this.OACTS[k]}</option>`).join("")}</select>`},
+ return `<select class="field actsel" data-ach="oact" data-id="${o.id}" aria-label="Дія із замовленням ${esc(o.order_no)}"><option value="">Виберіть дію…</option>${L.map(k=>`<option value="${k}">${k==="shipForm"&&this.isPartial(o)?"Відправити решту":k==="etaMove"&&s==="shipped"?"Уточнити дату доставки":this.OACTS[k]}</option>`).join("")}</select>`},
 /* orders list: one main button + «Дії ▾» menu with every action allowed for this status */
-mainAct(o){return o.status==="new"?`<button class="btn sm primary" data-act="a:oconfirm" data-id="${o.id}">✓ Підтвердити</button>`:o.status==="confirmed"?`<button class="btn sm primary" data-act="a:shipForm" data-id="${o.id}">📦 Відправити</button>`:o.status==="shipped"?`<button class="btn sm" data-act="a:odeliver" data-id="${o.id}">✓ Доставлено</button>`:""},
+mainAct(o){return o.status==="new"?`<button class="btn sm primary" data-act="a:oconfirm" data-id="${o.id}">✓ Підтвердити</button>`:o.status==="confirmed"?`<button class="btn sm primary" data-act="a:shipForm" data-id="${o.id}">Відправити</button>`:o.status==="shipped"?`<button class="btn sm" data-act="a:odeliver" data-id="${o.id}">✓ Доставлено</button>`:""},
 actMenu(o){const it=[],s=o.status,a=(act,l,cls)=>it.push(`<button type="button" class="${cls||""}" data-act="a:${act}" data-id="${o.id}">${l}</button>`);
  if(s==="new")a("oconfirm","✓ Підтвердити замовлення");
- if(s==="confirmed")a("shipForm","📦 Відправити");
- if(s==="shipped"){a("odeliver","✓ Позначити доставленим");a("delayForm","⏰ Затримка доставки")}
+ if(s==="confirmed")a("shipForm","Відправити");
+ if(s==="shipped"){a("odeliver","✓ Позначити доставленим");a("delayForm","Затримка доставки")}
  if(s==="shipped"||s==="completed")a("retForm","↩ Оформити повернення");
  if(s==="new"||s==="confirmed")a("ocancel","✕ Скасувати замовлення","danger");
- a("slip","🖨 Пакувальний лист");it.push(`<a href="#/admin/order/${o.id}">Відкрити замовлення →</a>`);
+ a("slip","Пакувальний лист");it.push(`<a href="#/admin/order/${o.id}">Відкрити замовлення →</a>`);
  return `<details class="actmenu"><summary class="btn sm">Дії ▾</summary><div class="actlist" role="menu">${it.join("")}</div></details>`},
 /* status is never picked by hand: it changes only through actions (confirm, ship, deliver, return, cancel) */
 /* internal notes live in public.order_notes (team only) — never in orders, which customers can read */
@@ -177,12 +177,12 @@ flowBtns(o,ic){const b=[];
  if(o.status==="new")b.push(`<button class="btn sm primary" data-act="a:oconfirm" data-id="${o.id}" title="Підтвердити замовлення">✓ Підтвердити</button>`);
  if(o.status==="new"||o.status==="confirmed")b.push(ic?`<button class="btn sm ib" data-act="a:ocancel" data-id="${o.id}" title="Скасувати замовлення">✕</button>`:`<button class="btn sm" data-act="a:ocancel" data-id="${o.id}">✕ Скасувати</button>`);
  return b.join("")},
-delivBtns(o,ic){return o.status==="shipped"?(ic?`<button class="btn sm ib" data-act="a:odeliver" data-id="${o.id}" title="Позначити доставленим">✓</button><button class="btn sm ib" data-act="a:delayForm" data-id="${o.id}" title="Затримка доставки">⏰</button>`:`<button class="btn sm" data-act="a:odeliver" data-id="${o.id}">✓ Доставлено</button><button class="btn sm" data-act="a:delayForm" data-id="${o.id}">⏰ Затримка</button>`):""},
+delivBtns(o,ic){return o.status==="shipped"?(ic?`<button class="btn sm ib" data-act="a:odeliver" data-id="${o.id}" title="Позначити доставленим">✓</button><button class="btn sm ib" data-act="a:delayForm" data-id="${o.id}" title="Затримка доставки"></button>`:`<button class="btn sm" data-act="a:odeliver" data-id="${o.id}">✓ Доставлено</button><button class="btn sm" data-act="a:delayForm" data-id="${o.id}">Затримка</button>`):""},
 checkBtns(o){const P=(o.shipments||[]).length?o.shipments:[{carrier:o.carrier,tracking:o.tracking_number}],L=P.map((p,i)=>[trackUrl(p.carrier,p.tracking),P.length>1?` ${p.n||i+1}`:"",p.carrier]).filter(x=>x[0]);
- return `<div class="ochk">${L.map(([u,n,c])=>`<a class="btn sm" href="${esc(u)}" target="_blank" rel="noopener">🔎 ${esc(c)}${n}</a>`).join("")}<button type="button" class="btn sm" data-act="a:odeliver" data-id="${o.id}">✓ Доставлено</button><button type="button" class="btn sm" data-etago="${o.id}">📅 Нова дата</button></div>`},
+ return `<div class="ochk">${L.map(([u,n,c])=>`<a class="btn sm" href="${esc(u)}" target="_blank" rel="noopener">${esc(c)}${n}</a>`).join("")}<button type="button" class="btn sm" data-act="a:odeliver" data-id="${o.id}">✓ Доставлено</button><button type="button" class="btn sm" data-etago="${o.id}">Нова дата</button></div>`},
 delayForm(o){const t=this.nyToday(),base=o.delivery_eta&&o.delivery_eta>t?o.delivery_eta:t,def=this.addDays(base,3),known=this.DREASONS.includes(o.delay_reason||"");
  return `<form class="shipform" data-form="odelay" data-id="${o.id}"><b>Затримка доставки ${esc(o.order_no)}</b>
- <label class="small etarow">📅 Нова очікувана дата<input class="field" type="date" name="eta" value="${esc(def)}" min="${esc(this.addDays(t,1))}" required></label>
+ <label class="small etarow">Нова очікувана дата<input class="field" type="date" name="eta" value="${esc(def)}" min="${esc(this.addDays(t,1))}" required></label>
  <select class="field" name="reason" data-ach="delayreason">${this.DREASONS.map(x=>`<option ${o.delay_reason===x?"selected":""}>${x}</option>`).join("")}<option value="__other" ${o.delay_reason&&!known?"selected":""}>Інша причина…</option></select>
  <input class="field" name="reason_other" placeholder="Причина англійською (її бачить покупець)" maxlength="200" value="${esc(o.delay_reason&&!known?o.delay_reason:"")}" ${o.delay_reason&&!known?"":"hidden"}>
  <label class="check small"><input type="checkbox" name="mail" value="1" ${(o.customer||{}).email?"checked":"disabled"}> Відкрити лист покупцю з новою датою</label>
@@ -203,7 +203,7 @@ carSvc(car,n){n=this.trkClean(n).replace(/^420\d{5}(\d{4})?(?=9[1-5]\d{18,20}$)/
 trkAuto(f,typed){const o=this.ordersData.find(x=>x.id===+f.dataset.id);if(!o)return;const n=f.tracking.value,c=this.carOf(n);
  if(typed&&c&&f.carrier.value!==c&&!(f.carrier.value==="Other"&&f.carrier_other.value.trim()&&f.carrier_other.value!=="Local delivery")){f.carrier.value=c;f.carrier_other.hidden=true;f.tracking.placeholder=`Трек-номер ${c} (обов’язково)`}
  const car=f.carrier.value;if(f.eta.dataset.auto==="1")f.eta.value=this.etaDefault(o,car,n);
- const u=n.trim()?trackUrl(car,n.replace(/\s/g,"")):"",h=f.querySelector(".trkhint");if(h)h.innerHTML=n.trim()?`${c&&c===car?`✓ ${c} за номером`:c?`⚠ Номер схожий на ${c}`:car!=="Other"?"Перевізника за номером не визначено — виберіть самі":""}${f.eta.dataset.auto==="1"?` · дата орієнтовна`:""}${u?` · <a class="textlink" href="${esc(u)}" target="_blank" rel="noopener">Подивитися дату в перевізника ↗</a>`:""}`:""},
+ const u=n.trim()?trackUrl(car,n.replace(/\s/g,"")):"",h=f.querySelector(".trkhint");if(h)h.innerHTML=n.trim()?`${c&&c===car?`✓ ${c} за номером`:c?`⚠︎ Номер схожий на ${c}`:car!=="Other"?"Перевізника за номером не визначено — виберіть самі":""}${f.eta.dataset.auto==="1"?` · дата орієнтовна`:""}${u?` · <a class="textlink" href="${esc(u)}" target="_blank" rel="noopener">Подивитися дату в перевізника ↗</a>`:""}`:""},
 etaChips(base){const t=this.nyToday();return `<span class="etachips">${[[t,"сьогодні"],[this.addDays(t,1),"завтра"],[this.addDays(t,2),"+2 дні"],[this.addDays(t,3),"+3 дні"]].map(([d,l])=>`<button type="button" class="chip2" data-etaset="${d}">${l}</button>`).join("")}</span>`},
 day(s){if(!s)return"";const[y,m,d]=String(s).slice(0,10).split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString("uk-UA",{weekday:"short",day:"2-digit",month:"2-digit"})},
 ordersData:[],
@@ -224,7 +224,7 @@ renderOrders(){const box=$("#ordList");if(!box)return;
  if(!data.length){box.innerHTML=`<div class="empty"><b>${term?"Нічого не знайдено":"Тут порожньо"}</b>${term?"Спробуйте інший запит.":"Немає замовлень із таким статусом за цей період."}</div>`;return}
  box.innerHTML=`<div class="tablewrap"><table class="t"><thead><tr><th class="oexpth" aria-label="Розгорнути"></th><th>Номер</th><th>Дата</th><th>Відправити до</th><th>Покупець</th><th>Товари</th><th>Сума</th><th>Статус</th><th>Дата доставки</th></tr></thead><tbody>${data.map(o=>{const c=o.customer||{};const canShip=o.status==="confirmed",canRet=o.status==="shipped"||o.status==="completed";return `<tr class="ordrow s-${esc(o.status)}">
  <td class="oexpcell"><button type="button" class="oexp" data-act="a:orowexp" data-id="${o.id}" aria-expanded="false" aria-controls="od-${o.id}" title="Розгорнути деталі">▸</button></td>
- <td class="onocell"><a class="textlink" href="#/admin/order/${o.id}" title="${o.user_id?"Покупець з акаунтом":"Гість (без акаунта)"}"><b>${esc(o.order_no)}</b></a>${o.user_id?' <span class="oacc" title="Покупець з акаунтом">👤</span>':""}<div class="opay">${Admin.payPill(o)}</div></td>
+ <td class="onocell"><a class="textlink" href="#/admin/order/${o.id}" title="${o.user_id?"Покупець з акаунтом":"Гість (без акаунта)"}"><b>${esc(o.order_no)}</b></a>${o.user_id?' <span class="oacc" title="Покупець з акаунтом">акаунт</span>':""}<div class="opay">${Admin.payPill(o)}</div></td>
  <td class="small">${new Date(o.created_at).toLocaleString("uk-UA",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}</td>
  <td class="odates">${Admin.cbCell(o)}</td>
  <td><b>${esc(c.name||"—")}</b></td>
@@ -233,12 +233,12 @@ renderOrders(){const box=$("#ordList");if(!box)return;
  <td>${Admin.statusBadge(o)}
  ${Admin.delivNote(o,true)}</td>
  <td class="odates">${Admin.datesCell(o,true)}${this.ordQ().get("status")==="check"?this.checkBtns(o):""}</td></tr>
- <tr class="odetrow s-${esc(o.status)}" id="od-${o.id}" hidden><td colspan="9"><div class="odet"><div><h4>Покупець</h4><div class="small">${c.phone?`📞 <a href="tel:${esc(String(c.phone).replace(/[^+\d]/g,""))}">${esc(c.phone)}</a><br>`:""}${c.email?`✉️ ${esc(c.email)}<br>`:""}🚚 ${esc(c.delivery||"")}<br>📍 ${esc([c.address,c.city,c.state,c.zip].filter(Boolean).join(", "))}<br>💳 ${esc(c.payment||"")}${(o.shipments||[]).length<2&&!Admin.isPartial(o)&&(o.tracking_number||o.carrier)?`<br>📦 ${esc(o.carrier||"")}${o.tracking_number?` · ${trackUrl(o.carrier,o.tracking_number)?`<a class="textlink" href="${esc(trackUrl(o.carrier,o.tracking_number))}" target="_blank" rel="noopener">${esc(o.tracking_number)}</a>`:esc(o.tracking_number)+' <span class="muted">(не відстежується)</span>'}`:""}`:""}${c.comment?`<br>💬 ${esc(c.comment)}`:""}</div></div>
+ <tr class="odetrow s-${esc(o.status)}" id="od-${o.id}" hidden><td colspan="9"><div class="odet"><div><h4>Покупець</h4><div class="small">${c.phone?`<a href="tel:${esc(String(c.phone).replace(/[^+\d]/g,""))}">${esc(c.phone)}</a><br>`:""}${c.email?`${esc(c.email)}<br>`:""}${esc(c.delivery||"")}<br>${esc([c.address,c.city,c.state,c.zip].filter(Boolean).join(", "))}<br>${esc(c.payment||"")}${(o.shipments||[]).length<2&&!Admin.isPartial(o)&&(o.tracking_number||o.carrier)?`<br>${esc(o.carrier||"")}${o.tracking_number?` · ${trackUrl(o.carrier,o.tracking_number)?`<a class="textlink" href="${esc(trackUrl(o.carrier,o.tracking_number))}" target="_blank" rel="noopener">${esc(o.tracking_number)}</a>`:esc(o.tracking_number)+' <span class="muted">(не відстежується)</span>'}`:""}`:""}${c.comment?`<br>${esc(c.comment)}`:""}</div></div>
   <div><h4>Товари</h4><div class="small">${(o.items||[]).map(i=>{const lv=Admin.liveQ(i);return `${lv?"":"<s>"}${esc(i.name)}${i.opt?` <span class="muted">(${esc(optStr(i.opt,prod(i.id)))})</span>`:""}${i.sku?` <span class="muted">· ${esc(i.sku)}</span>`:""} × ${lv||+i.qty||0} — ${money((+i.price||0)*lv)}${lv?"":"</s>"}${+i.cancelled_qty?` <span class="ocnote">✕ скасовано ${+i.cancelled_qty}</span>`:""}`}).join("<br>")}${(o.shipments||[]).length>1||Admin.isPartial(o)?Admin.pkgList(o,true):""}</div></div>
   ${o.status==="returned"?`<div><h4>Повернення</h4><div class="small" style="color:#9a3d2a">↩ ${esc(o.return_reason||"Причину не вказано")}${this.noteOf(o).return_note?`: ${esc(this.noteOf(o).return_note)}`:""}${o.returned_at?`<br><span class="muted">${Admin.day(o.returned_at)}</span>`:""}</div></div>`:""}<div class="odetlink"><a class="btn sm" href="#/admin/order/${o.id}">Відкрити замовлення →</a></div></div></td></tr>`}).join("")}</tbody></table></div><p class="help">▸ — розгорнути деталі. Дії із замовленням (підтвердити, відправити, перенести дату, скасувати) — на сторінці замовлення: натисніть на його номер.</p>`},
 slip(id){const o=this.ordersData.find(x=>x.id===+id);if(!o)return;const c=o.customer||{},st=S.settings;
  let el=$("#printArea");if(!el){el=document.createElement("div");el.id="printArea";document.body.appendChild(el)}
- el.innerHTML=`<div class="slipwrap"><div class="slipbar noprint"><b>Пакувальний лист</b><span><button class="btn primary sm" data-act="a:print">🖨 Друкувати</button> <button class="btn sm" data-act="a:slipClose">Закрити</button></span></div>
+ el.innerHTML=`<div class="slipwrap"><div class="slipbar noprint"><b>Пакувальний лист</b><span><button class="btn primary sm" data-act="a:print">Друкувати</button> <button class="btn sm" data-act="a:slipClose">Закрити</button></span></div>
  <div class="slip"><div class="sliphead"><div><div class="sliplogo">${esc(st.name)}</div><div class="muted small">${esc(st.tagline||"")}</div></div><div style="text-align:right"><b>Packing slip</b><br>Order ${esc(o.order_no)}<br><span class="small">${new Date(o.created_at).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"})}</span></div></div>
  <div class="slipcols"><div><div class="small muted">SHIP TO</div><b>${esc(c.name||"")}</b><br>${esc(c.address||"")}<br>${esc([c.city,c.state,c.zip].filter(Boolean).join(", "))}<br>${esc(c.phone||"")}</div><div><div class="small muted">SHIPPING</div>${esc(c.delivery||"")}${o.tracking_number?`<br>${esc(o.carrier||"")} ${esc(o.tracking_number)}`:""}</div></div>
  <table class="sliptable"><thead><tr><th>Item</th><th>SKU</th><th style="text-align:right">Qty</th><th style="text-align:center">✓</th></tr></thead><tbody>${(o.items||[]).map((i,k)=>({i,q:o.status==="confirmed"?this.remQ(o,k):this.liveQ(i)})).filter(r=>r.q>0).map(({i,q})=>`<tr><td>${esc(i.name)}${i.opt?`<br><small>${esc(optStr(i.opt,prod(i.id)))}</small>`:""}</td><td>${esc(i.sku||"")}</td><td style="text-align:right"><b>${q}</b></td><td style="text-align:center">☐</td></tr>`).join("")}</tbody></table>
@@ -249,5 +249,5 @@ async stripeRefund(id,amt,f){const b=f&&f.querySelector("button.primary,button")
  try{const{data:ss}=await sb.auth.getSession();const r=await fetch(SB_URL+"/functions/v1/payments-refund",{method:"POST",headers:{"Content-Type":"application/json",apikey:SB_KEY,Authorization:"Bearer "+(ss&&ss.session?ss.session.access_token:"")},body:JSON.stringify({order_id:id,amount:amt})});
   const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error==="BAD_AMOUNT"?"Можна повернути щонайбільше "+money(d.left):d.error==="NOT_ALLOWED"?"Немає доступу (увійдіть знову з 2FA)":d.message||d.error||("помилка "+r.status));
   toast("Кошти повернено через Stripe ✓ ("+money(amt)+")");this.afterOrderChange(id)}
- catch(e){toast("⚠️ Stripe: "+(e.message||e))}finally{if(b)b.disabled=false}},
+ catch(e){toast("⚠︎ Stripe: "+(e.message||e))}finally{if(b)b.disabled=false}},
 });

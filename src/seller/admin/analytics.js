@@ -4,11 +4,11 @@
 Object.assign(Admin,{
 AN_SRC:{direct:"Прямі заходи",google:"Google",bing:"Bing",duckduckgo:"DuckDuckGo",yahoo:"Yahoo",instagram:"Instagram",facebook:"Facebook",pinterest:"Pinterest",tiktok:"TikTok",youtube:"YouTube",twitter:"X (Twitter)",telegram:"Telegram",etsy:"Etsy",chatgpt:"ChatGPT"},
 AN_BLOCK:{hero:"Головний банер",perks:"Переваги (доставка, оплата…)",categories:"Категорії",featured:"Обирають найчастіше",new:"Щойно надійшли"},
-AN_DEV:{mobile:"📱 Телефон",tablet:"📟 Планшет",desktop:"💻 Комп’ютер"},
+AN_DEV:{mobile:"Телефон",tablet:"Планшет",desktop:"Комп’ютер"},
 anPct(a,b){return b?Math.round(a/b*1000)/10+"%":"—"},
 anSrc(s){return this.AN_SRC[s]||esc(s)},
 analytics(){const R=this.dRange();setTimeout(()=>this.fillAn(),0);
- return this.anHead(R,"visits","📈 Аналітика")+`
+ return this.anHead(R,"visits","Аналітика")+`
  <p class="help" style="margin:-4px 0 14px">Анонімна статистика відвідувань магазину: без cookies і без персональних даних. Ваші власні візити не рахуються на пристроях, де ви входили в кабінет. Період — той самий, що на дашборді.</p>
  <div id="anBox"><div class="dbcard"><p class="muted small" style="padding:16px">Завантаження…</p></div></div>`},
 async fillAn(){const R=this.dRange(),tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC";

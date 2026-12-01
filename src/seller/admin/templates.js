@@ -50,11 +50,11 @@ chTpl(k){const t=this.chT||{},x=this.chOrd,o=x&&x.how==="ok"?x.o:null,go=id=>thi
  return go(k)},
 /* ---- editor: Налаштування → Шаблони ---- */
 canTpl(){return["owner","manager"].includes(this.role())},
-tplLink(){return this.canTpl()?`<a class="textlink small" href="#/admin/settings/templates">✏️ Змінити шаблони</a>`:""},
+tplLink(){return this.canTpl()?`<a class="textlink small" href="#/admin/settings/templates">Змінити шаблони</a>`:""},
 templates(){setTimeout(()=>this.tplLoad().then(e=>{const b=$("#tplBox");if(b)b.className="",b.innerHTML=e?`<div class="note">${esc(e.message)}</div>`:this.tplList()}),0);
  return `<div class="ahead"><div><h1>Шаблони відповідей</h1><p class="muted" style="margin:4px 0 0">Тексти для чату й листів по замовленню. Пишіть англійською. Слова у дужках, як-от <code>{order}</code>, замінюються даними замовлення; рядок без даних (немає трек-номера чи дати) у листі не з’явиться.</p></div></div><div id="tplBox" class="muted">Завантаження…</div>`},
 tplList(){const g=(kind,t,h)=>{const own=this.tplOwn(kind);return `<section class="tplsec"><h2>${t}</h2><p class="muted small">${h}</p>${Object.keys(this.TPL).filter(id=>id.startsWith(kind+".")).map(id=>this.tplCard(this.tplGet(id))).join("")}${own.map(x=>this.tplCard(x)).join("")}<div data-tplnew="${kind}"></div><button type="button" class="btn sm" data-tpl="add" data-kind="${kind}">+ Свій шаблон</button></section>`};
- return g("chat","💬 Чат","Дані замовлення підставляються, лише якщо його підтверджено акаунтом покупця. Інакше піде текст із запитом номера замовлення.")+g("mail","✉️ Листи по замовленню","Вибираються на сторінці замовлення → «Зв’язатися з покупцем».")},
+ return g("chat","Чат","Дані замовлення підставляються, лише якщо його підтверджено акаунтом покупця. Інакше піде текст із запитом номера замовлення.")+g("mail","Листи по замовленню","Вибираються на сторінці замовлення → «Зв’язатися з покупцем».")},
 tplCard(x,open){const mail=x.id.startsWith("mail."),fresh=x.id.endsWith(".new");
  return `<details class="panel setsec tplcard" data-id="${esc(x.id)}" ${open?"open":""}><summary><span class="setttl">${esc(x.label)}</span><span class="setsum">${x.own?"свій":x.changed?"змінено":""}</span></summary>
  <form class="stack" data-form="tpl" data-id="${esc(x.id)}" novalidate>
@@ -67,12 +67,12 @@ tplCard(x,open){const mail=x.id.startsWith("mail."),fresh=x.id.endsWith(".new");
 TPL_DEMO:{name:"Emily",order:"CHV-100123",status_link:"https://…/#/track?no=CHV-100123",ship_time:"ships within 1–2 business days",ship_state:"is on its way",packages:"Carrier: USPS\nTracking number: 9400 1000 0000 0000 0000 00\nTrack your package: https://tools.usps.com/…\nEstimated delivery: Friday, December 4",carrier:"USPS",tracking:"9400 1000 0000 0000 0000 00",tracking_link:"https://tools.usps.com/…",delivery_date:"Friday, December 4",delivered_on:" on Friday, December 4",reason:" (weather)",items:"- Warm Blanket x 1",total:"$49.00",cancelled_items:"- Table Lamp x 1 (out of stock)",remaining:"The rest of your order is on track:\n- Warm Blanket x 1\n\nNew order total: $49.00",refund:"We're refunding the difference of $20.00 to your original payment method.",product_links:"- Warm Blanket: https://…/#/product/…",store:"CozyHouseVibe",signature:"Warm regards,\nCozyHouseVibe"},
 async tplSave(f){const id0=f.dataset.id,kind=id0.split(".")[0],fresh=id0.endsWith(".new"),body=f.body.value.replace(/\r/g,"").replace(/^\n+/,""),label=f.label?f.label.value.trim():null,subject=f.subject?f.subject.value.trim():null;
  if(f.label&&!label){f.label.focus();return toast("Вкажіть назву кнопки")}if(!body.trim()){f.body.focus();return toast("Текст не може бути порожнім")}
- const bad=this.tplToks(body+" "+(subject||"")).find(k=>!(k in this.TOK));if(bad)return toast(`⚠️ Немає такої підстановки: {${bad}}. Виберіть із кнопок «Вставити».`);
+ const bad=this.tplToks(body+" "+(subject||"")).find(k=>!(k in this.TOK));if(bad)return toast(`⚠︎ Немає такої підстановки: {${bad}}. Виберіть із кнопок «Вставити».`);
  const d=this.TPL[id0];if(d&&body===d[2]&&(subject||"")===d[1])return this.tplReset(id0);
  const id=fresh?kind+".u"+Date.now().toString(36):id0,row={id,body,subject:subject||null};if(f.label)row.label=label;
- const b=f.querySelector(".primary");b.disabled=true;const{error}=await sb.from("reply_templates").upsert(row);b.disabled=false;if(error)return toast("⚠️ "+error.message);
+ const b=f.querySelector(".primary");b.disabled=true;const{error}=await sb.from("reply_templates").upsert(row);b.disabled=false;if(error)return toast("⚠︎ "+error.message);
  toast("Шаблон збережено ✓");await this.tplLoad();const c=f.closest(".tplcard");if(c)c.outerHTML=this.tplCard(this.tplGet(id),true)},
-async tplReset(id){const{error}=await sb.from("reply_templates").delete().eq("id",id);if(error)return toast("⚠️ "+error.message);await this.tplLoad();const c=document.querySelector(`.tplcard[data-id="${id}"]`);if(c){const x=this.tplGet(id);if(x)c.outerHTML=this.tplCard(x,true);else c.remove()}toast(this.TPL[id]?"Стандартний текст ✓":"Шаблон видалено")}
+async tplReset(id){const{error}=await sb.from("reply_templates").delete().eq("id",id);if(error)return toast("⚠︎ "+error.message);await this.tplLoad();const c=document.querySelector(`.tplcard[data-id="${id}"]`);if(c){const x=this.tplGet(id);if(x)c.outerHTML=this.tplCard(x,true);else c.remove()}toast(this.TPL[id]?"Стандартний текст ✓":"Шаблон видалено")}
 });
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-tpl]");if(!b)return;const a=b.dataset.tpl,f=b.closest("form");
  if(a==="add"){const box=document.querySelector(`[data-tplnew="${b.dataset.kind}"]`);if(!box.firstElementChild)box.innerHTML=Admin.tplCard({id:b.dataset.kind+".new",own:true,label:"Новий шаблон",subject:"",body:"Hi {name},\n\n"},true);const i=box.querySelector("[name=label]");if(i)i.focus();return}

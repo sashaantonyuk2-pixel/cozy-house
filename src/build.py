@@ -18,6 +18,9 @@ import re as _r0
 # storefront only: small corners and the store typefaces, then store/theme.css on top
 store_css=_r0.sub(r'border-radius:(1[0-9]|2[0-9]|30|8|9)px(?=[;}])','border-radius:4px',css)
 store_css=_r0.sub(r'Georgia(,"Times New Roman")?,serif','var(--display)',store_css)+open('store/theme.css').read()
+# Seller Central only: one typeface, small corners, then seller/theme.css on top
+seller_css=_r0.sub(r'border-radius:(1[0-9]|2[0-9]|30|9)px(?=[;}])','border-radius:6px',css)
+seller_css=_r0.sub(r'Georgia(,"Times New Roman")?,serif','var(--ui)',seller_css).replace('letter-spacing:-.03em','letter-spacing:-.01em')+open('seller/theme.css').read()
 def js(files): return ''.join(open(f).read()+'\n' for f in files)
 # snapshot for the storefront fallback (demo data with embedded photos)
 _r=run_js("eval(readFile('shared/photos.js')+readFile('shared/demo.js'));print(JSON.stringify(demoState()))")
@@ -36,7 +39,7 @@ ADMIN=['core','dashboard','analytics','finance','orders','parcels','purchase','p
 SHARED=['shared/i18n.js','shared/photos.js','shared/demo.js','shared/supabase.js','shared/core.js']
 store=open('store/head.html').read()+'\n'+store_css+body+js(SHARED+['store/track.js','store/auth.js','store/account.js','store/orders.js','store/chat.js','store/paint.js','store/store.js'])+'</script>\n</body></html>'
 open('store.html','w').write(store)
-seller=open('seller/head.html').read()+'\n'+css+open('seller/body.html').read()+js(SHARED+['seller/admin/'+f+'.js' for f in ADMIN]+['seller/seller.js','seller/main.js'])+'</script>\n</body></html>'
+seller=open('seller/head.html').read()+'\n'+seller_css+open('seller/body.html').read()+js(SHARED+['seller/admin/'+f+'.js' for f in ADMIN]+['seller/seller.js','seller/main.js'])+'</script>\n</body></html>'
 open('seller.html','w').write(seller)
 for f in ['store.html','seller.html']:
     r=run_js("const s=readFile('%s');const ms=[...s.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)];new Function(ms[ms.length-1][1]);print('%s syntax ok '+s.length)"%(f,f))

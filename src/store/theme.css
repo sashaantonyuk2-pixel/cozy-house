@@ -48,3 +48,6 @@ h1,h2,h3.serif{letter-spacing:-.012em;text-wrap:balance}
 .textlink{font-size:inherit}.section-head .textlink,.cathead .textlink{font-size:16px}
 @media (max-width:860px){.headinner{padding-top:10px}}
 @media (max-width:700px){.card .qvbtn{display:none}}
+/* slightly heavier text */
+:root{--muted:#5f6861}
+body{font-weight:450}h1,h2,h3.serif,.hero2 h1{font-weight:600}.card h3{font-weight:600}.perk{color:#4d574f}

@@ -2,8 +2,8 @@
 Object.assign(Admin,{
 /* ---- publish & backup ---- */
 backup(){return `<div class="ahead"><h1>Резервні копії</h1></div>
- <div class="panel" style="margin-bottom:20px"><h2>💾 Зберегти копію</h2><p>Усі товари, категорії й налаштування в одному файлі (.json). Корисно мати копію перед великими змінами.</p><button class="btn" data-act="a:export">⬇ Завантажити копію (.json)</button></div>
- <div class="panel"><h2>⬆ Відновити з копії</h2><p class="muted">Замінить поточні товари, категорії й налаштування даними з файлу. Замовлення не зачіпаються.</p><label class="btn">Вибрати файл…<input type="file" id="importFile" accept=".json,application/json" hidden></label></div>`},
+ <div class="panel" style="margin-bottom:20px"><h2>Зберегти копію</h2><p>Усі товари, категорії й налаштування в одному файлі (.json). Корисно мати копію перед великими змінами.</p><button class="btn" data-act="a:export">↓ Завантажити копію (.json)</button></div>
+ <div class="panel"><h2>↑ Відновити з копії</h2><p class="muted">Замінить поточні товари, категорії й налаштування даними з файлу. Замовлення не зачіпаються.</p><label class="btn">Вибрати файл…<input type="file" id="importFile" accept=".json,application/json" hidden></label></div>`},
 log(){setTimeout(()=>this.fillLog(),0);return `<div class="ahead"><h1>Журнал дій</h1></div><p class="muted">Кожна зміна товарів, категорій, налаштувань і статусів замовлень: хто, коли й що змінив. Журнал не можна змінити чи видалити.</p><div id="logList"><p class="muted">Завантаження…</p></div>`},
 async fillLog(){const box=$("#logList");if(!box)return;const{data,error}=await sb.from("audit_log").select("*").order("at",{ascending:false}).limit(150);
  if(error){box.innerHTML=`<div class="note">${esc(error.message)}</div>`;return}

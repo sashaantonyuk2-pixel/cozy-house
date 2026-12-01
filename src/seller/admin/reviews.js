@@ -4,7 +4,7 @@ async revBadge(){const{count}=await sb.from("reviews").select("id",{count:"exact
 /* ---- reviews moderation ---- */
 reviews(q){const st=q.get("status")||"pending";setTimeout(()=>this.fillRevs(st),0);
  return `<div class="ahead"><h1>Відгуки</h1></div><p class="muted" style="margin-top:-8px">Покупці з акаунтом пишуть відгуки на сторінці товару. На сайті відгук з’являється лише після того, як ви його опублікуєте. Позначка «✓ Verified purchase» ставиться автоматично, якщо покупець замовляв цей товар.</p>
- <div class="acts" style="margin:14px 0">${[["pending","🆕 Нові"],["approved","✓ Опубліковані"],["rejected","✕ Відхилені"]].map(([k,l])=>`<a class="btn sm ${st===k?"primary":""}" href="#/admin/reviews?status=${k}">${l}</a>`).join("")}</div>
+ <div class="acts" style="margin:14px 0">${[["pending","Нові"],["approved","✓ Опубліковані"],["rejected","✕ Відхилені"]].map(([k,l])=>`<a class="btn sm ${st===k?"primary":""}" href="#/admin/reviews?status=${k}">${l}</a>`).join("")}</div>
  <div id="revList"><p class="muted">Завантаження…</p></div>
  <p class="help">Правило FTC (США): не можна публікувати вигадані відгуки, писати відгуки від імені покупців чи приховувати лише негативні. Відхиляйте тільки спам, образи, особисті дані або відгуки не про товар.</p>`},
 async fillRevs(st){const{data,error}=await sb.from("reviews").select("*").eq("status",st).order("created_at",{ascending:false}).limit(300);const box=$("#revList");if(!box)return;

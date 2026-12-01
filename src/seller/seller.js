@@ -37,7 +37,7 @@ render(parts,q){
  if(this.state!=="ready")return this.render0();
  if(parts[0]!=="admin"){location.hash="#/admin";return}
  const html=Admin.view(parts,q);if(html)app.innerHTML=html;Admin.after(parts);window.scrollTo(0,0);if(!parts[1]||parts[1]==="products")this.refresh();Admin.msgBadge()},
-box(title,sub,body){return `<div class="shell section"><div class="authbox"><div class="authhead"><span class="authicon">🔒</span><h1>${title}</h1>${sub?`<p class="muted">${sub}</p>`:""}</div>${body}</div></div>`},
+box(title,sub,body){return `<div class="shell section"><div class="authbox"><div class="authhead"><h1>${title}</h1>${sub?`<p class="muted">${sub}</p>`:""}</div>${body}</div></div>`},
 render0(){this.chrome();let h="";
  if(this.state==="loading")h=this.box("Seller Central","",`<p class="muted" style="text-align:center">Перевірка…</p>`);
  else if(this.state==="nosb")h=this.box("Seller Central","",`<div class="note">Не вдалося підключитися до сервера. Перевірте інтернет і оновіть сторінку.</div>`);
@@ -132,7 +132,7 @@ async flush(){
   if(cDel.length){const{error}=await sb.from("categories").delete().in("id",cDel);if(error)throw error}
   if(snap.s!==was.s)await this.saveSettings(sets,JSON.parse(was.s),snap);
   this.synced=snap;this.pill("✓ Усі зміни збережено","ok");
- }catch(e){this.dirty=true;this.pill("⚠ Не збережено — повтор…","err");toast("⚠️ Не вдалося зберегти: "+(e.message||e));
+ }catch(e){this.dirty=true;this.pill("⚠︎ Не збережено — повтор…","err");toast("⚠︎ Не вдалося зберегти: "+(e.message||e));
   if(/JWT|aal|row-level|permission/i.test(e.message||"")){this.syncing=false;return this.check()}
   clearTimeout(this.tm);this.tm=setTimeout(()=>this.flush(),5000)}
  finally{this.syncing=false;if(this.again){this.again=false;this.flush()}}}

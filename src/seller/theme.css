@@ -1,0 +1,54 @@
+/* ===== Seller Central look: plain work tool (seller only; the storefront does not use this file) ===== */
+:root{--ui:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;--bg:#f4f5f6;--ink:#1b2126;--muted:#68717a;--line:#dfe3e6;--forest:#24523f;--deep:#1a3d2f;--sage2:#eaf1ed;--terra:#a8492f;--terra2:#fbf0ec;--shadow:0 2px 8px rgba(20,28,34,.12);--r:6px}
+body{font:14px/1.5 var(--ui);font-variant-numeric:tabular-nums}
+h1,h2,h3,h3.serif,.panel h2{font-family:var(--ui);font-weight:600;letter-spacing:-.01em}
+.admin h1{font-size:22px;line-height:1.3}.panel h2{font-size:16px;margin-bottom:12px}
+.panel,.stat,.dbcard,.tablewrap,.authbox{border-radius:6px;box-shadow:none;border-color:var(--line)}.panel{padding:18px 20px}
+.stat b{font-size:24px;font-weight:600}
+/* header */
+.header{background:#1b2126;border-bottom:0;backdrop-filter:none}
+.sellerhead.headinner{min-height:52px}
+.sellerhead .brand img{width:30px;height:30px;border-radius:4px}.sellerhead .brand strong{font-family:var(--ui);font-size:15px;font-weight:600;letter-spacing:0;color:#fff}
+.sellerhead .brand small{text-transform:none;letter-spacing:0;font-size:12px;color:#aab3ba}
+.sellerright .muted{color:#aab3ba}.sellerright .btn{background:transparent;border-color:#48525a;color:#fff}.sellerright .btn:hover{background:#2c343b}
+.syncpill,.syncpill.busy,.syncpill.err{background:none;padding:0;font-weight:400;font-size:12.5px;color:#aab3ba}.syncpill.busy{color:#e8cf8a}.syncpill.err{color:#f3a08c;font-weight:600}
+/* menu */
+.ai{width:17px;height:17px;flex:none}
+.aside{padding:8px}
+.aside a{font-weight:500;font-size:13.5px;border-radius:4px;color:#3a434a;gap:10px}.aside a .ai{color:#7b858d}
+.aside a:hover{background:#f1f3f4}.aside a.on{background:var(--sage2);color:var(--forest);font-weight:600}.aside a.on .ai{color:var(--forest)}
+.navgrp{text-transform:none;letter-spacing:0;font-weight:500;font-size:12px;color:#7b858d}
+.navbadge,.navbadge.warn{background:#e4e8ea;color:#1b2126;font-weight:600;border-radius:4px}
+.navrail button{border-radius:4px;display:flex;align-items:center;justify-content:center}
+/* controls */
+.btn{font-weight:500;border-color:#c9d0d5;padding:8px 14px;border-radius:4px}.btn:hover{box-shadow:none;transform:none;background:#f4f6f7;border-color:#a9b3ba}
+.btn.primary{font-weight:600}.btn.primary:hover{background:var(--deep);border-color:var(--deep)}.btn.terra:hover{background:#8f3c26;border-color:#8f3c26}
+.btn.danger{color:#a8321f}.btn.sm{padding:5px 10px;border-radius:4px;font-weight:500}
+.field,.shopbar input,.shopbar select,.admin select,.admin textarea,.admin input.mini{border-color:#c9d0d5;border-radius:4px}
+.field:focus,.admin select:focus,.admin textarea:focus{outline:2px solid #24523f40;outline-offset:0;border-color:var(--forest)}
+.field{padding:8px 10px}.form label,.lbl{font-weight:500;color:#3a434a}
+.seg{border-radius:4px;border-color:#c9d0d5}.seg button{font-weight:500}.seg button.on{background:var(--ink)}
+.chip,.chip2,.ostchip,.tag{border-radius:4px;font-weight:500}.chip.on{background:var(--ink);border-color:var(--ink)}
+.subtabs a{font-weight:500;font-size:14px}.subtabs a.on{border-bottom-color:var(--forest);font-weight:600}
+/* statuses: flat rectangles */
+.paypill,.ostat,.ostbadge,.dbhealth,.label{border-radius:4px;font-weight:600}
+.dbhealth{font-size:12px;padding:2px 8px}.dbn{border-radius:4px;background:#e4e8ea;color:var(--ink);font-weight:600}
+.note{border-radius:4px;border:1px solid #eed3c9;color:#7d3a26}.oacc{font-size:11px;color:var(--muted);opacity:1;font-weight:400}
+/* tables */
+.admin .tablewrap{border-radius:6px;border-color:var(--line)}
+.admin .tablewrap .t th{background:#f8f9fa;color:#56606a;font-weight:500;font-size:12.5px;border-bottom-color:var(--line)}
+.admin .tablewrap .t td{border-bottom-color:#e9ecee}.admin .tablewrap .t tbody tr:hover>td{background:#f8f9fa}
+.admin .tablewrap .t img{border-radius:4px}.admin .tablewrap .t td.nm b{font-weight:600;color:var(--ink)}
+.textlink,.dblink,.dbrows b,.dbs a{color:#1c5a86;font-weight:500}
+/* dashboard */
+.dbcard h2{font:600 14px/1.4 var(--ui);padding:11px 16px;border-bottom-color:var(--line)}.dbhead h1{font:600 20px/1.3 var(--ui)}
+.dbt{padding:14px 16px}.dbl{font-weight:400;color:var(--muted)}.dbv{font-weight:600}
+.dbact{border:0;border-bottom:1px solid #e9ecee;border-radius:0;padding:10px 6px}.dbact:last-child{border-bottom:0}.dbact:hover{background:#f8f9fa}
+.dbact.hot,.dbact.warn{border-left:0}.dbact b{font-weight:600}.dbact.hot b{color:var(--terra)}.dbact.warn b{color:#8a5a0b}.dbacts{gap:0;padding:4px 10px}
+.dbdone{background:none;color:var(--muted);font-weight:400;padding:10px 6px}
+/* sign-in */
+.authhead{text-align:left}.authhead h1{font-size:22px;margin:0 0 4px}.authbox{max-width:400px}
+#toast{border-radius:4px;background:#1b2126}#toast.bad{background:#8f2f20}
+.admin :not(td)>.acts{display:flex;gap:8px;flex-wrap:wrap}.admin .btn+.btn{margin-left:0}
+@media (min-width:861px){.admin .aside{top:68px;max-height:calc(100vh - 84px)}.navrail button{top:68px}}
+@media (max-width:860px){.sellerhead.headinner{padding-top:8px;padding-bottom:8px;gap:8px 12px}.shell.admin{padding-top:14px}}

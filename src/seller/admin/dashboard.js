@@ -26,7 +26,7 @@ dash(){const R=this.dRange(),h=new Date().getHours(),hi=h<5?"Доброї ноч
  <div class="dbgrid"><div class="dbside">
   <section class="dbcard"><h2>Дії <span class="dbn" id="dbActN">…</span></h2><div class="dbacts" id="dbActs"><p class="muted small">Завантаження…</p></div></section>
   <section class="dbcard"><h2>Комунікації</h2><div class="dbcomm" id="dbComm"><p class="muted small">Завантаження…</p></div></section>
-  <section class="dbcard"><h2>📈 Відвідування <small>· ${esc(R.label)}</small></h2><div class="dbcomm" id="dbAn" style="padding-top:10px"><p class="muted small">Завантаження…</p></div></section>
+  <section class="dbcard"><h2>Відвідування <small>· ${esc(R.label)}</small></h2><div class="dbcomm" id="dbAn" style="padding-top:10px"><p class="muted small">Завантаження…</p></div></section>
  </div><div class="dbmain">
   <section class="dbcard"><h2>Огляд показників <small>· ${esc(R.label)}</small></h2><div class="dbtiles six">
    ${tile("tSum","Продажі")}${tile("tOpen","Відкриті замовлення")}${tile("tMsg","Повідомлення покупців")}${tile("tRev","Відгуки")}${tile("tPay","Оплати")}${tile("tStock","Склад")}
@@ -94,7 +94,7 @@ async fillDash(){const R=this.dRange(),pf=R.prevFrom.toISOString(),to=R.to.toISO
  set("rRate",cur.length?rate.toFixed(1)+"%":"—",cur.length?rc.length+" з "+cur.length+" замовл.":"немає замовлень за період",cur.length&&prev.length&&rate!==prate?`<div class="dbd ${rate<prate?"up":"down"}">${rate<prate?"▼":"▲"} ${Math.abs(rate-prate).toFixed(1)} п.п. до попер. періоду</div>`:"");
  const RS={};rc.forEach(o=>{const k=String(o.return_reason||"Без причини").split(":")[0].trim()||"Без причини";RS[k]=(RS[k]||0)+1});
  const rs=Object.entries(RS).sort((a,b)=>b[1]-a[1]),rm=Math.max(1,...rs.map(x=>x[1]));
- $("#dbReasons").innerHTML=rs.length?`<h3>Причини повернень</h3>${rs.map(([k,n])=>`<div class="dbreason"><span>${esc(k)}</span><div class="tbar"><i style="width:${Math.round(n/rm*100)}%"></i></div><b>${n}</b></div>`).join("")}`:`<p class="muted small" style="margin:4px 0 0">За цей період повернень немає 👍</p>`;
+ $("#dbReasons").innerHTML=rs.length?`<h3>Причини повернень</h3>${rs.map(([k,n])=>`<div class="dbreason"><span>${esc(k)}</span><div class="tbar"><i style="width:${Math.round(n/rm*100)}%"></i></div><b>${n}</b></div>`).join("")}`:`<p class="muted small" style="margin:4px 0 0">За цей період повернень немає</p>`;
  /* --- actions --- */
  const ship=cnt("new")+cnt("confirmed"),A=[];
  if(ship)A.push(["hot","Відправити замовлення",`${ship} ${ship===1?"замовлення чекає":"замовлень чекають"} підтвердження або відправлення`,"#/admin/orders"]);
@@ -113,10 +113,10 @@ async fillDash(){const R=this.dRange(),pf=R.prevFrom.toISOString(),to=R.to.toISO
  const hb=$("#dbHealth");if(hb){hb.className="dbhealth "+(issues.length?"warn":"ok");hb.textContent=issues.length?"Потребує уваги":"Добрий"}
  const hn=$("#dbHint");if(hn)hn.textContent=issues.length?issues.join(" · "):"нічого не прострочено";
  /* --- communications --- */
- const C=[...th.filter(t=>t.last_preview).slice(0,3).map(t=>({at:t.last_at,i:"💬",n:t.name||t.email||"Відвідувач",b:t.last_preview,s:"Чат"+(this.chatUnread(t)?" · без відповіді":""),h:"#/admin/chat?t="+t.id})),
-  ...(ML.data||[]).map(m=>({at:m.created_at,i:"✉️",n:m.name,b:m.body,s:"Форма"+(m.status==="new"?" · нове":""),h:"#/admin/messages"})),
-  ...(RV.data||[]).slice(0,3).map(r=>({at:r.created_at,i:"⭐",n:r.name+" · "+"★".repeat(+r.rating||0),b:r.body,s:"Відгук на модерації",h:"#/admin/reviews"}))].sort((a,b)=>Date.parse(b.at)-Date.parse(a.at)).slice(0,5);
- $("#dbComm").innerHTML=C.length?C.map(c=>`<a class="dbcm" href="${c.h}"><b>${c.i} ${esc(c.n)}</b><p>${esc(String(c.b||"").slice(0,90))}</p><small>${c.s} · ${this.ago(c.at)}</small></a>`).join("")+`<a class="dblink" href="#/admin/messages">Усі повідомлення →</a>`:`<p class="muted small">Поки що тихо.</p>`;
+ const C=[...th.filter(t=>t.last_preview).slice(0,3).map(t=>({at:t.last_at,i:"",n:t.name||t.email||"Відвідувач",b:t.last_preview,s:"Чат"+(this.chatUnread(t)?" · без відповіді":""),h:"#/admin/chat?t="+t.id})),
+  ...(ML.data||[]).map(m=>({at:m.created_at,i:"",n:m.name,b:m.body,s:"Форма"+(m.status==="new"?" · нове":""),h:"#/admin/messages"})),
+  ...(RV.data||[]).slice(0,3).map(r=>({at:r.created_at,i:"",n:r.name+" · "+"★".repeat(+r.rating||0),b:r.body,s:"Відгук на модерації",h:"#/admin/reviews"}))].sort((a,b)=>Date.parse(b.at)-Date.parse(a.at)).slice(0,5);
+ $("#dbComm").innerHTML=C.length?C.map(c=>`<a class="dbcm" href="${c.h}"><b>${esc(c.n)}</b><p>${esc(String(c.b||"").slice(0,90))}</p><small>${c.s} · ${this.ago(c.at)}</small></a>`).join("")+`<a class="dblink" href="#/admin/messages">Усі повідомлення →</a>`:`<p class="muted small">Поки що тихо.</p>`;
 },
 dashRange(f){const a=f.from.value,b=f.to.value;if(!a||!b)return toast("Вкажіть обидві дати");const[x,y]=a<=b?[a,b]:[b,a];
  sessionStorage.setItem("dashP","custom");sessionStorage.setItem("dashFrom",x);sessionStorage.setItem("dashTo",y);render()},

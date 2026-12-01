@@ -47,7 +47,7 @@ const optStr=(opt,p)=>{if(!opt||typeof opt!=="object")return"";const ks=p?optLis
 const optOk=(l,p)=>optList(p).every(o=>l.opt&&o.values.includes(l.opt[o.name]));
 
 const fmtDate=d=>new Date(d).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});
-let toastT;function toast(msg,extra=""){const el=$("#toast");el.innerHTML="<span>"+esc(msg)+"</span>"+extra;el.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("show"),2800)}
+let toastT;function toast(msg,extra=""){const el=$("#toast");const bad=/^⚠/.test(msg);el.classList.toggle("bad",bad);el.innerHTML="<span>"+esc(bad?String(msg).replace(/^⚠[\ufe0e\ufe0f]?\s*/,""):msg)+"</span>"+extra;el.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("show"),2800)}
 const img0=p=>p.images&&p.images[0]||art("vase","#efece4","#e4ddd0");
 function stockState(p){return p.stock<=0?"out":p.stock<=3?"low":"in"}
 const nItems=n=>{if(lang==="en")return n+" "+(n===1?"item":"items");const m=n%10,h=n%100;return n+" "+(m===1&&h!==11?"товар":m>=2&&m<=4&&(h<12||h>14)?"товари":"товарів")};
@@ -75,8 +75,8 @@ async function shrinkImage(file,max=1600){if(!/^image\/(jpeg|png|webp|heic|heif)
   const b=await new Promise(r=>c.toBlob(r,"image/jpeg",.85));return b?{blob:b,type:"image/jpeg"}:{blob:file,type:file.type}}catch(e){return{blob:file,type:file.type}}}
 function chatFilesHtml(files,urls){if(!files||!files.length)return"";
  return `<div class="cfiles">${files.map(f=>{const u=urls&&urls[f.path];return /^image\//.test(f.type)&&!/hei[cf]/.test(f.type)
-  ?(u?`<a href="${esc(u)}" target="_blank" rel="noopener" class="cfimg"><img src="${esc(u)}" alt="${esc(f.name||"Photo")}" loading="lazy"></a>`:`<span class="cfimg cfwait" data-path="${esc(f.path)}">📷</span>`)
-  :`<a class="cfdoc" ${u?`href="${esc(u)}" target="_blank" rel="noopener"`:""} data-path="${esc(f.path)}">${f.type==="application/pdf"?"📄":"📎"} ${esc(f.name||"File")}</a>`}).join("")}</div>`}
+  ?(u?`<a href="${esc(u)}" target="_blank" rel="noopener" class="cfimg"><img src="${esc(u)}" alt="${esc(f.name||"Photo")}" loading="lazy"></a>`:`<span class="cfimg cfwait" data-path="${esc(f.path)}">…</span>`)
+  :`<a class="cfdoc" ${u?`href="${esc(u)}" target="_blank" rel="noopener"`:""} data-path="${esc(f.path)}">${esc(f.name||"File")}</a>`}).join("")}</div>`}
 function chatPickCheck(list,have){const ok=[],bad=[];[...list].forEach(f=>{if(!CHAT_TYPES.includes(f.type)&&!/\.(heic|heif)$/i.test(f.name))bad.push(f.name+" — only photos or PDF");else if(f.size>CHAT_MAX*3)bad.push(f.name+" — too large");else ok.push(f)});
  return{ok:ok.slice(0,Math.max(0,CHAT_FILES-have)),bad,over:ok.length>CHAT_FILES-have}}
 
