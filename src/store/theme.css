@@ -51,3 +51,5 @@ h1,h2,h3.serif{letter-spacing:-.012em;text-wrap:balance}
 /* slightly heavier text */
 :root{--muted:#5f6861}
 body{font-weight:450}h1,h2,h3.serif,.hero2 h1{font-weight:600}.card h3{font-weight:600}.perk{color:#4d574f}
+/* order progress: the current step is filled, so «Preparing» reads as reached */
+.otrk li.cur .dot{background:var(--forest)}.otrk li.cur:not(.done) .dot:after{content:"";width:8px;height:8px;border-radius:50%;background:#fff}

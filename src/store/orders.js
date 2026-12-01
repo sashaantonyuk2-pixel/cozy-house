@@ -192,7 +192,13 @@ function buyAgain(id,ix){const o=MY_ORDERS[id];if(!o)return;let added=0;const mi
  if(!added){toast(miss.length?"These items aren’t available right now":"Nothing to add");return}
  openCart();const d=$("#cartDrawer .dbody");if(d&&miss.length)d.insertAdjacentHTML("afterbegin",`<div class="note small" style="margin-bottom:10px">Added ${added} item${added===1?"":"s"} from order ${esc(o.order_no)}. Not added: ${miss.map(esc).join("; ")}.</div>`);
  toast(`Added ${added} item${added===1?"":"s"} to your cart`)}
-/* «My orders» refreshes when the customer comes back to the tab (at most every 15 s; never while a form is open or being filled in) */
-let ordSeenAt=Date.now();
-document.addEventListener("visibilitychange",()=>{if(document.hidden||!/^#\/account\/orders/.test(location.hash)||!user||!$("#acMain")||Date.now()-ordSeenAt<15000)return;
- const a=document.activeElement;if(/[?&]act=/.test(location.hash)||a&&a.matches("input,textarea,select")||document.querySelector('#acMain [data-form="retreq"]:not([hidden]),#acMain [data-form="cancelord"]:not([hidden])'))return;ordSeenAt=Date.now();fillOrders()});
+/* «My orders» picks up a new status by itself: when the customer comes back to the tab or window and every 30 s while it is visible.
+   Only statuses are asked for; the page is redrawn when one changed, never while a form is open or being filled in. */
+let ordSeenAt=Date.now(),ordBusy=false;
+const ordFormOpen=()=>{const a=document.activeElement;return /[?&]act=/.test(location.hash)||!!(a&&a.matches("input,textarea,select"))||!!document.querySelector('#acMain [data-form="retreq"]:not([hidden]),#acMain [data-form="cancelord"]:not([hidden])')};
+const ordWatch=()=>!document.hidden&&/^#\/account\/orders/.test(location.hash)&&user&&sb&&$("#acMain")&&!ordFormOpen();
+async function ordCheck(){const ids=Object.keys(MY_ORDERS);if(ordBusy||!ids.length||!ordWatch()||Date.now()-ordSeenAt<10000)return;ordBusy=true;ordSeenAt=Date.now();
+ try{const h=location.hash,{data,error}=await sb.from("orders").select("id,status,delivery_eta,delayed_at,payment_status").in("id",ids);
+  if(!error&&h===location.hash&&ordWatch()&&(data||[]).some(n=>{const o=MY_ORDERS[n.id];return o&&["status","delivery_eta","delayed_at","payment_status"].some(k=>(n[k]||"")!==(o[k]||""))}))await fillOrders()}
+ catch(e){}finally{ordBusy=false}}
+document.addEventListener("visibilitychange",ordCheck);window.addEventListener("focus",ordCheck);setInterval(ordCheck,30000);
