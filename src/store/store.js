@@ -88,7 +88,7 @@ function hsMove(d){const els=[...hsList().querySelectorAll(".hs-item")];if(!els.
 function hsGo(href,q){if(q){const r=[q,...LS.get("recent",[]).filter(x=>norm(x)!==norm(q))].slice(0,6);LS.set("recent",r)}hsClose();hsIn().blur();if(location.hash===href)render();else location.hash=href}
 function hsSetup(){
  const inp=hsIn(),f=$("#hsearch");
- hsCat().innerHTML=`<option value="">${t("allShort")}</option>`+topCats().map(c=>`<option value="${c.id}">${esc(c.name)}</option>`+subCats(c.id).map(x=>`<option value="${x.id}">\u00a0\u00a0${esc(x.name)}</option>`).join("")).join("");
+ hsCat().innerHTML=`<option value="">${t("allShort")}</option>`+openCats().map(c=>`<option value="${c.id}">${esc(c.name)}</option>`+openSubs(c.id).map(x=>`<option value="${x.id}">\u00a0\u00a0${esc(x.name)}</option>`).join("")).join("");
  inp.placeholder=t("searchPh");
  if(f.dataset.ready)return;f.dataset.ready=1;
  inp.addEventListener("input",hsRender);inp.addEventListener("focus",hsRender);
@@ -105,6 +105,11 @@ function hsSync(path,q){if(path==="/shop"){hsIn().value=q.get("q")||"";hsCat().v
 /* ===== home: «Shop by category» mosaic. Lays out any number of categories without a lonely tile:
    5, 7, 9–11 → a big first tile + 4 or 6 small ones (+ one stretched row); otherwise rows (≤4 → one row, 6 → 3+3, else rows of 4);
    an incomplete last row stretches to full width. Phone: big tile full width, then 2 per row, odd last tile full width. ===== */
+/* the store shows only categories with something inside: active products or an open made-to-order page (paintings, weaving) */
+const artOfCat=id=>Object.keys(ART_K).find(k=>ART_K[k].cat===id&&Paint.on(k));
+const catOpen=c=>visible().some(p=>inCat(p,c.id))||!!artOfCat(c.id)||subCats(c.id).some(x=>artOfCat(x.id));
+const openCats=()=>{const L=topCats().filter(catOpen);return L.length?L:topCats()};
+const openSubs=id=>subCats(id).filter(catOpen);
 function catMosaic(L){const n=L.length;if(!n)return"";
  const tile=(c,cls)=>`<a class="ctile ${cls||""}" href="#/shop?cat=${c.id}"><img src="${esc(catImg(c))}" alt="" loading="lazy"><span class="ctname">${esc(c.name)}</span></a>`;
  const big=[5,7,9,10,11].includes(n),k=n===5?4:6;let html="",rest=L,idx=0;
@@ -156,13 +161,13 @@ function payIcons(){return `<span class="payicons" aria-label="Accepted payment 
 function chrome(){
  const st=S.settings;document.title=st.name+(st.tagline?" — "+st.tagline:"");
  $("#promo").textContent=st.promo||"";$("#brandName").textContent=st.name;$("#brandTag").textContent=st.tagline||"";
- $("#nav").innerHTML=[["#/",t("home")],["#/shop","All products"]].map(([h,l])=>`<a href="${h}"${h==="#/"?' class="navhome"':""}>${esc(l)}</a>`).join("")+topCats().map(c=>{const subs=subCats(c.id);if(!subs.length)return `<a href="#/shop?cat=${c.id}">${esc(c.name)}</a>`;
+ $("#nav").innerHTML=[["#/",t("home")],["#/shop","All products"]].map(([h,l])=>`<a href="${h}"${h==="#/"?' class="navhome"':""}>${esc(l)}</a>`).join("")+openCats().map(c=>{const subs=openSubs(c.id);if(!subs.length)return `<a href="#/shop?cat=${c.id}">${esc(c.name)}</a>`;
   return `<div class="navitem"><a href="#/shop?cat=${c.id}" class="navpar" aria-haspopup="true">${esc(c.name)}<span class="navcaret" aria-hidden="true"></span></a><button type="button" class="navexp" data-act="navexp" aria-expanded="false" aria-label="${esc(c.name)}: subcategories"></button>
   <div class="navsubs"><a href="#/shop?cat=${c.id}" class="navall">All ${esc(c.name)}</a>${subs.map(x=>`<a href="#/shop?cat=${x.id}">${esc(x.name)}</a>`).join("")}</div></div>`}).join("")+`<a href="#/account" class="navacct" id="navAcct">${user?"My account":"Sign in / Register"}</a>`;navFit();
  const c=S.settings;
  const logo=($(".brand img")||{}).src||"";
  $("#footer").innerHTML=`<div class="shell foot"><div><a class="footlogo" href="#/">${logo?`<img src="${esc(logo)}" alt="" width="48" height="48">`:""}<span>${esc(c.name)}</span></a><p>${esc(c.tagline)}</p>${c.hours?`<p>${esc(c.hours)}</p>`:""}</div>
- <div><h4>${t("shop")}</h4><a href="#/shop">${t("allCats")}</a>${topCats().slice(0,6).map(x=>`<a href="#/shop?cat=${x.id}">${esc(x.name)}</a>`).join("")}</div>
+ <div><h4>${t("shop")}</h4><a href="#/shop">${t("allCats")}</a>${openCats().slice(0,6).map(x=>`<a href="#/shop?cat=${x.id}">${esc(x.name)}</a>`).join("")}</div>
  <div><h4>${t("contacts")}</h4>${c.address?`<p class="footaddr">${esc(c.address).replace(/\n/g,"<br>")}</p>`:""}${c.phone?`<a href="tel:${esc(c.phone.replace(/[^+\d]/g,""))}">${esc(c.phone)}</a>`:""}${c.email?`<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>`:""}${c.telegram?`<a href="https://t.me/${esc(c.telegram.replace(/^@/,""))}" target="_blank" rel="noopener">Telegram</a>`:""}${c.instagram?`<a href="https://instagram.com/${esc(c.instagram.replace(/^@/,""))}" target="_blank" rel="noopener">Instagram</a>`:""}<a href="#/contacts">Contact us</a></div>
  <div><h4>Help</h4><a href="#/faq">FAQ</a><a href="#/track">Track your order</a><a href="#/delivery">${t("delivery")}</a><a href="#/returns">Returns &amp; refunds</a><a href="#/privacy">Privacy policy</a><a href="#/terms">Terms of service</a><a href="#/about">Our story</a></div></div>
  <div class="shell copy"><span>© ${new Date().getFullYear()} ${esc(c.name)}. ${t("rights")}.</span>${payIcons()}</div>`;
@@ -320,7 +325,7 @@ function viewHome(){
  ${st.heroButtons==="1"?`<div class="hero-cta"><a class="btn hero-btn" href="${esc(link)}">${esc(st.heroBtnText||t("shopNow"))} →</a><a class="btn hero-btn2" href="#/about">Our story</a></div>`:""}</div></div>${st.heroButtons==="1"?"":`<a class="hero2-link" href="${esc(link)}" aria-label="${esc(st.heroBtnText||t("shopNow"))}"></a>`}</section>
  <div class="shell perkwrap"><div class="perks" data-track="perks">${PERKS.map(([ic,k,h])=>{const inner=`<i aria-hidden="true">${PERK_SVG[ic]}</i><b>${t(k)}</b><span>${t(k+"s").replace("{days}",shipCfg().days)}</span>`;return h?`<a class="perk" href="${h}">${inner}</a>`:`<button type="button" class="perk" data-act="perkchat">${inner}</button>`}).join("")}</div></div>
  <section class="section" style="padding-top:20px" data-track="categories"><div class="shell"><div class="cathead"><h2>${lang==="en"?"Shop by category":"Оберіть категорію"}</h2><a class="textlink" href="#/shop">${t("viewAll")}</a></div>
- ${catMosaic(topCats())}</div></section>
+ ${catMosaic(openCats())}</div></section>
  <section class="section alt" data-track="featured"><div class="shell"><div class="section-head"><div><h2>${t("featured")}</h2></div><a class="textlink" href="#/shop">${t("viewAll")}</a></div><div class="grid home4">${feat.slice(0,4).map(card).join("")}</div></div></section>
  <section class="section" data-track="new"><div class="shell"><div class="section-head"><div><h2>${t("newArrivals")}</h2></div><a class="textlink" href="#/shop?sort=new">${t("viewAll")}</a></div><div class="grid home4">${fresh.map(card).join("")}</div></div></section>`}
 let shopShown=12,shopKey="";
@@ -338,7 +343,7 @@ function viewShop(q){
  if(raw)Trk.search(raw,base.length);
  const mpos=p=>p.position>0?p.position:1e9;const by={pop:(a,b)=>(mpos(a)-mpos(b))||((b.stock>0)-(a.stock>0))||(b.featured-a.featured)||((b.created||0)-(a.created||0)),new:(a,b)=>(b.created||0)-(a.created||0),cheap:(a,b)=>a.price-b.price,exp:(a,b)=>b.price-a.price,name:(a,b)=>a.name.localeCompare(b.name)};
  if(sort!=="rel"||!raw)list.sort(by[sort]||by.pop);
- const c=catOf(cat),par=catParent(c),topC=par||c,subs=topC?subCats(topC.id):[];
+ const c=catOf(cat),par=catParent(c),topC=par||c,subs=topC?openSubs(topC.id):[],arts=c&&!raw?subs.filter(x=>artOfCat(x.id)&&c.id===topC.id):[];
  const link=o=>{const n=new URLSearchParams(q);Object.entries(o).forEach(([k,v])=>v!==""&&v!=null?n.set(k,v):n.delete(k));const s=n.toString();return"#/shop"+(s?"?"+s:"")};
  const sorts=(raw?[["rel","bestMatch"]]:[]).concat([["pop","sortPop"],["new","sortNew"],["cheap","sortCheap"],["exp","sortExp"],["name","sortName"]]);
  const title=raw?`${t("resultsFor")} “${esc(raw)}”`:esc(c?c.name:t("shop"));
@@ -359,17 +364,20 @@ function viewShop(q){
   return `<div class="fgroup"><h4>${esc(f.name)}</h4>${(f.values||[]).map(o=>{const n=base.filter(p=>fCat(p)&&fPrice(p)&&fStock(p)&&fAttr(p,f.id)&&pAttr(p,f.id).includes(o.v)).length,on=cur.includes(o.v);if(!n&&!on&&!pool.some(p=>pAttr(p,f.id).includes(o.v)))return"";
    const nx=on?cur.filter(x=>x!==o.v):[...cur,o.v];return `<a class="fopt fchk ${on?"on":""} ${n||on?"":"dim"}" href="${link({["f_"+f.id]:nx.join(",")})}" role="checkbox" aria-checked="${on}"><span><i class="fbox" aria-hidden="true"></i>${swatch(f,o.v)}${esc(o.v)}</span><small>${n}</small></a>`}).join("")}</div>`}).join("");
  const shown=list.slice(0,shopShown);
+ /* a category of made-to-order pages only: links to the pages instead of an empty product list */
+ const madeList=arts.length&&!base.some(fCat)?`<div class="shell madelist">${arts.map(x=>{const A=artCfg(artOfCat(x.id));return `<a href="#/${ART_K[artOfCat(x.id)].path}"><h2>${esc(x.name)}</h2><p>${esc(A.lead)}</p><span class="textlink">See sizes and prices</span></a>`}).join("")}</div>`:"";
+ if(madeList)return `<div class="page-head"><div class="shell"><div class="crumbs"><a href="#/">${t("home")}</a> / <a href="#/shop">${t("shop")}</a> / ${esc(c.name)}</div><h1>${title}</h1><p>Made to order</p></div></div>${madeList}`;
  return `<div class="page-head"><div class="shell"><div class="crumbs"><a href="#/">${t("home")}</a> / <a href="#/shop">${t("shop")}</a>${par?` / <a href="${link({cat:par.id})}">${esc(par.name)}</a>`:""}${c?" / "+esc(c.name):""}</div><h1>${title}</h1><p>${nItems(list.length)}${raw&&c?` ${t("inCat")} ${esc(c.name)}`:""}</p>
- ${subs.length?`<nav class="subchips" aria-label="${esc(topC.name)}: subcategories"><a class="subchip ${cat===topC.id?"on":""}" href="${link({cat:topC.id})}">All</a>${subs.map(x=>{const n=catCount(x.id);return `<a class="subchip ${cat===x.id?"on":""} ${n?"":"dim"}" href="${link({cat:x.id})}">${esc(x.name)} <small>${n}</small></a>`}).join("")}</nav>`:""}</div></div>
+ ${subs.length?`<nav class="subchips" aria-label="${esc(topC.name)}: subcategories"><a class="subchip ${cat===topC.id?"on":""}" href="${link({cat:topC.id})}">All</a>${subs.map(x=>{const n=catCount(x.id);const art=artOfCat(x.id);return `<a class="subchip ${cat===x.id?"on":""} ${n||art?"":"dim"}" href="${art?"#/"+ART_K[art].path:link({cat:x.id})}">${esc(x.name)}${art&&!n?"":` <small>${n}</small>`}</a>`}).join("")}</nav>`:""}</div></div>
  <div class="shell shoplayout"><aside class="filters" id="filters" aria-label="${t("filters")}"><div class="fhead"><h3>${t("filters")}</h3><button class="iconbtn mob" data-act="closeall" aria-label="${t("close")}">${X}</button></div>
- <div class="fgroup"><h4>${t("category")}</h4><a class="fopt ${!cat?"on":""}" href="${link({cat:""})}"><span>${t("allCats")}</span><small>${catCount("")}</small></a>${topCats().map(x=>{const n=catCount(x.id),row=(y,sub,n)=>`<a class="fopt ${sub?"fsub":""} ${cat===y.id?"on":""} ${n?"":"dim"}" href="${link({cat:y.id})}"><span>${esc(y.name)}</span><small>${n}</small></a>`;
-  return row(x,false,n)+(topC&&topC.id===x.id?subCats(x.id).map(y=>row(y,true,catCount(y.id))).join(""):"")}).join("")}</div>
+ <div class="fgroup"><h4>${t("category")}</h4><a class="fopt ${!cat?"on":""}" href="${link({cat:""})}"><span>${t("allCats")}</span><small>${catCount("")}</small></a>${openCats().map(x=>{const n=catCount(x.id),row=(y,sub,n)=>{const art=!n&&(artOfCat(y.id)||subCats(y.id).some(z=>artOfCat(z.id)));return `<a class="fopt ${sub?"fsub":""} ${cat===y.id?"on":""} ${n||art?"":"dim"}" href="${artOfCat(y.id)?"#/"+ART_K[artOfCat(y.id)].path:link({cat:y.id})}"><span>${esc(y.name)}</span>${art?"":`<small>${n}</small>`}</a>`};
+  return row(x,false,n)+(topC&&topC.id===x.id?openSubs(x.id).map(y=>row(y,true,catCount(y.id))).join(""):"")}).join("")}</div>
  ${attrGroups}<div class="fgroup"><h4>${t("price")}</h4>${bands.map(bd=>{const on=min===bd[0]&&max===bd[1];return `<a class="fopt ${on?"on":""}" href="${on?link({min:"",max:""}):link({min:bd[0]??"",max:bd[1]??""})}"><span>${bandLabel(bd)}</span><small>${bandCount(bd)}</small></a>`}).join("")}
  <form class="prange" data-form="price"><input class="field" name="min" type="number" min="0" inputmode="decimal" placeholder="${t("min")}" value="${min??""}" aria-label="${t("min")}"><span>–</span><input class="field" name="max" type="number" min="0" inputmode="decimal" placeholder="${t("max")}" value="${max??""}" aria-label="${t("max")}"><button class="btn sm">${t("apply")}</button></form></div>
  <div class="fgroup"><h4>${t("availability")}</h4><label class="check"><input type="checkbox" data-act="fstock" ${stock?"checked":""}>${t("inStockOnly")} <small class="muted">(${stockCount})</small></label></div>
  ${active.length?`<a class="btn block" href="${raw?"#/shop?q="+encodeURIComponent(raw):"#/shop"}">${t("clearAll")}</a>`:""}
  <button class="btn primary block mob" data-act="closeall" style="margin-top:10px">${t("showResults")} (${list.length})</button></aside>
- <div class="shopmain"><div class="toolbar"><button class="btn sm mob" data-act="filters">⚙ ${t("filters")}${active.length?` <span class="badge-in">${active.length}</span>`:""}</button><span class="muted small dsk">${list.length?`${t("showing")} ${shown.length} ${t("of")} ${list.length}`:""}</span>
+ <div class="shopmain"><div class="toolbar"><button class="btn sm mob" data-act="filters">${t("filters")}${active.length?` <span class="badge-in">${active.length}</span>`:""}</button><span class="muted small dsk">${list.length?`${t("showing")} ${shown.length} ${t("of")} ${list.length}`:""}</span>
  <label class="sortsel"><span class="muted small">${t("sort")}:</span><select data-act="fsort" aria-label="${t("sort")}">${sorts.map(([v,k])=>`<option value="${v}" ${sort===v?"selected":""}>${t(k)}</option>`).join("")}</select></label></div>
  ${active.length?`<div class="achips">${active.map(([l,h])=>`<a class="achip" href="${h}">${l} <span aria-hidden="true">×</span></a>`).join("")}</div>`:""}
  ${list.length?`<div class="grid g3">${shown.map(card).join("")}</div>${list.length>shown.length?`<div class="more"><p class="muted small">${t("showing")} ${shown.length} ${t("of")} ${list.length}</p><button class="btn" data-act="more">${t("showMore")}</button></div>`:""}`

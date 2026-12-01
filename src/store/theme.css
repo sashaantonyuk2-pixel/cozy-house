@@ -72,3 +72,23 @@ body{font-weight:450}h1,h2,h3.serif,.hero2 h1{font-weight:600}.card h3{font-weig
 .ptprice.wv .ptsz,.ptprice.wv .ptopt .field,.ptprice.wv .pttypes button{border-color:#b9ab93}.ptprice.wv .ptopt .field{background:#fff;color:var(--ink)}
 .ptprice.wv .ptsz[aria-pressed=true],.ptprice.wv .pttypes button[aria-pressed=true]{background:#fff;border-color:var(--forest);color:var(--ink)}.ptprice.wv .ptout{background:#fff}.ptprice.wv .ptopt .ck input{accent-color:var(--forest)}
 .card .label.sale{box-shadow:0 0 0 2px #fff}
+/* calmer pages: no boxes around every item, plain page headings */
+.page-head{background:none;padding:26px 0 4px}.page-head h1{font-size:34px;margin:4px 0}
+.page-head+.section,.page-head+.shell{padding-top:22px}
+.authbox{box-shadow:none;border:0;padding:8px 0}.authhead{text-align:left}.authhead h1{font-size:30px;margin:0 0 4px}
+.rpn{width:auto;height:auto;border-radius:0;background:none;color:var(--forest);font:inherit}.rpn:after{content:"."}.legal .rpsec h2{gap:8px;align-items:baseline}
+.rpfacts{gap:0 28px}.rpfacts>div{border:0;border-top:2px solid var(--sand);border-radius:0;padding:14px 0}.rpfacts b{font-weight:600}
+.faqq,.faqq summary{border-radius:0}.faqq{border:0;border-bottom:1px solid var(--line);margin:0;background:none}.faqq summary{padding:15px 40px 15px 0}.faqq summary:after{right:6px}.faqq>:not(summary){padding-left:0!important}
+.values{grid-template-columns:1fr 1fr;gap:26px 56px;max-width:900px}.value{border:0;padding:0;background:none}.value b{font-size:17px}.value p{font-size:16px}
+.subchip,.ptchips button,.faqtoc.rptoc button,.opill{border-radius:4px}.subchip{font-weight:500}
+.chatbtn{height:44px;padding:0 16px 0 13px;border-radius:6px;font-size:14.5px}.chatbtn svg{width:20px;height:20px}
+.hero2::before{background:linear-gradient(90deg,rgba(24,33,27,.6) 0%,rgba(24,33,27,.42) 36%,rgba(24,33,27,0) 66%)}
+.madelist{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding-bottom:64px}.madelist a{background:var(--sand0);border-radius:var(--r);padding:30px}.madelist h2{font-size:26px;margin:0 0 8px}.madelist p{margin:0 0 16px;max-width:46ch}.madelist a:hover{background:var(--sand)}
+@media (max-width:860px){.page-head{padding:18px 0 2px}.page-head h1{font-size:28px}.values,.madelist{grid-template-columns:1fr}}
+@media (max-width:700px){.hero2::before{background:linear-gradient(0deg,rgba(24,33,27,.72) 0%,rgba(24,33,27,.4) 45%,rgba(24,33,27,0) 80%)}}
+@media (max-width:600px){.chatbtn{height:44px;padding:0 12px}}
+.hero2 p{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.35)}
+/* search: the category list takes only the room its text needs */
+.hsearch select{width:66px;max-width:66px;padding:0 4px 0 12px}
+.hsearch select:has(option:checked:not([value=""])){width:150px;max-width:150px}
+@media (max-width:600px){.hsearch select:has(option:checked:not([value=""])){width:104px;max-width:104px}}

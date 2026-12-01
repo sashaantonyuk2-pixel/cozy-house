@@ -23,7 +23,7 @@ function acctBadge(){const b=$("#acctBtn");if(!b)return;b.classList.toggle("on",
   :`<a class="btn primary block" href="#/account" role="menuitem">Sign in</a><p class="amnew">New customer? <a href="#/account/register" role="menuitem">Start here</a></p><div class="amlinks">${links}</div>`}
 function closeAcct(){const w=$("#acctWrap");if(w){w.classList.remove("open");$("#acctBtn").setAttribute("aria-expanded","false")}}
 async function loadProfile(){if(!sb||!user)return null;if(profile)return profile;const{data}=await sb.from("profiles").select("*").eq("id",user.id).maybeSingle();profile=data||{id:user.id};return profile}
-function authShell(title,sub,body){return `<div class="shell section"><div class="authbox"><div class="authhead"><span class="authicon">${ICON.user}</span><h1>${title}</h1>${sub?`<p class="muted">${sub}</p>`:""}</div>${body}</div></div>`}
+function authShell(title,sub,body){return `<div class="shell section"><div class="authbox"><div class="authhead"><h1>${title}</h1>${sub?`<p class="muted">${sub}</p>`:""}</div>${body}</div></div>`}
 function notReady(){return authShell("Account","",`<div class="note">${sb?"Loading…":"Accounts are unavailable right now. You can still place orders as a guest."}</div>`)}
 /* auth screens: the page for a visitor who is not signed in (or while loading), otherwise null */
 function viewAuth(sub){
