@@ -61,3 +61,20 @@ h1,h2,h3,h3.serif,.panel h2{font-family:var(--ui);font-weight:600;letter-spacing
 #ordList .t tr.ordrow>td:first-child,#ordList .t tr.odetrow>td{box-shadow:none}
 #ordList .t tr.ordrow>td.ostcell{padding-left:6px}
 #ordList .t tr.ordrow .onoteb{display:block;margin-left:0;width:max-content;margin-top:2px;padding:0;border:0;background:none;font-size:12px;font-weight:600;color:#a8492f;cursor:help}
+/* orders: larger text (list and order page) */
+#ostChips .ostchip{font-size:14px;padding:5px 11px}#ostChips .ostchip b{font-size:13px}
+#ordList .t td,#ordList .t td .textlink b,#ordList .t td b{font-size:15.5px}#ordList .t thead th{font-size:14px}
+#ordList .t tr.ordrow>td.small,#ordList .t tr.ordrow>td.oitemscell{font-size:14.5px}
+#ordList .t tr.ordrow .odates,#ordList .t tr.ordrow .odates span,#ordList .t tr.ordrow .odates b{font-size:14px}
+#ordList .t tr.ordrow .onoteb{font-size:13.5px}#ordList .ostbadge{font-size:14.5px}#ordList .ostcell .ostbadge{min-width:132px}
+#ordList .oacc{font-size:12.5px}#ordList .t tr.ordrow td.onocell .opay>*{font-size:12.5px;padding:2px 8px}
+#ordList .odet .small,#ordList .odet .small *{font-size:15px}#ordList .odet h4{font-size:14px}#ordList .btn.sm{font-size:14px}#ordList .help,#ordPager,#ordPager .small{font-size:14px}
+#ordList .t tr.ordrow>td{padding-top:9px;padding-bottom:9px}
+#ordPage{font-size:15.5px}#ordPage .small,#ordPage .small b,#ordPage .odl,#ordPage .shipby,#ordPage .btn.sm,#ordPage label,#ordPage .check,#ordPage .linkbtn,#ordPage .muted.small{font-size:14.5px}
+#ordPage b,#ordPage td,#ordPage .textlink:not(.small),#ordPage .addrbox,#ordPage .okbox,#ordPage .field,#ordPage select,#ordPage .ordh3{font-size:15.5px}
+#ordPage .help,#ordPage .chip2,#ordPage .owarn,#ordPage .odelay,#ordPage .odelay b,#ordPage .costh,#ordPage .osteps li{font-size:14px}#ordPage .osteps small{font-size:12.5px}
+#ordPage .paypill,#ordPage .ptag{font-size:13px}#ordPage .ostbadge{font-size:14.5px}#ordPage .panel h2,#ordPage summary{font-size:17.5px}#ordPage summary .small{font-size:14.5px}#ordPage h1{font-size:25px}
+@media (max-width:700px){#ordPage .osteps li{font-size:11px}#ordPage .osteps small{font-size:10.5px}}
+@media (max-width:1320px){#ordList .t tr.ordrow>td,#ordList .t thead th{padding-left:6px;padding-right:6px}#ordList .t td,#ordList .t td .textlink b,#ordList .t td b{font-size:15px}#ordList .ostcell .ostbadge{min-width:116px;padding-left:6px;padding-right:6px}#ordList .t tr.ordrow .shipby{padding-left:5px;padding-right:5px}#ordList .t tr.ordrow>td:last-child,#ordList .t thead th:last-child{padding-right:10px}}
+@media (max-width:1620px){#ordList .oacc{display:block;margin:0}#ordList .t tr.ordrow>td:nth-child(6){white-space:normal;min-width:104px}#ordList .t thead th{white-space:normal;line-height:1.25}#ordList .t tr.ordrow>td.oitemscell{min-width:74px}}
+@media (max-width:1480px){#ordList .t tr.ordrow>td:nth-child(4){white-space:normal;min-width:62px}#ordList .t tr.ordrow .shipby{white-space:normal;display:inline-block}#ordList .t tr.ordrow>td:nth-child(5){white-space:normal;min-width:84px}}
