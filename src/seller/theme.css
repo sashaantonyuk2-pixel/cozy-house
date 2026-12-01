@@ -55,7 +55,6 @@ h1,h2,h3,h3.serif,.panel h2{font-family:var(--ui);font-weight:600;letter-spacing
 /* order statuses: first column of the list, no color edge, filled labels */
 .ostbadge{border:0;padding:4px 10px;font-size:13px;line-height:1.35;background:color-mix(in srgb,var(--sc) 16%,#fff);color:color-mix(in srgb,var(--sc) 62%,#000)}
 .ostbadge:before{display:none}
-.ostbadge.s-new{background:#b3261e;color:#fff}.ostbadge.s-cancelled{background:#e6e8ea;color:#4a5257}.ostbadge.s-completed{background:#eef1ef;color:#2f3d36}
 .ostcell .ostbadge{min-width:118px;justify-content:center}
 #ordList .t tr.ordrow>td,#ordList .t tr.ordrow:hover>td{background:#fff;filter:none}#ordList .t tr.ordrow:hover>td{background:#f8f9fa}
 #ordList .t tr.ordrow>td:first-child,#ordList .t tr.odetrow>td{box-shadow:none}
@@ -119,3 +118,9 @@ h1,h2,h3,h3.serif,.panel h2{font-family:var(--ui);font-weight:600;letter-spacing
 #ordPager .opager{justify-content:space-between;margin:14px 0 4px;gap:10px 18px}.opper{display:flex;align-items:center;gap:8px;font-size:14px;color:#56606a}.opper select.field{width:auto;min-width:74px;height:36px;padding:4px 26px 4px 10px;font-size:14px}
 .opmid{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}.opcnt{font-size:14px;color:#56606a;min-width:92px;text-align:right}#ordPager .opnums a,#ordPager .opnums b{border-radius:4px}#ordPager .btn.sm{height:36px;font-size:14px}
 @media (max-width:700px){.opmid{order:-1;flex:1 0 100%}#ordPager .opnums a,#ordPager .opnums b{min-width:32px}}
+/* order status colors: new — amber (needs action), confirmed — blue, shipped — violet, delivered — green, return — orange, cancelled — red */
+.s-new{--sc:#c98608;--st-b:#e8a317;--st-c:#2b1d00}.s-confirmed{--sc:#2563b8;--st-b:#e3ecfa;--st-c:#1d4f91}.s-shipped{--sc:#6a4fb5;--st-b:#e9e4f7;--st-c:#4d3791}.s-partial{--sc:#6a4fb5;--st-b:#f3eefc;--st-c:#4d3791}
+.s-completed{--sc:#23784a;--st-b:#dcf0e1;--st-c:#1c6136}.s-returned{--sc:#c4681f;--st-b:#fbe6d6;--st-c:#8a4410}.s-cancelled{--sc:#b3261e;--st-b:#fadfdc;--st-c:#9c211a}
+.ostbadge[class*=" s-"]{background:var(--st-b);color:var(--st-c)}.ostbadge.s-partial{outline:1px dashed #a897d6;outline-offset:-1px}
+#ordList .ostcell .ostbadge.s-partial{white-space:normal;width:132px;text-align:center;line-height:1.2}
+@media (max-width:1320px){#ordList .ostcell .ostbadge.s-partial{width:116px}}
