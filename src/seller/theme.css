@@ -104,3 +104,6 @@ h1,h2,h3,h3.serif,.panel h2{font-family:var(--ui);font-weight:600;letter-spacing
 @media (max-width:1000px){.sellerright .hide-sm{display:none}}
 @media (max-width:860px){.sellerhead.headinner{flex-wrap:wrap;gap:8px;min-height:0}.sellerhead .brand>span{display:none}.gsw{flex:1 1 0;max-width:none}.gs{position:static}.gsl{position:fixed;left:16px;right:16px;top:auto;margin-top:8px}.sellerright{gap:8px}.sellerright .syncpill:not(.busy):not(.err){display:none}.sellerright .syncpill{position:fixed;right:16px;top:56px;background:#1b2126;padding:4px 10px;border-radius:0 0 4px 4px;z-index:41}}
 @media (max-width:860px){.sellerhead:not(:has(.gs)) .brand>span{display:block}}
+/* search in the middle of the header */
+@media (min-width:861px){.sellerhead.headinner:has(.gs){display:grid;grid-template-columns:minmax(0,1fr) min(560px,calc(100vw - 620px)) minmax(0,1fr);gap:0}.gsw{max-width:none;position:relative;left:6px}.sellerright{justify-self:end}}
+@media (max-width:1620px){.sellerright .hide-sm{display:none}}

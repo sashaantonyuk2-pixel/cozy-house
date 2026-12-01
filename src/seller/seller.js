@@ -31,7 +31,7 @@ async check(msg){
  this.render0()},
 chrome(){
  const r=$("#sellerRight");if(!r)return;{const g=$("#gsWrap");if(g){if(this.state!=="ready")g.innerHTML="";else if(!g.firstChild)g.innerHTML=Admin.gsHtml()}}
- r.innerHTML=this.state==="ready"?`${Admin.ntBell()}<span class="syncpill" id="syncPill">✓ Усі зміни збережено</span><span class="muted small hide-sm">${esc(this.email)}</span><button class="btn sm" data-act="a:signout">Вийти</button>`:"";
+ r.innerHTML=this.state==="ready"?`${Admin.ntBell()}<span class="syncpill" id="syncPill">✓ Усі зміни збережено</span><span class="muted small hide-sm">${esc(this.email)}</span><button class="btn sm" data-act="a:signout" title="${esc(this.email)}">Вийти</button>`:"";
  document.title="Seller Central — CozyHouseVibe"},
 render(parts,q){
  if(this.state!=="ready")return this.render0();
