@@ -109,3 +109,11 @@ body{font-weight:450}h1,h2,h3.serif,.hero2 h1{font-weight:600}.card h3{font-weig
 .old{color:#767d77;font-weight:450}
 .card h3,.line h3,.ocname,.hs-item .tx{font-weight:600;color:var(--ink)}a.ocname:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 @media (min-width:601px){.chatpanel{bottom:94px;height:min(560px,calc(100vh - 130px))}}
+/* product cards: photo, name, price and rating of one row line up with each other (name on two lines or a rating never moves the price and the button) */
+@supports (grid-template-rows:subgrid){
+ .grid:has(>.card){row-gap:0}
+ .grid>.card{display:grid;grid-row:span 5;grid-template-rows:subgrid;grid-template-columns:minmax(0,1fr);row-gap:0;padding-bottom:32px}
+ .grid>.card .body{display:contents}
+ .grid>.card .phw{grid-row:1}.grid>.card h3{grid-row:2;margin-top:12px}.grid>.card .bottom{grid-row:3;padding-top:6px}.grid>.card .crate{grid-row:4;margin:-8px 0 0}.grid>.card .cmto{grid-row:5}
+}
+@supports not (grid-template-rows:subgrid){.card .body{display:flex}.card .crate{order:3}.card .cmto{order:4}}
