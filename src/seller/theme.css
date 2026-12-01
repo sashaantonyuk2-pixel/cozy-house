@@ -52,3 +52,12 @@ h1,h2,h3,h3.serif,.panel h2{font-family:var(--ui);font-weight:600;letter-spacing
 .admin :not(td)>.acts{display:flex;gap:8px;flex-wrap:wrap}.admin .btn+.btn{margin-left:0}
 @media (min-width:861px){.admin .aside{top:68px;max-height:calc(100vh - 84px)}.navrail button{top:68px}}
 @media (max-width:860px){.sellerhead.headinner{padding-top:8px;padding-bottom:8px;gap:8px 12px}.shell.admin{padding-top:14px}}
+/* order statuses: first column of the list, no color edge, filled labels */
+.ostbadge{border:0;padding:4px 10px;font-size:13px;line-height:1.35;background:color-mix(in srgb,var(--sc) 16%,#fff);color:color-mix(in srgb,var(--sc) 62%,#000)}
+.ostbadge:before{display:none}
+.ostbadge.s-new{background:#b3261e;color:#fff}.ostbadge.s-cancelled{background:#e6e8ea;color:#4a5257}.ostbadge.s-completed{background:#eef1ef;color:#2f3d36}
+.ostcell .ostbadge{min-width:118px;justify-content:center}
+#ordList .t tr.ordrow>td,#ordList .t tr.ordrow:hover>td{background:#fff;filter:none}#ordList .t tr.ordrow:hover>td{background:#f8f9fa}
+#ordList .t tr.ordrow>td:first-child,#ordList .t tr.odetrow>td{box-shadow:none}
+#ordList .t tr.ordrow>td.ostcell{padding-left:6px}
+#ordList .t tr.ordrow .onoteb{display:block;margin-left:0;width:max-content;margin-top:2px;padding:0;border:0;background:none;font-size:12px;font-weight:600;color:#a8492f;cursor:help}
