@@ -118,3 +118,10 @@ body{font-weight:450}h1,h2,h3.serif,.hero2 h1{font-weight:600}.card h3{font-weig
 }
 @supports not (grid-template-rows:subgrid){.card .body{display:flex}.card .crate{order:3}.card .cmto{order:4}}
 .chead .iconbtn svg{width:19px;height:19px}.chead .iconbtn:hover{background:rgba(255,255,255,.14)}
+/* on/off choices look like small round switches */
+.check input[data-act=fstock],.ck input[data-ptin=reports]{appearance:none;-webkit-appearance:none;flex:none;width:30px;height:17px;margin:0;border-radius:9px;background:#b3bbb4;position:relative;cursor:pointer;transition:background .16s}
+.check input[data-act=fstock]:before,.ck input[data-ptin=reports]:before{content:"";position:absolute;left:2px;top:2px;width:13px;height:13px;border-radius:50%;background:#fff;transition:transform .16s}
+.check input[data-act=fstock]:checked,.ck input[data-ptin=reports]:checked{background:var(--forest)}
+.check input[data-act=fstock]:checked:before,.ck input[data-ptin=reports]:checked:before{transform:translateX(13px)}
+.ptprice:not(.wv) .ptopt .ck input[data-ptin=reports]{background:#6f8a79}.ptprice:not(.wv) .ptopt .ck input[data-ptin=reports]:checked{background:var(--sand)}.ptprice:not(.wv) .ptopt .ck input[data-ptin=reports]:checked:before{background:var(--deep)}
+.check input[data-act=fstock]:focus-visible,.ck input[data-ptin=reports]:focus-visible{outline:2px solid currentColor;outline-offset:2px}
