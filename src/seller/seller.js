@@ -7,7 +7,7 @@ boot(){
  setInterval(()=>{if(this.state!=="login"&&this.state!=="loading"&&Date.now()-this.lastAct>IDLE_MIN*60000){this.signOut("Ви вийшли автоматично після 30 хвилин бездіяльності.")}},30000);
  window.addEventListener("beforeunload",e=>{if(this.dirty||this.syncing){e.preventDefault();e.returnValue=""}});
  this.check()},
-onAuth(ev){if(ev==="SIGNED_OUT"){this.state="login";this.render0()}},
+onAuth(ev){if(ev==="SIGNED_OUT"){this.state="login";Admin.ntStop();this.render0()}},
 async check(msg){
  if(!sb){this.state="nosb";return this.render0()}
  const{data}=await sb.auth.getSession();const s=data.session;
@@ -22,7 +22,7 @@ async check(msg){
  sessionStorage.removeItem("teamCode");this.role=adm.role||"owner";
  const{data:aal}=await sb.auth.mfa.getAuthenticatorAssuranceLevel();
  if(aal&&aal.currentLevel==="aal2"){
-  try{S=await this.loadSup(await fetchCatalog());this.snapshot();await Admin.tplLoad();this.state="ready";LS.set("noTrack",true);this.chrome();if(!/^#\/admin/.test(location.hash))location.hash="#/admin";else render()}
+  try{S=await this.loadSup(await fetchCatalog());this.snapshot();await Admin.tplLoad();this.state="ready";LS.set("noTrack",true);this.chrome();Admin.ntStart();if(!/^#\/admin/.test(location.hash))location.hash="#/admin";else render()}
   catch(e){this.state="error";this.msg=e.message;this.render0()}
   return}
  const{data:f}=await sb.auth.mfa.listFactors();
@@ -31,7 +31,7 @@ async check(msg){
  this.render0()},
 chrome(){
  const r=$("#sellerRight");if(!r)return;
- r.innerHTML=this.state==="ready"?`<span class="syncpill" id="syncPill">✓ Усі зміни збережено</span><span class="muted small hide-sm">${esc(this.email)}</span><button class="btn sm" data-act="a:signout">Вийти</button>`:"";
+ r.innerHTML=this.state==="ready"?`${Admin.ntBell()}<span class="syncpill" id="syncPill">✓ Усі зміни збережено</span><span class="muted small hide-sm">${esc(this.email)}</span><button class="btn sm" data-act="a:signout">Вийти</button>`:"";
  document.title="Seller Central — CozyHouseVibe"},
 render(parts,q){
  if(this.state!=="ready")return this.render0();
@@ -79,7 +79,7 @@ async submit(k,f){const fd=Object.fromEntries(new FormData(f)),btn=f.querySelect
  }catch(e){btn.disabled=false;this.sMsg(esc(e.message))}},
 async signOut(msg){
  if(this.dirty||this.syncing){try{await this.flush()}catch(e){}}
- try{await sb.auth.signOut()}catch(e){}S=normalize(demoState());this.state="login";this.msg=typeof msg==="string"?msg:"";this.synced=null;location.hash="#/";this.render0()},
+ try{await sb.auth.signOut()}catch(e){}S=normalize(demoState());this.state="login";Admin.ntStop();this.msg=typeof msg==="string"?msg:"";this.synced=null;location.hash="#/";this.render0()},
 /* ---- sync S → database ---- */
 snapshot(){this.synced=this.snapOf()},
 snapOf(){return{sp:Object.fromEntries(S.products.map(p=>[p.id,JSON.stringify(supRow(p))])),p:Object.fromEntries(S.products.map(p=>[p.id,JSON.stringify(toRow(p))])),c:Object.fromEntries(S.categories.map((c,i)=>[c.id,JSON.stringify({id:c.id,name:c.name,image:c.image||null,position:i,parent_id:c.parent||null})])),s:JSON.stringify(S.settings)}},

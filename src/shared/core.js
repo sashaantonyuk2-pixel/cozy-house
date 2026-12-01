@@ -138,3 +138,22 @@ const ImgPop={L:[],i:0,d:null,
   this.L=as.map(x=>({src:x.href,alt:x.querySelector("img").alt}));this.i=Math.max(0,as.indexOf(a));this.el();this.show();document.documentElement.classList.add("ipopen");if(!this.d.open)this.d.showModal();this.d.querySelector(".ipx").focus()}};
 document.addEventListener("click",e=>{if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;const a=e.target.closest('a[target="_blank"][href]');if(!a||!a.querySelector("img")||a.closest("footer"))return;e.preventDefault();ImgPop.open(a)});
 window.addEventListener("hashchange",()=>{if(ImgPop.d&&ImgPop.d.open)ImgPop.d.close()});
+
+/* ===== sounds of new events (shared): made by the browser, no files. Browsers allow sound only after the first click or key on the page. */
+const Beep={ctx:null,
+ on:()=>LS.get("sndOn",true)!==false,vol:()=>Math.min(1,Math.max(.05,+LS.get("sndVol",.6)||.6)),
+ unlock(){try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;if(!this.ctx)this.ctx=new A();if(this.ctx.state!=="running")this.ctx.resume().catch(()=>{})}catch(e){}},
+ play(kind,test){if(!this.on()&&!test)return false;this.unlock();const c=this.ctx;if(!c)return false;
+  /* [frequency, start s, length s, loudness] */
+  const N=kind==="order"?[[659,0,.22,.5],[880,.16,.22,.5],[1109,.32,.5,.5]]:[[784,0,.16,.32],[988,.11,.32,.32]];
+  const go=()=>{const t0=c.currentTime+.02,v=this.vol();N.forEach(([f,s,d,g])=>{const o=c.createOscillator(),a=c.createGain();o.type="sine";o.frequency.value=f;a.gain.setValueAtTime(0,t0+s);a.gain.linearRampToValueAtTime(g*v,t0+s+.015);a.gain.exponentialRampToValueAtTime(.0008,t0+s+d);o.connect(a);a.connect(c.destination);o.start(t0+s);o.stop(t0+s+d+.03)})};
+  if(c.state==="running"){go();return true}
+  if(test)c.resume().then(go).catch(()=>{});return false}};
+["pointerdown","keydown"].forEach(k=>document.addEventListener(k,()=>Beep.unlock(),{capture:true,passive:true}));
+/* number of new events in the tab title: «(2) …»; gone once the tab is opened */
+const TabCount={n:0,
+ strip:s=>s.replace(/^\(\d+\) /,""),
+ draw(){const b=this.strip(document.title),w=this.n?`(${this.n}) ${b}`:b;if(document.title!==w)document.title=w},
+ set(n){this.n=n;this.draw()},add(k){this.set(this.n+k)}};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)TabCount.set(0)});
+{const tt=document.querySelector("title");if(tt&&window.MutationObserver)new MutationObserver(()=>TabCount.draw()).observe(tt,{childList:true,characterData:true,subtree:true})}

@@ -11,19 +11,23 @@ const Chat={key:null,msgs:[],last:0,seen:0,isOpen:false,timer:null,busy:false,pe
   const p=document.createElement("section");p.id="chatPanel";p.className="chatpanel";p.setAttribute("role","dialog");p.setAttribute("aria-label","Chat");p.hidden=true;document.body.appendChild(p);
   p.addEventListener("submit",e=>{e.preventDefault();e.stopPropagation();this.send(e.target)});
   p.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&e.target.name==="body"&&!e.isComposing){e.preventDefault();e.target.form.requestSubmit()}if(e.key==="Escape")this.toggle(false)});
-  p.addEventListener("click",e=>{if(e.target.closest("[data-chatclose]"))this.toggle(false);const rm=e.target.closest("[data-chatrm]");if(rm){const x=this.pend.splice(+rm.dataset.chatrm,1)[0];if(x&&x.thumb)URL.revokeObjectURL(x.thumb);this.drawPend()}});
+  p.addEventListener("click",e=>{if(e.target.closest("[data-chatclose]"))this.toggle(false);const sn=e.target.closest("[data-chatsnd]");if(sn){LS.set("sndOn",!Beep.on());sn.outerHTML=this.soundBtn();const b=p.querySelector("[data-chatsnd]");b&&b.focus();if(Beep.on())Beep.play("msg");return}const rm=e.target.closest("[data-chatrm]");if(rm){const x=this.pend.splice(+rm.dataset.chatrm,1)[0];if(x&&x.thumb)URL.revokeObjectURL(x.thumb);this.drawPend()}});
   p.addEventListener("change",e=>{if(e.target.matches("[data-chatfile]"))this.pick(e.target)});
   p.addEventListener("paste",e=>{const fs=[...(e.clipboardData&&e.clipboardData.files||[])];if(fs.length){e.preventDefault();this.pick({files:fs,set value(v){}})}});
   document.addEventListener("visibilitychange",()=>{if(!document.hidden&&this.key)this.poll()});
   this.badge();if(this.key)this.poll()},
  toggle(v){this.isOpen=v===undefined?!this.isOpen:v;const p=$("#chatPanel"),b=$("#chatBtn");p.hidden=!this.isOpen;b.classList.toggle("on",this.isOpen);b.setAttribute("aria-expanded",String(this.isOpen));
   if(this.isOpen){this.render();this.markSeen();if(this.key)this.poll();setTimeout(()=>{const t=p.querySelector("textarea, input");t&&t.focus({preventScroll:true})},50)}else{b.focus({preventScroll:true});this.schedule()}},
- schedule(){clearTimeout(this.timer);if(!this.key)return;this.timer=setTimeout(()=>this.poll(),document.hidden?120000:this.isOpen?4000:40000)},
+ signed:()=>typeof user!=="undefined"&&!!user,
+ /* sound of the shop's replies: signed-in customers — every message; guests — only while the chat is closed or the tab is hidden */
+ ring(n){const k=n.filter(m=>m.sender==="seller").length;if(!k)return;if(this.signed()||!this.isOpen||document.hidden){const id=Math.max(...n.map(m=>m.id||0));if(id>LS.get("chatRang",0)){LS.set("chatRang",id);Beep.play("msg")}}if(document.hidden)TabCount.add(k)},
+ soundBtn(){const on=Beep.on();return `<button type="button" class="iconbtn" data-chatsnd aria-pressed="${on}" title="${on?"Sound on":"Sound off"}" aria-label="${on?"Turn sound off":"Turn sound on"}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h4l5 4v-13l-5 4z"/>${on?'<path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>':'<path d="m17 9.5 5 5M22 9.5l-5 5"/>'}</svg></button>`},
+ schedule(){clearTimeout(this.timer);if(!this.key)return;this.timer=setTimeout(()=>this.poll(),document.hidden?(this.signed()?45000:120000):this.isOpen?4000:this.signed()?20000:40000)},
  async poll(){clearTimeout(this.timer);if(!this.key||!sb)return;
   try{const{data,error}=await sb.rpc("chat_fetch",{p_key:this.key,p_after:this.last});
    if(!error&&data){const n=(data.messages||[]).filter(m=>!this.msgs.some(x=>x.id===m.id));
     if(data.status==="none"&&!n.length&&this.msgs.length){/* conversation was deleted by the shop */this.key=null;this.msgs=[];this.last=0;LS.set("chatKey",null);LS.set("chatMsgs",[]);if(this.isOpen)this.render();this.badge();return}
-    if(n.length){this.msgs=this.msgs.concat(n).slice(-150);this.last=this.msgs.reduce((m,x)=>Math.max(m,x.id||0),0);LS.set("chatMsgs",this.msgs);if(this.isOpen){this.drawList();this.markSeen()}this.badge()}}}catch(e){}
+    if(n.length){this.msgs=this.msgs.concat(n).slice(-150);this.last=this.msgs.reduce((m,x)=>Math.max(m,x.id||0),0);LS.set("chatMsgs",this.msgs);if(this.isOpen){this.drawList();this.markSeen()}this.badge();this.ring(n)}}}catch(e){}
   this.schedule()},
  markSeen(){const s=this.msgs.filter(m=>m.sender==="seller").reduce((m,x)=>Math.max(m,x.id),0);if(s>this.seen){this.seen=s;LS.set("chatSeen",s)}this.badge()},
  badge(){const n=this.msgs.filter(m=>m.sender==="seller"&&m.id>this.seen).length,d=$("#chatDot");if(d){d.hidden=!n||this.isOpen;d.textContent=n||""}},
@@ -46,7 +50,7 @@ const Chat={key:null,msgs:[],last:0,seen:0,isOpen:false,timer:null,busy:false,pe
  welcome(){return `<div class="cmsg them"><div class="cb">Hi there! Questions about a product, shipping or your order? Send us a message and we’ll get back to you.</div></div>`},
  render(){const p=$("#chatPanel");if(!p)return;const st=S.settings,first=!this.msgs.length,logo=($(".brand img")||{}).src||"";
   const nm=LS.get("chatName","")||(typeof profile!=="undefined"&&profile&&profile.full_name)||"",em=this.email()||(typeof user!=="undefined"&&user&&user.email)||"";
-  p.innerHTML=`<header class="chead">${logo?`<img src="${esc(logo)}" alt="">`:""}<div><b>${esc(st.name)}</b><small>${st.hours?"We reply "+esc(st.hours):"We usually reply within a few hours"}</small></div><button type="button" class="iconbtn" data-chatclose aria-label="Close chat">${X}</button></header>
+  p.innerHTML=`<header class="chead">${logo?`<img src="${esc(logo)}" alt="">`:""}<div><b>${esc(st.name)}</b><small>${st.hours?"We reply "+esc(st.hours):"We usually reply within a few hours"}</small></div>${this.soundBtn()}<button type="button" class="iconbtn" data-chatclose aria-label="Close chat">${X}</button></header>
   <div class="clist" id="chatList" aria-live="polite"></div>
   <form class="cform" novalidate>${first?`<div class="cfields"><input class="field" name="name" maxlength="80" placeholder="Your name" autocomplete="name" value="${esc(nm)}"><input class="field" name="email" type="email" maxlength="200" placeholder="Email (so we can reply if you leave)" autocomplete="email" value="${esc(em)}"></div>`:""}
   <div class="cpends" id="chatPend" ${this.pend.length?"":"hidden"}>${this.pendHtml()}</div><div class="crow"><label class="cattach" title="Attach photos or PDF"><input type="file" accept="image/*,application/pdf" multiple hidden data-chatfile><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 11-8.5 8.5a5 5 0 0 1-7-7L14 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 7"/></svg><span class="sr-only">Attach photos</span></label><textarea class="field" name="body" rows="1" maxlength="2000" placeholder="Type your message…" aria-label="Message"></textarea><button class="btn primary" aria-label="Send">Send</button></div><div class="cerr" id="chatErr"></div></form>`;
