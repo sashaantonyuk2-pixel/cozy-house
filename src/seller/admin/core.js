@@ -119,7 +119,6 @@ click(a,el,e){const id=el.dataset.id;const need=()=>{if(!this.sel.size){toast("�
   if(error)return toast(/NO_MESSAGE/.test(error.message)?"⚠︎ Бот ще не отримав повідомлення. Надішліть йому /start і спробуйте знову.":/NO_TOKEN/.test(error.message)?"⚠︎ Спочатку збережіть токен (крок 2).":/TELEGRAM_ERROR:401/.test(error.message)?"⚠︎ Telegram не прийняв токен. Перевірте його в @BotFather.":"⚠︎ "+error.message);
   toast("Підключено! Перевірте Telegram — там тестове повідомлення.");this.tgStatus()},
  tgOff:async()=>{await sb.rpc("seller_disable_telegram");toast("Сповіщення вимкнено");this.tgStatus()},
- reloadMsgs:()=>{const st=new URLSearchParams(location.hash.split("?")[1]||"").get("status")||"inbox";this.fillMsgs(st)},
  custOrders:()=>{sessionStorage.setItem("ordQ",el.dataset.q);location.hash="#/admin/orders?status=all"},
  retForm:()=>{const r=$("#ret-"+id);if(r){r.hidden=!r.hidden;if(!r.hidden)r.scrollIntoView({block:"center",behavior:"smooth"})}},
  retCancel:()=>{const r=$("#ret-"+id);if(r)r.hidden=true},
@@ -131,7 +130,7 @@ click(a,el,e){const id=el.dataset.id;const need=()=>{if(!this.sel.size){toast("�
  reloadReturns:()=>Admin.fillReturns(new URLSearchParams(location.hash.split("?")[1]||"").get("status")||"requested"),
  custExport:()=>Admin.custExport(),
  dashP:()=>{const p=el.dataset.p;sessionStorage.setItem("dashP",p);if(p==="custom"&&!sessionStorage.getItem("dashFrom")){const d=new Date();sessionStorage.setItem("dashTo",Admin.dISO(d));d.setDate(d.getDate()-29);sessionStorage.setItem("dashFrom",Admin.dISO(d))}render()},
- msgStatus:()=>{const v=el.dataset.v;sb.from("messages").update({status:v}).eq("id",+id).then(({error})=>{if(error)return toast("⚠︎ "+error.message);const m=Admin.msgData.find(x=>x.id===+id);if(m)m.status=v;Admin.renderMsgs();Admin.msgBadge()})},
+ msgStatus:()=>{const v=el.dataset.v;Admin.msSet(id,v).then(ok=>ok&&toast(v==="archived"?"Перенесено в архів":v==="replied"?"Позначено: відповіли":"Повернено в «Потрібна відповідь»"))},
  orowexp:()=>{const r=$("#od-"+id);if(!r)return;r.hidden=!r.hidden;el.setAttribute("aria-expanded",!r.hidden);el.classList.toggle("open",!r.hidden);el.closest("tr").classList.toggle("expanded",!r.hidden)},
  oconfirm:()=>{const o=this.ordersData.find(x=>x.id===+id)||{};if(!confirm(`Підтвердити замовлення ${o.order_no||""}?`))return;this.orderUpdate(+id,{status:"confirmed"},"Замовлення підтверджено ✓")},
  ocancel:()=>{const o=this.ordersData.find(x=>x.id===+id)||{},paid=["paid","partially_refunded"].includes(o.payment_status);if(!confirm(`Скасувати замовлення ${o.order_no||""}?\nТовари повернуться на склад.${paid?"\n\nЗамовлення оплачене — не забудьте повернути кошти покупцю (блок «Оплата»).":""}`))return;this.orderUpdate(+id,{status:"cancelled"},"Замовлення скасовано")},
@@ -181,6 +180,7 @@ submit(k,f){
  if(k==="oetamove")return this.etaMoveSubmit(f);
  if(k==="tgToken"){const tok=f.token.value.trim();const b=f.querySelector("button");b.disabled=true;sb.rpc("seller_set_telegram_token",{token:tok}).then(({data,error})=>{b.disabled=false;if(!error&&data==="same"){f.reset();toast("Цей токен уже збережено — підключення не змінилось");Admin.tgStatus();return}if(error)return toast(/BAD_TOKEN/.test(error.message)?"⚠︎ Це не схоже на токен бота. Скопіюйте його з @BotFather повністю.":"⚠︎ "+error.message);f.reset();toast("Токен збережено. Тепер крок 3.");Admin.tgStatus()});return}
  if(k==="aprodfilter"){const fd=new FormData(f),n=new URLSearchParams();fd.get("q")&&n.set("q",fd.get("q"));fd.get("cat")&&n.set("cat",fd.get("cat"));fd.get("sup")&&n.set("sup",fd.get("sup"));const cs=new URLSearchParams(location.hash.split("?")[1]||"").get("stock");cs&&n.set("stock",cs);const so=fd.get("sort");so&&so!==(cs?"stock":"new")&&n.set("sort",so);location.hash="#/admin/products"+(n.toString()?"?"+n:"");return}
+ if(k==="msreply")return this.msReply(f);
  if(k==="ordbar"){const fr=f.from.value,to=f.to.value;if(!fr&&!to)return toast("Вкажіть дати");location.hash=this.ordHref({period:"custom",from:fr&&to&&fr>to?to:fr,to:fr&&to&&fr>to?fr:to,page:""});return}
  if(k==="attrsave")return this.attrSubmit(f);
  if(k==="teaminv")return this.teamInvite(f);

@@ -124,3 +124,9 @@ h1,h2,h3,h3.serif,.panel h2{font-family:var(--ui);font-weight:600;letter-spacing
 .ostbadge[class*=" s-"]{background:var(--st-b);color:var(--st-c)}.ostbadge.s-partial{outline:1px dashed #a897d6;outline-offset:-1px}
 #ordList .ostcell .ostbadge.s-partial{white-space:normal;width:132px;text-align:center;line-height:1.2}
 @media (max-width:1320px){#ordList .ostcell .ostbadge.s-partial{width:116px}}
+/* messages look like the chat */
+.chitems{overflow:auto;flex:1}.msmore{margin-top:18px;padding-top:12px;border-top:1px solid #e9ecee;display:flex;flex-direction:column;gap:6px;font-size:13.5px}.msmore b{font-weight:600}
+.chord .cprow{font-size:13.5px;padding:8px 0;align-items:flex-start}.chord .cprow b{overflow-wrap:anywhere}.chord .cprow em{max-width:none}.chord .ostbadge{font-size:12px;padding:3px 7px}
+@media(max-width:900px){.chitems{max-height:none}}
+.chord .cprow{flex-direction:column;align-items:flex-start;gap:4px}.chord .cprow em{text-align:left}
+@media(max-width:900px){#msIn .chfold{flex-wrap:wrap}#msIn .chfold a{flex:1 1 auto;padding:11px 10px}}
