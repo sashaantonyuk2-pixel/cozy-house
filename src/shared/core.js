@@ -7,7 +7,7 @@ let lang="en";
 const t=k=>(I18N[lang]||I18N.uk)[k]??I18N.uk[k]??k;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9);
-const money=n=>{n=Number(n)||0;const v=n.toLocaleString(lang==="en"?"en-US":"uk-UA",{maximumFractionDigits:2});const c=S.settings.currency||"";return S.settings.currencyPos==="before"?c+v:v+" "+c};
+const money=n=>{n=Number(n)||0;const v=n.toLocaleString(lang==="en"?"en-US":"uk-UA",{minimumFractionDigits:Math.round(n*100)%100?2:0,maximumFractionDigits:2});const c=S.settings.currency||"";return S.settings.currencyPos==="before"?c+v:v+" "+c};
 const ICON={
 bag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13H5z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/></svg>',
 heart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20s-7-4.4-9-9.2C1.7 7.4 4 4 7.4 4c2 0 3.6 1.2 4.6 2.8C13 5.2 14.6 4 16.6 4 20 4 22.3 7.4 21 10.8 19 15.6 12 20 12 20z"/></svg>',
@@ -116,3 +116,25 @@ function artPrice(w,h,faces,A,type){A=A||artCfg();if(type!=null&&A.sizes.some(s=
  const a=w*h,k=1+(+A.face||0)/100*Math.max(0,faces||0),P=A.sizes.filter(s=>+s.price>0).map(s=>({a:s.w*s.h,p:+s.price})).sort((x,y)=>x.a-y.a),ex=A.sizes.find(s=>s.w===w&&s.h===h||s.w===h&&s.h===w),T=[...A.sizes].sort((x,y)=>x.w*x.h-y.w*y.h).find(s=>s.w*s.h>=a&&s.time);
  const big=!(a>0)||a>(+A.max||0);let p=null;if(!big){if(ex)p=+ex.price>0?+ex.price:null;else if(P.length){if(a<=P[0].a)p=P[0].p;else for(let i=1;i<P.length;i++)if(a<=P[i].a){p=P[i-1].p+(P[i].p-P[i-1].p)*(a-P[i-1].a)/(P[i].a-P[i-1].a);break}}}
  return{big,price:p==null?null:ex&&k===1?p:Math.round(p*k/5)*5,time:big?"":ex?ex.time||"":T?T.time:""}}
+
+/* ===== photos in chats, returns, requests open in a pop-up over the page (shared). Any link that wraps an image and has target=_blank.
+   Cmd/Ctrl-click still opens the file in a new tab; PDFs and other files open as before. */
+const ImgPop={L:[],i:0,d:null,
+ t(en,uk){return document.documentElement.lang==="uk"?uk:en},
+ el(){if(this.d)return this.d;const d=this.d=document.createElement("dialog");d.id="imgPop";d.setAttribute("aria-label",this.t("Photo","Фото"));
+  d.innerHTML=`<button type="button" class="ipx" data-ip="x" aria-label="${this.t("Close","Закрити")}">×</button><button type="button" class="ipn ipprev" data-ip="-1" aria-label="${this.t("Previous photo","Попереднє фото")}">‹</button><figure><img alt=""><p class="iperr" hidden></p></figure><button type="button" class="ipn ipnext" data-ip="1" aria-label="${this.t("Next photo","Наступне фото")}">›</button><div class="ipc" aria-live="polite"></div>`;
+  document.body.appendChild(d);
+  d.addEventListener("click",e=>{const b=e.target.closest("[data-ip]");if(b){if(b.dataset.ip==="x")d.close();else this.go(+b.dataset.ip);return}if(e.target.tagName!=="IMG")d.close()});
+  d.addEventListener("keydown",e=>{e.stopPropagation();if(e.key==="ArrowLeft")this.go(-1);else if(e.key==="ArrowRight")this.go(1);else if(e.key==="Escape"){e.preventDefault();d.close()}});
+  d.addEventListener("close",()=>{d.querySelector("img").removeAttribute("src");document.documentElement.classList.remove("ipopen")});
+  const im=d.querySelector("img");im.addEventListener("error",()=>{if(!im.getAttribute("src"))return;im.hidden=true;const p=d.querySelector(".iperr");p.hidden=false;p.textContent=this.t("This photo could not be loaded. Please refresh the page.","Не вдалося завантажити фото. Оновіть сторінку.")});
+  im.addEventListener("load",()=>{im.hidden=false;d.querySelector(".iperr").hidden=true});
+  let x0=null;d.addEventListener("touchstart",e=>{x0=e.touches.length===1?e.touches[0].clientX:null},{passive:true});d.addEventListener("touchend",e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>50)this.go(dx<0?1:-1)},{passive:true});
+  return d},
+ show(){const d=this.el(),x=this.L[this.i],im=d.querySelector("img"),n=this.L.length;im.hidden=false;d.querySelector(".iperr").hidden=true;im.src=x.src;im.alt=x.alt||this.t("Photo","Фото");
+  d.querySelectorAll(".ipn").forEach(b=>b.hidden=n<2);d.querySelector(".ipc").textContent=n>1?`${this.i+1} / ${n}`:""},
+ go(k){if(this.L.length<2)return;this.i=(this.i+k+this.L.length)%this.L.length;this.show()},
+ open(a){const box=a.closest("[data-imgs],.cfiles,.ptmd,.artmd,.retmedia")||a.parentNode,as=[...box.querySelectorAll('a[target="_blank"]')].filter(x=>x.querySelector("img"));
+  this.L=as.map(x=>({src:x.href,alt:x.querySelector("img").alt}));this.i=Math.max(0,as.indexOf(a));this.el();this.show();document.documentElement.classList.add("ipopen");if(!this.d.open)this.d.showModal();this.d.querySelector(".ipx").focus()}};
+document.addEventListener("click",e=>{if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;const a=e.target.closest('a[target="_blank"][href]');if(!a||!a.querySelector("img")||a.closest("footer"))return;e.preventDefault();ImgPop.open(a)});
+window.addEventListener("hashchange",()=>{if(ImgPop.d&&ImgPop.d.open)ImgPop.d.close()});

@@ -104,3 +104,7 @@ body{font-weight:450}h1,h2,h3.serif,.hero2 h1{font-weight:600}.card h3{font-weig
 /* shop filters: subcategories are indented and lighter, categories are bold */
 .filters .fopt.fsub{padding-left:22px;font-weight:450;color:#565f58}.filters .fopt.fsub span:before{content:none}
 @media (max-width:600px){.hc-btn{max-width:118px;padding:0 10px}.hc-o{font-size:15px;padding-top:7px;padding-bottom:7px}}
+/* one look for product names and prices everywhere */
+.price,.price.sale,.hs-item .pr,.hs-item .pr.sale,.odprice,.cpinfo .price{font-weight:700;color:var(--ink)}
+.old{color:#767d77;font-weight:450}
+.card h3,.line h3,.ocname,.hs-item .tx{font-weight:600;color:var(--ink)}a.ocname:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}

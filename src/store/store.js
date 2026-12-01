@@ -317,7 +317,7 @@ document.addEventListener("keydown",e=>{const lb=$("#lb");
  const t=e.target;if(t.classList&&t.classList.contains("cartrack")&&(e.key==="ArrowLeft"||e.key==="ArrowRight")){e.preventDefault();carMove(t.closest(".car"),e.key==="ArrowLeft"?-1:1)}},true);
 window.addEventListener("resize",()=>document.querySelectorAll(".car").forEach(c=>{const i=+((c.querySelector(".carcount span")||{}).textContent||1)-1;c.querySelector(".cartrack").scrollLeft=i*c.querySelector(".cartrack").clientWidth}));
 let lbFocus=null;
-function lightbox(imgs,i,alt){if(!imgs.length)return;lbFocus=document.activeElement;let lb=$("#lb");if(!lb){lb=document.createElement("div");lb.id="lb";lb.className="lb";lb.setAttribute("role","dialog");lb.setAttribute("aria-modal","true");lb.setAttribute("aria-label","Photo viewer");document.body.appendChild(lb)}
+function lightbox(imgs,i,alt){if(!imgs.length)return;lbFocus=document.activeElement;let lb=$("#lb");if(!lb){lb=document.createElement("div");lb.id="lb";lb.className="lb";lb.setAttribute("role","dialog");lb.setAttribute("aria-modal","true");lb.setAttribute("aria-label","Photo viewer");document.body.appendChild(lb);lb.addEventListener("click",e=>{if(!e.target.closest("img,button"))closeLightbox()})}
  lb.innerHTML=`<button class="lbx iconbtn" data-act="lbclose" aria-label="Close">${X}</button>${carouselHtml(imgs,alt,"lb",{thumbs:true})}`;lb.hidden=false;document.body.classList.add("lbopen");
  requestAnimationFrame(()=>{carGo(lb.querySelector(".car"),i||0,true);lb.querySelector(".lbx").focus()})}
 function closeLightbox(){const lb=$("#lb");if(!lb||lb.hidden)return;lb.hidden=true;lb.innerHTML="";document.body.classList.remove("lbopen");if(lbFocus&&lbFocus.focus)try{lbFocus.focus({preventScroll:true})}catch(_){}}
