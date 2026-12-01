@@ -231,7 +231,7 @@ const PZoom={Z:2.3,lens:null,pane:null,img:null,
  start(img){const pdp=img.closest(".pdp"),car=img.closest(".car");if(!pdp||!car)return false;this.img=img;
   if(!this.lens){this.lens=document.createElement("div");this.lens.className="zlens";this.pane=document.createElement("div");this.pane.className="zpane";this.pane.setAttribute("aria-hidden","true")}
   car.appendChild(this.lens);pdp.appendChild(this.pane);
-  const ir=img.getBoundingClientRect(),pr=pdp.getBoundingClientRect(),gr=img.closest(".gallery").getBoundingClientRect(),left=gr.right-pr.left+24,w=Math.min(pr.right-pr.left-left,ir.width*1.15),h=ir.height;
+  const ir=img.getBoundingClientRect(),pr=pdp.getBoundingClientRect(),gr=img.closest(".gallery").getBoundingClientRect(),left=gr.right-pr.left+24,bb=pdp.querySelector(".buybox"),br=bb&&bb.getBoundingClientRect(),lim=br&&br.left>gr.right+260?br.left-14:pr.right,w=Math.min(lim-pr.left-left,ir.width*1.15),h=ir.height;
   if(w<240)return false;
   Object.assign(this.pane.style,{left:left+"px",top:(ir.top-pr.top)+"px",width:w+"px",height:h+"px",backgroundImage:`url("${String(img.currentSrc||img.src).replace(/"/g,"%22")}")`,backgroundSize:`${ir.width*this.Z}px ${ir.height*this.Z}px`});
   Object.assign(this.lens.style,{width:Math.min(ir.width,w/this.Z)+"px",height:Math.min(ir.height,h/this.Z)+"px"});
@@ -404,25 +404,38 @@ function viewProduct(id){
  const c=catOf(p.cat),cp=catParent(c),st=stockState(p),imgs=p.images&&p.images.length?p.images:[img0(p)];
  const rel=visible().filter(x=>x.cat===p.cat&&x.id!==p.id).slice(0,4);
  const specs=[...(p.brand&&!(p.specs||[]).some(s=>/^brand$/i.test(String(s[0]).trim()))?[["Brand",p.brand]]:[]),...filtFor(p.cat).filter(f=>pAttr(p,f.id).length).map(f=>[f.name,pAttr(p,f.id).join(", ")]),...(p.specs||[]).filter(s=>(s[0]||s[1])&&!filtFor(p.cat).some(f=>pAttr(p,f.id).length&&f.name.toLowerCase()===String(s[0]).trim().toLowerCase()))];
- const disc=p.oldPrice>p.price,priceHtml=`<span class="price ${disc?"sale":""}">${money(p.price)}</span>${disc?`<span class="old">${money(p.oldPrice)}</span><span class="label sale">−${Math.round(100-p.price/p.oldPrice*100)}%</span>`:""}`;
- return `<div class="shell"><div class="pdp pdp3"><div class="gallery">${carouselHtml(imgs,p.imgAlt||p.name,"pdp",{thumbs:true,zoom:true})}<p class="zoomhint">Roll over image to zoom in · Click to open expanded view</p></div>
- <div class="pdinfo"><div class="crumbs"><a href="#/">${t("home")}</a> / <a href="#/shop">${t("shop")}</a>${cp?` / <a href="#/shop?cat=${cp.id}">${esc(cp.name)}</a>`:""}${c?` / <a href="#/shop?cat=${c.id}">${esc(c.name)}</a>`:""}</div>
- ${!p.active?`<div class="note">Hidden product — customers can’t see it.</div>`:""}
- ${p.brand?`<div class="pbrand">Brand: <a href="#/shop?q=${encodeURIComponent(p.brand)}">${esc(p.brand)}</a></div>`:""}<h1>${esc(p.name)}</h1>${(()=>{const r=rating(p.id);return r?`<button class="crate rlink" data-act="toreviews">${stars(r.avg,17)}<span>${r.avg.toFixed(1)} · ${r.n} ${r.n===1?"review":"reviews"}</span></button>`:`<button class="crate rlink none" data-act="toreviews"><span>Write a review</span></button>`})()}${p.sku?` <span class="muted small" style="margin-left:12px">Item # <b>${esc(p.sku)}</b></span>`:""}
- <div class="pricebox">${priceHtml}</div>
- ${p.short?`<p class="lead">${esc(p.short)}</p>`:""}
- ${optsHtml(p,"pdp")}</div>
- <aside class="buybox" aria-label="Buy"><div class="pricebox bbprice">${priceHtml}</div>
- ${leadOf(p)?`<div class="mto"><b>Made to order</b> · ships in ${leadTxt(leadOf(p))}</div>`:""}<div class="bbship">${leadOf(p)?"Then ":""}${esc(shipNote())}</div>
- ${leadOf(p)&&st!=="out"?"":`<span class="stock ${st}">${st==="out"?t("out"):st==="low"?t("low"):t("inStock")}</span>`}
- <div class="buyrow"><div class="qty"><button data-act="q-" aria-label="-">−</button><input id="pq" type="number" min="1" max="${Math.max(1,p.stock)}" value="1" aria-label="${t("qty")}"><button data-act="q+" aria-label="+">+</button></div>
- <button class="btn fav-inline ${favs.includes(p.id)?"on":""}" data-act="fav" data-id="${p.id}" aria-label="${t("favorites")}" style="padding:11px 13px">${ICON.heart.replace("<svg",'<svg width="20" height="20"')}</button></div>
- <button class="btn primary block" data-act="addq" data-id="${p.id}" ${st==="out"?"disabled":""}>${ICON.bag.replace("<svg",'<svg width="18" height="18"')} ${st==="out"?t("notAvail"):t("addToCart")}</button>
- <button class="btn buynow block" data-act="buynow" data-id="${p.id}" data-scope="pdp" ${st==="out"?"hidden":""}>Buy now</button>
- <dl class="bbmeta"><dt>Ships from</dt><dd>${esc(S.settings.name||"")}</dd><dt>Returns</dt><dd>${shipCfg().days}-day returns · <a class="textlink" href="#/returns">Policy</a></dd><dt>Payment</dt><dd>Secure checkout</dd></dl></aside></div>
- <div class="tabsec">${p.desc?`<div><h2>${t("description")}</h2><div class="desc">${esc(p.desc)}</div></div>`:"<div></div>"}${specs.length?`<div><h2>${t("specs")}</h2><table class="specs">${specs.map(s=>`<tr><td>${esc(s[0])}</td><td>${esc(s[1])}</td></tr>`).join("")}</table></div>`:""}</div>
+ const disc=p.oldPrice>p.price,out=st==="out",lead=leadOf(p),c0=shipCfg(),r=rating(p.id),hl=hlLines(p.highlights),short=specs.slice(0,5);
+ const price=`<span class="price">${money(p.price)}</span>${disc?`<span class="old">${money(p.oldPrice)}</span>`:""}`;
+ const add=(cls,txt)=>`<button class="btn primary ${cls}" data-act="addq" data-id="${p.id}" ${out?"disabled":""}>${out?t("notAvail"):txt||t("addToCart")}</button>`;
+ const tabs=[p.desc?["pd-about","About"]:null,specs.length||p.sku?["pd-det","Details"]:null,["reviews","Reviews"+(r?" ("+r.n+")":"")],["pd-del","Delivery & returns"]].filter(Boolean);
+ const SVG=d=>`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+ const shipTxt=lead?`Made to order, ships in ${leadTxt(lead)}, then 3–5 business days`:"Ships in 1–2 business days, then 3–5 business days";
+ setTimeout(pdSetup,0);
+ return `<div class="shell"><nav class="crumbs pdcr" aria-label="Breadcrumb"><a href="#/">${t("home")}</a> / <a href="#/shop">${t("shop")}</a>${cp?` / <a href="#/shop?cat=${cp.id}">${esc(cp.name)}</a>`:""}${c?` / <a href="#/shop?cat=${c.id}">${esc(c.name)}</a>`:""} / <span aria-current="page">${esc(p.name)}</span></nav>
+ <div class="pdp pdp4"><div class="gallery">${carouselHtml(imgs,p.imgAlt||p.name,"pdp",{thumbs:true,zoom:true})}${disc?`<span class="label sale pdoff">−${Math.round(100-p.price/p.oldPrice*100)}%</span>`:""}</div>
+ <div class="pdinfo"><div class="pdhd">${p.brand?`<div class="pbrand">Brand: <a href="#/shop?q=${encodeURIComponent(p.brand)}">${esc(p.brand)}</a></div>`:""}<h1>${esc(p.name)}</h1><div class="pdmeta">${r?`<button class="crate rlink" data-act="toreviews">${stars(r.avg,17)}<span>${r.avg.toFixed(1)} · ${r.n} ${r.n===1?"review":"reviews"}</span></button>`:`<button class="crate rlink" data-act="toreviews"><span>Write the first review</span></button>`}${p.sku?`<span>Item ${esc(p.sku)}</span>`:""}</div></div>
+ <div class="pdrest">${p.short?`<p class="lead">${esc(p.short)}</p>`:""}${optsHtml(p,"pdp")}${hl.length?`<ul class="pdhl">${hl.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}${short.length?`<table class="specs">${short.map(x=>`<tr><td>${esc(x[0])}</td><td>${esc(x[1])}</td></tr>`).join("")}</table>`:""}${specs.length>short.length?`<button type="button" class="linkbtn pdmore" data-act="pdgo" data-to="pd-det">All details</button>`:""}</div></div>
+ <aside class="buybox" aria-label="Buy"><div class="pricebox">${price}</div>${disc?`<div class="pdsave">You save ${money(p.oldPrice-p.price)}</div>`:""}
+ ${lead&&!out?`<div class="mto"><b>Made to order</b> · ships in ${leadTxt(lead)}</div>`:`<span class="stock ${st}">${out?t("out"):st==="low"?t("low"):t("inStock")}</span>`}
+ <div class="pdbuy"><div class="qty"><button data-act="q-" aria-label="Less">−</button><input id="pq" type="number" min="1" max="${Math.max(1,p.stock)}" value="1" aria-label="${t("qty")}" ${out?"disabled":""}><button data-act="q+" aria-label="More">+</button></div>${add("pdadd")}<button class="btn buynow" data-act="buynow" data-id="${p.id}" data-scope="pdp" ${out?"hidden":""}>Buy now</button></div>
+ <div class="pdlinks"><button type="button" class="fav-inline ${favs.includes(p.id)?"on":""}" data-act="fav" data-id="${p.id}">${ICON.heart.replace("<svg",'<svg width="18" height="18"')}<span class="a">Save</span><span class="b">Saved</span></button><button type="button" data-act="perkchat">${SVG('<path d="M4 5h16v11H10l-5 4v-4H4z"/>')}Ask a question</button></div>
+ <ul class="pdship"><li>${SVG('<path d="M3 6.5h10.5v10H3zM13.5 10H18l3 3.2v3.3h-7.5"/><circle cx="7" cy="17.6" r="1.9"/><circle cx="17.2" cy="17.6" r="1.9"/>')}<div><b>Delivery ${money(c0.std)}</b><span>${shipTxt}${c0.expOn?`. Express ${money(c0.exp)}`:""}</span></div></li><li>${SVG('<path d="M9 14.5 4 9.5l5-5M4 9.5h10.5a5.5 5.5 0 0 1 0 11H11"/>')}<div><b>${c0.days}-day returns</b><span><a href="#/returns">Return policy</a></span></div></li><li>${SVG('<path d="M12 3l7.5 3v5.6c0 4.4-3.2 7.8-7.5 9.4-4.3-1.6-7.5-5-7.5-9.4V6zM9 12l2.2 2.2L15.2 10"/>')}<div><b>Secure checkout</b><span>${c0.pay?"Pay by card":"Card, by a payment link"}</span></div></li></ul></aside></div></div>
+ <nav class="pdtabs" aria-label="Product sections"><div class="shell">${tabs.map(([k,l],i)=>`<button type="button" class="${i?"":"on"}" data-act="pdgo" data-to="${k}">${l}</button>`).join("")}<div class="pdmini">${price}${add("")}</div></div></nav>
+ <div class="shell pdbody"><div class="pdtwo${p.desc&&(specs.length||p.sku)?"":" one"}">${p.desc?`<section id="pd-about"><h2>${t("description")}</h2><div class="desc">${esc(p.desc)}</div></section>`:""}${specs.length||p.sku?`<section id="pd-det"><h2>${t("specs")}</h2><table class="specs">${[...specs,...(p.sku?[["Item number",p.sku]]:[])].map(x=>`<tr><td>${esc(x[0])}</td><td>${esc(x[1])}</td></tr>`).join("")}</table></section>`:""}</div>
  ${reviewsHtml(p)}
- ${rel.length?`<section class="section" style="padding-top:10px"><div class="section-head"><h2>${t("related")}</h2></div><div class="grid">${rel.map(card).join("")}</div></section>`:""}</div>`}
+ <section id="pd-del"><h2>Delivery & returns</h2><div class="pddl"><div><b>Standard shipping, ${money(c0.std)}</b><p>${lead?`Made to order: ships in ${leadTxt(lead)}`:"Ships within 1–2 business days"}, then 3–5 business days on the way. <a class="textlink" href="#/delivery">Shipping & payment</a></p></div><div><b>${c0.days} days to return</b><p>Unused and in the original packaging, counted from delivery. <a class="textlink" href="#/returns">Return policy</a></p></div><div><b>Arrived damaged?</b><p>Send us a photo and we’ll cover the return label.</p></div></div></section>
+ ${rel.length?`<section><h2>${t("related")}</h2><div class="grid">${rel.map(card).join("")}</div></section>`:""}</div>
+ <div class="pdbar"><div>${price}</div>${add("")}</div>`}
+/* product page: header height for the sticky parts, current section, small price + button in the section bar once the buy button is off screen */
+let pdIO=null;
+function pdHead(){const h=document.querySelector(".header");if(h)document.documentElement.style.setProperty("--hh",h.offsetHeight+"px")}
+function pdSetup(){const b=document.querySelector(".pdadd"),n=document.querySelector(".pdtabs");if(pdIO){pdIO.disconnect();pdIO=null}if(!b||!n)return;pdHead();
+ if("IntersectionObserver"in window){pdIO=new IntersectionObserver(es=>n.classList.toggle("mini",!es[0].isIntersecting),{rootMargin:"-110px 0px 0px 0px"});pdIO.observe(b)}}
+addEventListener("resize",pdHead);
+let pdLock=0,pdT=0;addEventListener("scroll",()=>{if(pdT||Date.now()<pdLock||!document.querySelector(".pdtabs"))return;pdT=requestAnimationFrame(()=>{pdT=0;const L=[...document.querySelectorAll(".pdtabs [data-to]")],n=document.querySelector(".pdtabs");if(!n||!L.length)return;const y=n.getBoundingClientRect().bottom+40;let k=0;L.forEach((x,i)=>{const s=document.getElementById(x.dataset.to);if(s&&s.getBoundingClientRect().top<=y)k=i});
+  /* About and Details stand side by side: while scrolling, About is marked */
+ const a=document.getElementById("pd-about"),d=document.getElementById("pd-det");if(L[k].dataset.to==="pd-det"&&a&&d&&Math.abs(a.getBoundingClientRect().top-d.getBoundingClientRect().top)<4)k=Math.max(0,k-1);
+ L.forEach((x,i)=>x.classList.toggle("on",i===k))})},{passive:true});
 function viewCart(){
  const L=cartLines();
  if(!L.length)return `<div class="page-head"><div class="shell"><h1>${t("cart")}</h1></div></div><div class="shell section"><div class="empty"><b>${t("cartEmpty")}</b>${t("cartEmptyS")}<br><br><a class="btn primary" href="#/shop">${t("shopNow")} →</a></div></div>`;
@@ -575,9 +588,11 @@ async function trackSubmit(f){
 function reviewsHtml(p){
  const R=revsOf(p.id).slice().sort((a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at)),r=rating(p.id);
  const dist=[5,4,3,2,1].map(s=>[s,R.filter(x=>+x.rating===s).length]);
- return `<section class="reviews" id="reviews"><h2>Customer reviews</h2><div class="revgrid"><div class="revsum">${r?`<div class="revbig">${r.avg.toFixed(1)}<small> out of 5</small></div>${stars(r.avg,22)}<p class="muted small">${r.n} ${r.n===1?"review":"reviews"}</p>${dist.map(([s,n])=>`<div class="distrow"><span>${s} star</span><div class="bar"><i style="width:${r.n?Math.round(n/r.n*100):0}%"></i></div><span class="muted">${r.n?Math.round(n/r.n*100):0}%</span></div>`).join("")}`:`<p class="muted" style="margin-top:0">No reviews yet.</p>`}
- <div class="revcta"><h3>Review this product</h3>${revFormHtml(p)}</div></div>
- <div class="revlist">${R.length?R.map(x=>`<article class="rev"><div class="rtop">${stars(+x.rating,15)}${x.title?`<b class="rt">${esc(x.title)}</b>`:""}</div><div class="rmeta">${esc(x.name)}${x.verified?` · <span class="verified">✓ Verified purchase</span>`:""} · ${fmtDate(x.created_at)}</div><p>${esc(x.body)}</p></article>`).join(""):`<div class="empty" style="padding:34px 20px"><b>Be the first to review this product</b>Share what you think with other shoppers.</div>`}</div></div></section>`}
+ if(!r)return `<section class="reviews none" id="reviews"><h2>Customer reviews</h2><div class="rvnone"><div><b>No reviews yet</b><p>Bought this product? Tell others what it’s like.</p></div><div class="revcta">${revFormHtml(p)}</div></div></section>`;
+ /* the 5-star scale makes sense only with several reviews */
+ return `<section class="reviews" id="reviews"><h2>Customer reviews</h2><div class="revgrid"><div class="revsum"><div class="revbig">${r.avg.toFixed(1)}<small> out of 5</small></div>${stars(r.avg,22)}<p class="muted small">${r.n} ${r.n===1?"review":"reviews"}</p>${r.n>=5?dist.map(([s,n])=>`<div class="distrow"><span>${s} star</span><div class="bar"><i style="width:${Math.round(n/r.n*100)}%"></i></div><span class="muted">${Math.round(n/r.n*100)}%</span></div>`).join(""):""}
+ <div class="revcta">${revFormHtml(p)}</div></div>
+ <div class="revlist">${R.map(x=>`<article class="rev"><div class="rtop">${stars(+x.rating,15)}${x.title?`<b class="rt">${esc(x.title)}</b>`:""}</div><div class="rmeta">${esc(x.name)}${x.verified?` · <span class="verified">✓ Verified purchase</span>`:""} · ${fmtDate(x.created_at)}</div><p>${esc(x.body)}</p></article>`).join("")}</div></div></section>`}
 function revFormHtml(p){
  if(!sb)return `<p class="small muted">Reviews are unavailable right now.</p>`;
  if(!user)return `<p class="small">Share your thoughts with other customers.</p><a class="btn block" href="#/account" data-act="revlogin" data-id="${p.id}">Sign in to write a review</a>`;
@@ -693,7 +708,8 @@ document.addEventListener("click",e=>{
   lbopen:()=>{const c=el.closest(".car");lightbox([...c.querySelectorAll(".carslide img")].map(i=>i.getAttribute("src")),+el.dataset.i,c.dataset.alt||"")},
   lbclose:()=>closeLightbox(),
   buynow:()=>{const sc=el.dataset.scope,r=readOpts(prod(id),sc);if(!r.ok)return;const q=parseInt(($(sc==="qv"?"#qvq":"#pq")||{}).value)||1;startBuyNow(id,q,r.opt)},
-  toreviews:()=>{const r=$("#reviews");r&&r.scrollIntoView({behavior:"smooth"})},
+  toreviews:()=>{const r=$("#reviews");r&&r.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})},
+  pdgo:()=>{const s=document.getElementById(el.dataset.to),n=document.querySelector(".pdtabs");if(!s)return;if(n){n.querySelectorAll("[data-to]").forEach(x=>x.classList.toggle("on",x===el||x.dataset.to===el.dataset.to));pdLock=Date.now()+900}s.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})},
   revopen:()=>{const f=$('[data-form="review"]');if(f){f.hidden=false;el.hidden=true;const s=f.querySelector("input");s&&s.focus()}},
   revlogin:()=>{LS.set("afterLogin","#/product/"+id)},
   "q-":()=>{const i=$("#pq");i.value=Math.max(1,(+i.value||1)-1)},"q+":()=>{const i=$("#pq");i.value=Math.min(+i.max||99,(+i.value||1)+1)},

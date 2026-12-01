@@ -3,13 +3,13 @@ Object.assign(Admin,{
 /* ---- tabs at the top of «Товари»: product list | characteristics ---- */
 prodTabs(cur){return `<nav class="subtabs" aria-label="Розділ «Товари»"><a href="#/admin/products" class="${cur==="list"?"on":""}">Список товарів <span class="muted">${S.products.length}</span></a><a href="#/admin/attrs" class="${cur==="attrs"?"on":""}">Характеристики <span class="muted">${FILTERS().length}</span></a></nav>`},
 /* ---- product editor: list of changes shown before saving («Назва: A → B») ---- */
-prodDiff(p,d){const L={name:"Назва",brand:"Бренд",brandShow:"Бренд на сайті",sku:"Код (SKU)",price:"Ціна",oldPrice:"Стара ціна",stock:"Залишок",cat:"Категорія",active:"На сайті",featured:"Хіт",short:"Короткий опис",desc:"Опис",specs:"Характеристики",options:"Варіанти",images:"Фото",supplierId:"Постачальник",supplierSku:"SKU постачальника",cost:"Собівартість",supplierLinks:"Посилання на закупівлю",lead:"Термін виготовлення",attrs:"Характеристики"};
+prodDiff(p,d){const L={name:"Назва",brand:"Бренд",brandShow:"Бренд на сайті",sku:"Код (SKU)",price:"Ціна",oldPrice:"Стара ціна",stock:"Залишок",cat:"Категорія",active:"На сайті",featured:"Хіт",short:"Короткий опис",highlights:"Переваги",desc:"Опис",specs:"Характеристики",options:"Варіанти",images:"Фото",supplierId:"Постачальник",supplierSku:"SKU постачальника",cost:"Собівартість",supplierLinks:"Посилання на закупівлю",lead:"Термін виготовлення",attrs:"Характеристики"};
  const show=(k,v)=>v==null||v===""?"—":k==="price"||k==="oldPrice"||k==="cost"?money(v):k==="cat"?(catLabel(catOf(v))||"без категорії"):k==="brandShow"?(v!==false?"показувати":"приховано"):k==="active"||k==="featured"?(v?"так":"ні"):k==="supplierId"?(this.supName(v)||"—"):String(v);
  const ld=x=>x.leadMax?leadTxt([x.leadMin||x.leadMax,x.leadMax],true):"зі складу";const norm=(k,v)=>k==="price"||k==="oldPrice"||k==="cost"||k==="stock"?(v==null||v===""?null:+v):k==="attrs"?JSON.stringify(Object.keys(v||{}).sort().map(x=>[x,[...(v[x]||[])].sort()])):k==="brandShow"?String(v!==false):k==="supplierLinks"?JSON.stringify(k in p&&v===p[k]?lnkOf(p.supplierUrl,v):v||[]):k==="images"||k==="specs"||k==="options"?JSON.stringify(v||[]):v==null?"":String(v);
  const out=[];if("leadMax" in d&&ld(p)!==ld(d))out.push(`${L.lead}: ${ld(p)} → ${ld(d)}`);Object.keys(L).forEach(k=>{if(!(k in d))return;if(norm(k,p[k])===norm(k,d[k]))return;
   if(k==="attrs"){const a=p.attrs||{},b=d.attrs||{};[...new Set([...Object.keys(a),...Object.keys(b)])].forEach(fid=>{const x=(a[fid]||[]).join(", "),y=(b[fid]||[]).join(", ");if(x!==y){const f=FILTERS().find(z=>z.id===fid);out.push(`${f?f.name:fid}: ${x||"—"} → ${y||"—"}`)}})}
   else if(k==="images"){const a=(p.images||[]).length,b=(d.images||[]).length;out.push(`Фото: ${a===b?"змінено порядок або фото":a+" → "+b}`)}
-  else if(["desc","short","specs","options","supplierLinks"].includes(k))out.push(L[k]+": змінено");
+  else if(["desc","short","highlights","specs","options","supplierLinks"].includes(k))out.push(L[k]+": змінено");
   else out.push(`${L[k]}: ${show(k,p[k])} → ${show(k,d[k])}`)});
  return out},
 /* ---- unsaved changes in the products table: nothing is saved until «Зберегти зміни» ---- */
@@ -52,7 +52,7 @@ PSORT:{manual:(a,b)=>((a.position>0?a.position:1e9)-(b.position>0?b.position:1e9
 editor(id){
  const isNew=id==="new",p=isNew?null:prod(id);if(!isNew&&!p)return `<div class="empty"><b>Товар не знайдено</b></div>`;
  if(!this.draft||this.draft._for!==id)this.draft={_for:id,images:p?[...(p.images||[])]:[]};
- const v=p||{name:"",sku:"CHV-"+(100+S.products.length+Math.floor(Math.random()*90)),cat:(S.categories[0]||{}).id||"",price:"",oldPrice:"",stock:10,active:true,featured:false,short:"",desc:"",specs:[["",""]],...(isNew&&this.prefill?this.prefill:{})};if(isNew)this.prefill=null;
+ const v=p||{name:"",sku:"CHV-"+(100+S.products.length+Math.floor(Math.random()*90)),cat:(S.categories[0]||{}).id||"",price:"",oldPrice:"",stock:10,active:true,featured:false,short:"",highlights:"",desc:"",specs:[["",""]],...(isNew&&this.prefill?this.prefill:{})};if(isNew)this.prefill=null;
 
  return `<div class="ahead"><div><div class="crumbs"><a href="#/admin/products">← Товари</a></div><h1>${isNew?"Новий товар":esc(p.name)}</h1></div>${isNew?"":`<a class="btn" href="#/product/${p.id}">Переглянути на сайті ↗</a>`}</div>
  <form data-form="product" class="editor" novalidate><div>
@@ -60,6 +60,7 @@ editor(id){
  <div class="full"><label>Назва товару <span class="req">*</span></label><input class="field" name="name" value="${esc(v.name)}" required></div>
  <div class="full"><label>Бренд</label><input class="field" name="brand" maxlength="60" value="${esc(v.brand||"")}" list="brandList" placeholder="Необов’язково" autocomplete="off"><datalist id="brandList">${[...new Set(S.products.map(x=>x.brand).filter(Boolean))].sort().map(x=>`<option value="${esc(x)}">`).join("")}</datalist><label class="check small" style="margin-top:8px"><input type="checkbox" name="brandShow" value="1" ${v.brandShow===false?"":"checked"}> Показувати бренд на сайті</label><div class="help">Без галочки бренд бачите лише ви й менеджер: на сайт і в його дані він не потрапляє.</div></div>
  <div class="full"><label>Короткий опис</label><input class="field" name="short" value="${esc(v.short)}" maxlength="180"><div class="help">Один рядок під назвою товару.</div></div>
+ <div class="full"><label>Переваги</label><textarea class="field" name="highlights" rows="5" maxlength="600" placeholder="Glazed inside and watertight&#10;Made by hand">${esc(v.highlights||"")}</textarea><div class="help">До 5 коротких рядків англійською, кожна перевага з нового рядка. На сторінці товару — список із галочками. Порожньо — списку не буде.</div></div>
  <div class="full"><label>Повний опис</label><textarea class="field" name="desc" style="min-height:160px">${esc(v.desc)}</textarea><div class="help">Порожній рядок — новий абзац.</div></div></div></div>
  <div class="panel"><h2>Фото</h2><div id="imgs">${this.imgsHtml()}</div>
  <label class="drop" id="drop"><input type="file" id="imgFile" accept="image/*" multiple hidden><b>Натисніть або перетягніть фото сюди</b><br><span class="small">JPG, PNG, WebP · можна кілька одразу · фото автоматично зменшуються</span></label>
