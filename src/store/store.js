@@ -121,7 +121,7 @@ function hsSync(path,q){if(path==="/shop"){hsIn().value=q.get("q")||"";hsCat().v
 /* ===== home: «Shop by category» mosaic. Lays out any number of categories without a lonely tile:
    5, 7, 9–11 → a big first tile + 4 or 6 small ones (+ one stretched row); otherwise rows (≤4 → one row, 6 → 3+3, else rows of 4);
    an incomplete last row stretches to full width. Phone: big tile full width, then 2 per row, odd last tile full width. ===== */
-/* home tiles, filters and footer show only categories with something inside (the menu above the banner and the search list show all): active products or an open made-to-order page (paintings, weaving) */
+/* filters and footer show only categories with something inside (the menu, the search list and the home tiles show all): active products or an open made-to-order page (paintings, weaving) */
 const artOfCat=id=>Object.keys(ART_K).find(k=>ART_K[k].cat===id&&Paint.on(k));
 const catOpen=c=>visible().some(p=>inCat(p,c.id))||!!artOfCat(c.id)||subCats(c.id).some(x=>artOfCat(x.id));
 const openCats=()=>{const L=topCats().filter(catOpen);return L.length?L:topCats()};
@@ -341,7 +341,7 @@ function viewHome(){
  ${st.heroButtons==="1"?`<div class="hero-cta"><a class="btn hero-btn" href="${esc(link)}">${esc(st.heroBtnText||t("shopNow"))} →</a><a class="btn hero-btn2" href="#/about">Our story</a></div>`:""}</div></div>${st.heroButtons==="1"?"":`<a class="hero2-link" href="${esc(link)}" aria-label="${esc(st.heroBtnText||t("shopNow"))}"></a>`}</section>
  <div class="shell perkwrap"><div class="perks" data-track="perks">${PERKS.map(([ic,k,h])=>{const inner=`<i aria-hidden="true">${PERK_SVG[ic]}</i><b>${t(k)}</b><span>${t(k+"s").replace("{days}",shipCfg().days)}</span>`;return h?`<a class="perk" href="${h}">${inner}</a>`:`<button type="button" class="perk" data-act="perkchat">${inner}</button>`}).join("")}</div></div>
  <section class="section" style="padding-top:20px" data-track="categories"><div class="shell"><div class="cathead"><h2>${lang==="en"?"Shop by category":"Оберіть категорію"}</h2><a class="textlink" href="#/shop">${t("viewAll")}</a></div>
- ${catMosaic(openCats())}</div></section>
+ ${catMosaic(topCats())}</div></section>
  <section class="section alt" data-track="featured"><div class="shell"><div class="section-head"><div><h2>${t("featured")}</h2></div><a class="textlink" href="#/shop">${t("viewAll")}</a></div><div class="grid home4">${feat.slice(0,4).map(card).join("")}</div></div></section>
  <section class="section" data-track="new"><div class="shell"><div class="section-head"><div><h2>${t("newArrivals")}</h2></div><a class="textlink" href="#/shop?sort=new">${t("viewAll")}</a></div><div class="grid home4">${fresh.map(card).join("")}</div></div></section>`}
 let shopShown=12,shopKey="";
