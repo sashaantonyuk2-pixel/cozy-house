@@ -81,12 +81,12 @@ body{font-weight:450}h1,h2,h3.serif,.hero2 h1{font-weight:600}.card h3{font-weig
 .faqq,.faqq summary{border-radius:0}.faqq{border:0;border-bottom:1px solid var(--line);margin:0;background:none}.faqq summary{padding:15px 40px 15px 0}.faqq summary:after{right:6px}.faqq>:not(summary){padding-left:0!important}
 .values{grid-template-columns:1fr 1fr;gap:26px 56px;max-width:900px}.value{border:0;padding:0;background:none}.value b{font-size:17px}.value p{font-size:16px}
 .subchip,.ptchips button,.faqtoc.rptoc button,.opill{border-radius:4px}.subchip{font-weight:500}
-.chatbtn{height:44px;padding:0 16px 0 13px;border-radius:6px;font-size:14.5px}.chatbtn svg{width:20px;height:20px}
+.chatbtn,.chatbtn.on{width:60px;height:64px;padding:0;border-radius:6px;flex-direction:column;justify-content:center;gap:2px;font-size:14.5px;line-height:1.2}.chatbtn svg{width:25px;height:25px}
 .hero2::before{background:linear-gradient(90deg,rgba(24,33,27,.6) 0%,rgba(24,33,27,.42) 36%,rgba(24,33,27,0) 66%)}
 .madelist{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding-bottom:64px}.madelist a{background:var(--sand0);border-radius:var(--r);padding:30px}.madelist h2{font-size:26px;margin:0 0 8px}.madelist p{margin:0 0 16px;max-width:46ch}.madelist a:hover{background:var(--sand)}
 @media (max-width:860px){.page-head{padding:18px 0 2px}.page-head h1{font-size:28px}.values,.madelist{grid-template-columns:1fr}}
 @media (max-width:700px){.hero2::before{background:linear-gradient(0deg,rgba(24,33,27,.72) 0%,rgba(24,33,27,.4) 45%,rgba(24,33,27,0) 80%)}}
-@media (max-width:600px){.chatbtn{height:44px;padding:0 12px}}
+@media (max-width:600px){.chatbtn,.chatbtn.on{width:56px;height:60px;padding:0}.chatbtn .chatlbl{display:block}.chatbtn.on .chatlbl{display:none}}
 .hero2 p{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.35)}
 /* search: category button and menu */
 .hc-btn{border:0;border-right:1px solid var(--line);background:#f1f3ed;border-radius:2px 0 0 2px;padding:0 12px;display:flex;align-items:center;gap:9px;font-size:14px;font-weight:600;color:#3d4740;max-width:210px;flex:none}
@@ -108,3 +108,4 @@ body{font-weight:450}h1,h2,h3.serif,.hero2 h1{font-weight:600}.card h3{font-weig
 .price,.price.sale,.hs-item .pr,.hs-item .pr.sale,.odprice,.cpinfo .price{font-weight:700;color:var(--ink)}
 .old{color:#767d77;font-weight:450}
 .card h3,.line h3,.ocname,.hs-item .tx{font-weight:600;color:var(--ink)}a.ocname:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+@media (min-width:601px){.chatpanel{bottom:94px;height:min(560px,calc(100vh - 130px))}}
