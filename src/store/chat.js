@@ -43,7 +43,7 @@ const Chat={key:null,msgs:[],last:0,seen:0,isOpen:false,timer:null,busy:false,pe
   if(!r.ok||!d.path)throw new Error(d.error||"UPLOAD");const{error}=await sb.storage.from("chat-media").uploadToSignedUrl(d.path,d.token,blob,{contentType:type});if(error)throw error;
   return{path:d.path,name:x.file.name.replace(/\.(heic|heif)$/i,type==="image/jpeg"?".jpg":"$&").slice(0,120),type,size:blob.size}},
  email(){return LS.get("chatEmail","")},
- welcome(){return `<div class="cmsg them"><div class="cb">Hi there! 👋 Questions about a product, shipping or your order? Send us a message and we’ll get back to you.</div></div>`},
+ welcome(){return `<div class="cmsg them"><div class="cb">Hi there! Questions about a product, shipping or your order? Send us a message and we’ll get back to you.</div></div>`},
  render(){const p=$("#chatPanel");if(!p)return;const st=S.settings,first=!this.msgs.length,logo=($(".brand img")||{}).src||"";
   const nm=LS.get("chatName","")||(typeof profile!=="undefined"&&profile&&profile.full_name)||"",em=this.email()||(typeof user!=="undefined"&&user&&user.email)||"";
   p.innerHTML=`<header class="chead">${logo?`<img src="${esc(logo)}" alt="">`:""}<div><b>${esc(st.name)}</b><small>${st.hours?"We reply "+esc(st.hours):"We usually reply within a few hours"}</small></div><button type="button" class="iconbtn" data-chatclose aria-label="Close chat">${X}</button></header>

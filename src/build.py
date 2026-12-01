@@ -14,6 +14,10 @@ def run_js(code):
     try: return subprocess.run([JSC,fn],capture_output=True,text=True)
     finally: os.remove(fn)
 css=open('shared/style.css').read()+'.fav-inline.on svg{fill:var(--terra);stroke:var(--terra)}\n'
+import re as _r0
+# storefront only: small corners and the store typefaces, then store/theme.css on top
+store_css=_r0.sub(r'border-radius:(1[0-9]|2[0-9]|30|8|9)px(?=[;}])','border-radius:4px',css)
+store_css=_r0.sub(r'Georgia(,"Times New Roman")?,serif','var(--display)',store_css)+open('store/theme.css').read()
 def js(files): return ''.join(open(f).read()+'\n' for f in files)
 # snapshot for the storefront fallback (demo data with embedded photos)
 _r=run_js("eval(readFile('shared/photos.js')+readFile('shared/demo.js'));print(JSON.stringify(demoState()))")
@@ -30,7 +34,7 @@ body=open('store/body.html').read().replace('<script id="store-data" type="appli
 # Seller Central sections (core first: it creates the Admin object the others extend)
 ADMIN=['core','dashboard','analytics','finance','orders','parcels','purchase','products','suppliers','excel','categories','attrs','customers','support','inbox','returns','reviews','art','seo','settings','templates','team','system']
 SHARED=['shared/i18n.js','shared/photos.js','shared/demo.js','shared/supabase.js','shared/core.js']
-store=open('store/head.html').read()+'\n'+css+body+js(SHARED+['store/track.js','store/auth.js','store/account.js','store/orders.js','store/chat.js','store/paint.js','store/store.js'])+'</script>\n</body></html>'
+store=open('store/head.html').read()+'\n'+store_css+body+js(SHARED+['store/track.js','store/auth.js','store/account.js','store/orders.js','store/chat.js','store/paint.js','store/store.js'])+'</script>\n</body></html>'
 open('store.html','w').write(store)
 seller=open('seller/head.html').read()+'\n'+css+open('seller/body.html').read()+js(SHARED+['seller/admin/'+f+'.js' for f in ADMIN]+['seller/seller.js','seller/main.js'])+'</script>\n</body></html>'
 open('seller.html','w').write(seller)
