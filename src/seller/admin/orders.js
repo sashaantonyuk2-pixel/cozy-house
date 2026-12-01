@@ -72,7 +72,9 @@ orderSubmit(k,f){const id=+f.dataset.id,o=this.ordersData.find(x=>x.id===id);if(
   const c={...(o.customer||{}),name:String(fd.name).trim(),email:String(fd.email).trim().toLowerCase(),phone:String(fd.phone).trim(),address:String(fd.address).trim(),city:String(fd.city).trim(),state:st,zip};
   return this.orderUpdate(id,{customer:c},"Адресу оновлено ✓")}},
 /* ---- orders list: server pages of 20, period, status filter with counts, search, always newest first; rows coloured by status ---- */
-ORD_PER:20,
+/* orders on one page: chosen in the list, remembered on this device */
+ORD_PERS:[10,20,50,100],
+ordSetPer(n){const first=((Math.max(1,parseInt(this.ordQ().get("page"))||1)-1)*this.ORD_PER);LS.set("ordPer",n);const p=Math.floor(first/this.ORD_PER)+1,h=this.ordHref({page:p>1?p:""});if(location.hash===h)this.fillOrders();else location.hash=h},
 ordQ(){return new URLSearchParams((location.hash.split("?")[1])||"")},
 ordHref(o){const q=this.ordQ();Object.entries(o).forEach(([k,v])=>v===""||v==null?q.delete(k):q.set(k,v));const s=q.toString();return "#/admin/orders"+(s?"?"+s:"")},
 ordRange(q){const per=q.get("period")||"all",now=new Date(),ago=d=>new Date(now.getTime()-d*864e5).toISOString();
@@ -211,12 +213,14 @@ async fillOrders(){const box=$("#ordList");if(!box)return;const q=this.ordQ(),st
  const keys=[...this.OSTAT.map(x=>x[0]),"ship","check"],counts=keys.map(k=>this.ordFilter(sb.from("orders").select("id",{count:"exact",head:true}),q,k));
  const[res,...cs]=await Promise.all([list,...counts]);if(seq!==this.ordSeq||!$("#ordList"))return;
  cs.forEach((r,i)=>{const b=document.querySelector(`#ostChips [data-cnt="${keys[i]}"]`);if(b)b.textContent=r&&r.count!=null?r.count:"·"});
+ /* the page no longer exists (other filter, fewer orders) → first page */
+ if(page>1&&(res.error&&res.error.code==="PGRST103"||!res.error&&!(res.data||[]).length)){location.replace(this.ordHref({page:""}));return}
  if(res.error){box.innerHTML=`<div class="note">Не вдалося завантажити: ${esc(res.error.message)}</div>`;$("#ordPager").innerHTML="";return}
  this.ordersData=res.data||[];this.ordTotal=res.count||0;this.renderOrders();
  const pages=Math.max(1,Math.ceil(this.ordTotal/this.ORD_PER)),pg=$("#ordPager");
- if(pg)pg.innerHTML=pages>1?`<nav class="opager" aria-label="Сторінки замовлень">${page>1?`<a class="btn sm" href="${this.ordHref({page:page-1})}">← Назад</a>`:`<span class="btn sm" aria-disabled="true">← Назад</span>`}
-  <span class="opnums">${Array.from({length:pages},(_,i)=>i+1).filter(n=>pages<=9||n===1||n===pages||Math.abs(n-page)<=2).map((n,i,a)=>(i&&n-a[i-1]>1?'<span class="muted">…</span>':"")+(n===page?`<b aria-current="page">${n}</b>`:`<a href="${this.ordHref({page:n})}">${n}</a>`)).join("")}</span>
-  ${page<pages?`<a class="btn sm" href="${this.ordHref({page:page+1})}">Далі →</a>`:`<span class="btn sm" aria-disabled="true">Далі →</span>`}<span class="muted small">${(page-1)*this.ORD_PER+1}–${Math.min(page*this.ORD_PER,this.ordTotal)} з ${this.ordTotal}</span></nav>`:this.ordTotal?`<p class="muted small" style="text-align:center">${this.ordTotal} замовл.</p>`:"";
+ if(pg)pg.innerHTML=this.ordTotal?`<nav class="opager" aria-label="Сторінки замовлень"><label class="opper">Показувати <select class="field" data-ach="ordcnt" aria-label="Замовлень на сторінці">${this.ORD_PERS.map(n=>`<option value="${n}" ${n===this.ORD_PER?"selected":""}>${n}</option>`).join("")}</select></label>
+  ${pages>1?`<div class="opmid">${page>1?`<a class="btn sm" href="${this.ordHref({page:page-1>1?page-1:""})}" rel="prev">← Назад</a>`:`<span class="btn sm" aria-disabled="true">← Назад</span>`}<span class="opnums">${Array.from({length:pages},(_,i)=>i+1).filter(n=>pages<=7||n===1||n===pages||Math.abs(n-page)<=1).map((n,i,a)=>(i&&n-a[i-1]>1?'<span class="muted">…</span>':"")+(n===page?`<b aria-current="page">${n}</b>`:`<a href="${this.ordHref({page:n>1?n:""})}" aria-label="Сторінка ${n}">${n}</a>`)).join("")}</span>${page<pages?`<a class="btn sm" href="${this.ordHref({page:page+1})}" rel="next">Далі →</a>`:`<span class="btn sm" aria-disabled="true">Далі →</span>`}</div>`:""}
+  <span class="opcnt">${(page-1)*this.ORD_PER+1}–${Math.min(page*this.ORD_PER,this.ordTotal)} з ${this.ordTotal}</span></nav>`:"";
  const inp=$("#ordSearch");if(inp&&!inp.dataset.ready){inp.dataset.ready=1;inp.addEventListener("input",()=>{clearTimeout(this.ordT);this.ordT=setTimeout(()=>{this.ordTerm=inp.value;if((parseInt(this.ordQ().get("page"))||1)>1){location.hash=this.ordHref({page:""})}else this.fillOrders()},350)})}},
 renderOrders(){const box=$("#ordList");if(!box)return;
  const term=String(this.ordTerm||"").trim(),data=this.ordersData||[];
@@ -249,3 +253,4 @@ async stripeRefund(id,amt,f){const b=f&&f.querySelector("button.primary,button")
   toast("Кошти повернено через Stripe ✓ ("+money(amt)+")");this.afterOrderChange(id)}
  catch(e){toast("⚠︎ Stripe: "+(e.message||e))}finally{if(b)b.disabled=false}},
 });
+Object.defineProperty(Admin,"ORD_PER",{get(){const n=+LS.get("ordPer",20);return this.ORD_PERS.includes(n)?n:20}});
