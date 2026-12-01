@@ -180,7 +180,7 @@ submit(k,f){
  if(k==="attrsave")return this.attrSubmit(f);
  if(k==="teaminv")return this.teamInvite(f);
  if(k==="catadd"){const n=f.name.value.trim().slice(0,80);if(!n)return;const par=f.parent&&catOf(f.parent.value)&&!catParent(catOf(f.parent.value))?f.parent.value:"";let id=translit(n)||uid();if(catOf(id))id+="-"+uid().slice(0,3);S.categories.push({id,name:n,image:"",parent:par});save();chrome();render();toast(par?"Підкатегорію додано":"Категорію додано");return}
- if(k==="settings"){const fd=new FormData(f),NUM={shipStandard:12,shipExpress:25,returnDays:14},R={};let bad="";
+ if(k==="settings"){const fd=new FormData(f),NUM={shipStandard:15,shipExpress:25,returnDays:14},R={};let bad="";
   String(fd.get("taxRatesText")||"").split(/[\n;]+/).map(x=>x.trim()).filter(Boolean).forEach(x=>{const m=x.toUpperCase().match(/^([A-Z]{2})\s*[=:\s]\s*(\d+(?:[.,]\d+)?)\s*%?$/);const r=m&&+m[2].replace(",",".");if(!m||r>20)bad=bad||x;else R[m[1]]=r});
   if(bad){const t=f.querySelector("[name=taxRatesText]");t&&t.focus();return toast("⚠️ Не зрозумів рядок податку «"+bad+"». Формат: FL=7 (до 20%). Нічого не збережено.")}
   /* only the fields changed in this form: the rest may have been changed elsewhere since the page was opened */
