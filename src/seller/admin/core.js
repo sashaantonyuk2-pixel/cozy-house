@@ -103,7 +103,7 @@ click(a,el,e){const id=el.dataset.id;const need=()=>{if(!this.sel.size){toast("�
  chatdel:()=>{if(!confirm("Видалити розмову разом з усіма повідомленнями? Це не можна скасувати."))return;sb.from("chat_threads").delete().eq("id",id).then(({error})=>{if(error)return toast("⚠︎ "+error.message);toast("Розмову видалено");location.hash=this.chHref({t:""})})},
  opaid:()=>{const o=this.ordersData.find(x=>x.id===+id);if(!o)return;this.orderUpdate(+id,{...(o.status==="new"?{status:"confirmed"}:{}),payment_status:"paid",paid_amount:+o.total,paid_at:new Date().toISOString(),payment_method:o.payment_method||null},"Позначено оплаченим ✓")},
  oaddrEdit:()=>{const f=$('[data-form="oaddr"]');if(f){f.hidden=!f.hidden;if(!f.hidden)f.querySelector("input").focus()}},
- ocopy:()=>copy(el.dataset.text||""),
+ ocopy:()=>{copy(el.dataset.text||"");if(el.classList&&el.classList.contains("obar")){el.classList.add("copied");clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("copied"),1200)}},
  ocontact:()=>{const p=$("#ocontact");if(!p)return;p.hidden=!p.hidden;el.setAttribute("aria-expanded",!p.hidden);if(!p.hidden){const o=this.ordersData.find(x=>x.id===+id);if(o)this.contactExtras(o);p.scrollIntoView({block:"nearest",behavior:"smooth"})}},
  octpl:()=>{const o=this.ordersData.find(x=>x.id===+id),f=el.closest("form");if(!o||!f)return;const[sj,b]=this.mailText(o,el.dataset.t);f.subject.value=sj;f.body.value=b;f.querySelectorAll(".octpl .chip2").forEach(x=>x.classList.toggle("on",x===el))},
  omail:()=>{const o=this.ordersData.find(x=>x.id===+id);if(o)location.href=this.mailFor(o,el.dataset.t)},

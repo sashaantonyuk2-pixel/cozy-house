@@ -228,3 +228,13 @@ h1,h2,h3,h3.serif,.panel h2{font-family:var(--ui);font-weight:600;letter-spacing
 .pchk b{display:block;font-size:14px;margin-bottom:6px;color:#7a4a00}.pchk.ok b{color:#1c6136;margin:0}
 .pchk ul{margin:0;padding-left:18px;font-size:13.5px;line-height:1.55;color:#3d443e}.pchk .help{margin:8px 0 0}
 .pwarn{display:inline-block;margin-top:3px;font-size:11.5px;color:#7a4a00;background:#fff6e5;border:1px solid #f0d9a8;border-radius:6px;padding:0 6px;text-decoration:none}.pwarn:hover{border-color:#d9b46a}
+/* address rows: the whole row copies on click */
+.obaddr2{padding:2px 4px}
+button.obar{all:unset;box-sizing:border-box;display:grid;grid-template-columns:74px minmax(0,1fr) auto;align-items:center;gap:8px;width:100%;padding:6px 8px;border-bottom:1px solid #f0f1ee;border-radius:6px;cursor:copy}
+button.obar:last-child{border-bottom:0}
+button.obar:hover{background:#f4f6f3}
+button.obar:focus-visible{outline:2px solid var(--forest);outline-offset:-2px}
+.obok{font-size:12px;color:#1c6136;opacity:0;transition:opacity .15s}
+button.obar.copied{background:#eef6f0}button.obar.copied .obok{opacity:1}
+button.obar{position:relative;grid-template-columns:74px minmax(0,1fr)}
+.obok{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:#eef6f0;padding:2px 6px;border-radius:5px;pointer-events:none}
