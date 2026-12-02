@@ -33,10 +33,9 @@ async fillOrder(id){
  ${this.itemsPanel(o)}
  <div class="panel"><h2>Доставка</h2><div class="small" style="line-height:1.8">${esc(c.delivery||"—")}
   ${(o.shipments||[]).length?this.pkgList(o):o.carrier||o.tracking_number?`<br>${esc(o.carrier||"")}${o.tracking_number?` · ${tu?`<a class="textlink" href="${esc(tu)}" target="_blank" rel="noopener">${esc(o.tracking_number)} ↗</a>`:esc(o.tracking_number)+' <span class="muted">(не відстежується)</span>'}`:""}`:""}
-  ${o.delivered_at?`<br>✓ Доставлено ${this.day(o.delivered_at)}`:o.delivery_eta?`<br>Очікувана доставка: <b>${this.day(o.delivery_eta)}</b>`:""}</div>
+  ${o.delivered_at?`<br>✓ Доставлено ${this.day(o.delivered_at)}`:["new","confirmed","shipped"].includes(o.status)?(e=>`<br>Очікувана доставка: <b>${e.est?"~":""}${this.day(e.d)}</b>${e.est?' <span class="muted">(орієнтовно — точну дату вкажете при відправці)</span>':""}`)(this.estDelivery(o)):""}</div>
   ${o.status==="returned"?`<p class="small" style="color:#9a3d2a;margin:8px 0 0">↩ ${esc(o.return_reason||"Причину не вказано")}${this.noteOf(o).return_note?`: ${esc(this.noteOf(o).return_note)}`:""}</p>`:""}
   ${this.delivNote(o)}
-  ${["confirmed","shipped"].includes(o.status)?`<label class="small etarow" style="margin-top:8px">Очікувана доставка<input type="date" class="field" value="${esc(o.delivery_eta||"")}" min="${today}" data-ach="oeta" data-id="${o.id}"></label>`:""}
   ${canShip?`<button type="button" class="btn sm primary" style="margin-top:10px" data-act="a:shipForm" data-id="${o.id}">${this.isPartial(o)?"Відправити решту":"Відправити"}</button>`:""}
   <p class="small" style="margin:10px 0 0"><button type="button" class="linkbtn textlink" data-act="a:slip" data-id="${o.id}">Пакувальний лист</button> <span class="muted">— якщо постачальнику потрібен аркуш у посилку</span></p>
   <div id="ship-${o.id}" hidden>${this.shipFormHtml(o,false)}</div>
