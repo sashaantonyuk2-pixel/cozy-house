@@ -7,7 +7,7 @@ PMLABEL:{"Payoneer (payment link)":"Payoneer (посилання на оплат
 payPill(o){const k=o.payment_status||"unpaid";if(k==="unpaid")return"";return `<span class="paypill p-${k}">${this.PAY[k]}</span>`},
 afterOrderChange(id){if($("#ordPage"))this.fillOrder(id);else this.fillOrders();this.ordBadge()},
 orderPage(id){setTimeout(()=>this.fillOrder(id),0);return `<div class="crumbs" style="margin-bottom:8px"><a href="#/admin/orders">← Замовлення</a></div><div id="ordPage"><p class="muted">Завантаження…</p></div>`},
-addrText(c){return [c.name,c.address,[c.city,[c.state,c.zip].filter(Boolean).join(" ")].filter(Boolean).join(", "),"United States"].filter(Boolean).join("\n")},
+addrText(c){return [c.name,c.address,c.address2,[c.city,[c.state,c.zip].filter(Boolean).join(" ")].filter(Boolean).join(", "),"United States"].filter(Boolean).join("\n")},
 async fillOrder(id){
  const{data:o,error}=await sb.from("orders").select("*,order_notes(admin_note,return_note,refund_note)").eq("id",+id).maybeSingle();const box=$("#ordPage");if(!box)return;
  if(error||!o){box.innerHTML=`<div class="empty"><b>Замовлення не знайдено</b>${error?esc(error.message):""}</div>`;return}
@@ -47,8 +47,8 @@ async fillOrder(id){
   <div class="obhead"><span class="obav" aria-hidden="true">${esc(this.initials(c.name))}</span><div><b>${esc(c.name||"—")}</b><div class="muted small" id="obStats">${o.user_id?"акаунт":"гість"}</div></div></div>
   ${c.email?`<div class="obrow">${this.svg("mail")}<a class="textlink" href="mailto:${esc(c.email)}">${esc(c.email)}</a><button type="button" class="obic" data-act="a:ocopy" data-text="${esc(c.email)}" title="Копіювати email" aria-label="Копіювати email">${this.svg("copy")}</button></div>`:""}
   ${c.phone?`<div class="obrow">${this.svg("phone")}<a class="textlink" href="tel:${esc(String(c.phone).replace(/[^+\d]/g,""))}">${esc(c.phone)}</a><button type="button" class="obic" data-act="a:ocopy" data-text="${esc(c.phone)}" title="Копіювати телефон" aria-label="Копіювати телефон">${this.svg("copy")}</button></div>`:""}
-  <div class="obsub">Адреса доставки</div>
-  <div class="obaddr"><div class="obaddrt">${esc(addr)}</div><span class="obacts"><button type="button" class="obic" data-act="a:ocopy" data-text="${esc(addr)}" title="Копіювати адресу" aria-label="Копіювати адресу">${this.svg("copy")}</button><button type="button" class="obic" data-act="a:oaddrEdit" title="Виправити адресу" aria-label="Виправити адресу">${this.svg("pencil")}</button></span></div>
+  <div class="obsubh"><span>Адреса доставки</span><span class="obacts"><button type="button" class="btn sm obcopy" data-act="a:ocopy" data-text="${esc(addr)}" title="Скопіювати всю адресу одним текстом">${this.svg("copy")} Уся адреса</button><button type="button" class="obic" data-act="a:oaddrEdit" title="Виправити адресу" aria-label="Виправити адресу">${this.svg("pencil")}</button></span></div>
+  <div class="obaddr2">${this.addrRows(c)}</div>
   <form class="form" data-form="oaddr" data-id="${o.id}" hidden style="margin-top:12px"><div class="full"><label>Ім'я</label><input class="field" name="name" value="${esc(c.name||"")}" maxlength="120"></div><div><label>Email</label><input class="field" name="email" type="email" value="${esc(c.email||"")}" maxlength="200"></div><div><label>Телефон</label><input class="field" name="phone" value="${esc(c.phone||"")}" maxlength="40"></div><div class="full"><label>Адреса</label><input class="field" name="address" value="${esc(c.address||"")}" maxlength="200"></div><div><label>Місто</label><input class="field" name="city" value="${esc(c.city||"")}" maxlength="100"></div><div><label>Штат</label><input class="field" name="state" value="${esc(c.state||"")}" maxlength="2" placeholder="TX"></div><div><label>ZIP</label><input class="field" name="zip" value="${esc(c.zip||"")}" maxlength="10"></div><div class="full"><button class="btn sm primary">Зберегти адресу</button></div></form>
   ${c.comment?`<div class="obsub">Коментар покупця</div><div class="small">${esc(c.comment)}</div>`:""}
   ${this.canPage("customers")&&this.custLinkOf(o)?`<a class="textlink obcard" href="${this.custLinkOf(o)}">Відкрити картку покупця →</a>`:""}</div>
@@ -158,6 +158,10 @@ datesCell(o,noCb){const t=this.nyToday(),L=[];
  if(o.status==="completed"&&o.delivered_at)L.push(`<span class="odl ok" title="Фактична дата доставки">${this.day(o.delivered_at)}</span>`);
  else if(["new","confirmed","shipped"].includes(o.status)){const e=this.estDelivery(o);L.push(`<span class="odl" title="${e.est?"Орієнтовно, за способом доставки — точну дату вкажіть при відправці":"Очікувана дата доставки"}">${e.est?"~":""}${this.day(e.d)}</span>`)}
  return L.join("")||`<span class="muted small">—</span>`},
+/* address split into the fields of the checkout form — each copied on its own (for filling a supplier's form) */
+addrRows(c){const stn=(US_STATES.find(x=>x[0]===c.state)||[])[1],tel=String(c.phone||"").replace(/[^+\d]/g,"");
+ const R=[["Ім'я",c.name],["Адреса",c.address],["Кв./офіс",c.address2],["Місто",c.city],["Штат",c.state,stn],["ZIP",c.zip],["Країна","United States"],["Телефон",c.phone,null,tel]].filter(r=>String(r[1]||"").trim());
+ return R.map(([k,v,extra,cp])=>`<div class="obar"><span class="obk">${k}</span><span class="obv">${esc(v)}${extra?` <span class="muted">· ${esc(extra)}</span>`:""}</span><button type="button" class="obic" data-act="a:ocopy" data-text="${esc(cp||v)}" title="Копіювати: ${esc(cp||v)}" aria-label="Копіювати ${k}">${this.svg("copy")}</button></div>`).join("")},
 /* buyer block: initials, inline icons, «N замовлень · $X» from seller_customers */
 SVG:{mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>',pencil:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>'},
 svg(k){return `<svg class="osvg" viewBox="0 0 24 24" aria-hidden="true">${this.SVG[k]}</svg>`},
