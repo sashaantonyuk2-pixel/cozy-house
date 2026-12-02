@@ -173,3 +173,14 @@ h1,h2,h3,h3.serif,.panel h2{font-family:var(--ui);font-weight:600;letter-spacing
 .obaddrt{white-space:pre-wrap;line-height:1.5;font-size:15px;min-width:0}
 .obacts{margin-left:auto;display:flex;gap:2px;align-items:flex-start}.obacts .obic{margin-left:0}
 .obcard{display:inline-block;margin-top:14px;font-size:14px}
+/* product editor: variant table */
+.vtog{margin:14px 0 8px}
+#vtab .tablewrap{overflow-x:auto}
+.t.vt{table-layout:fixed;width:100%;min-width:520px}
+.t.vt th,.t.vt td{padding:6px 6px;vertical-align:middle}
+.t.vt th:nth-child(1){width:26%}.t.vt th:nth-child(2){width:30%}.t.vt th:nth-child(3){width:13%}.t.vt th:nth-child(4){width:14%}.t.vt th:nth-child(5){width:17%}
+.t.vt .field{width:100%;min-width:0;padding:6px 8px;font-size:13.5px;height:auto}
+.t.vt .vname{font-size:13.5px;line-height:1.3;word-break:break-word}
+.vtfoot{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:10px}.vtfoot .help{margin:0}
+.vsum{display:inline-flex;flex-direction:column;line-height:1.15;font-weight:600;color:inherit;text-decoration:none}.vsum small{font-weight:400;color:#7a7f78;font-size:11.5px}.vsum:hover{text-decoration:underline}
+.imgbox .ext-l{position:absolute;left:6px;bottom:6px;background:#fff6e5;color:#7a4a00;border:1px solid #f0d9a8;font-size:10.5px;padding:2px 6px;border-radius:8px}

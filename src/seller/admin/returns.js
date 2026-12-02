@@ -51,7 +51,7 @@ async retSet(id,v,el){const r=this.retData.find(x=>x.id===+id);if(!r)return;cons
  if(error){el.disabled=false;return toast("⚠︎ "+error.message)}
  if(v==="received"){const o=r.orders||{};
   if(this.retFull(r)){const{error:e2}=await sb.from("orders").update({status:"returned",return_reason:(this.RR[r.reason]||"Інше")+(r.details?": "+r.details.slice(0,200):"")}).eq("id",o.id);toast(e2?"⚠︎ Статус замовлення не змінено: "+e2.message:"Отримано ✓ · замовлення «Повернене», товар повернувся на склад");if(!e2&&Seller.refresh)Seller.refresh()}
-  else{(r.items||[]).forEach(i=>{const p=prod(i.id);if(p)p.stock=(+p.stock||0)+(+i.qty||0)});save();toast("Отримано ✓ · повернені товари додано на склад")}}
+  else{(r.items||[]).forEach(i=>{const p=prod(i.id),oi=(o.items||[])[+i.i]||(o.items||[]).find(x=>x.id===i.id&&(!i.name||x.name===i.name))||{};if(p)stockAdd(p,i.opt||oi.opt,+i.qty||0)});save();toast("Отримано ✓ · повернені товари додано на склад")}}
  else toast(v==="approved"?"Схвалено ✓ — надішліть покупцю лист з інструкцією":v==="rejected"?"Заявку відхилено":"Збережено ✓");
  this.fillReturns(new URLSearchParams(location.hash.split("?")[1]||"").get("status")||"requested")},
 });

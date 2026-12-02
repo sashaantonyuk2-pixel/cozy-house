@@ -18,16 +18,17 @@ async function refreshCatalog(){
 /* ===== visitor state ===== */
 let cart=LS.get("cart",[]),favs=LS.get("favs",[]);
 /* options (variants): p.options=[{name:"Color",values:["Sage","Oat"]}], cart line {id,qty,opt:{Color:"Sage"}} */
-function cartLines(){return cart.map(l=>({...l,k:lkey(l),p:prod(l.id)})).filter(l=>l.p&&l.p.active&&optOk(l,l.p))}
-function lineMax(l){const p=prod(l.id);if(!p)return 0;const k=lkey(l);return Math.max(0,p.stock-cart.filter(x=>x.id===l.id&&lkey(x)!==k).reduce((s,x)=>s+x.qty,0))}
+function cartLines(){return cart.map(l=>({...l,k:lkey(l),p:prod(l.id)})).filter(l=>l.p&&l.p.active&&optOk(l,l.p)&&(!hasVar(l.p)||varOf(l.p,l.opt))).map(l=>({...l,pr:vPrice(l.p,l.opt),sku:vSku(l.p,l.opt)}))}
+function lineMax(l){const p=prod(l.id);if(!p)return 0;if(hasVar(p))return vStock(p,l.opt);const k=lkey(l);return Math.max(0,p.stock-cart.filter(x=>x.id===l.id&&lkey(x)!==k).reduce((s,x)=>s+x.qty,0))}
 const lineByKey=k=>cart.find(x=>lkey(x)===k);
 /* "Buy now": checkout of a single item without touching the cart */
 let buyNow=LS.get("buynow",null);
 const isBuyNow=()=>/[?&]buy=1/.test(location.hash)&&!!buyNow&&!!prod(buyNow.id);
-function coLines(){return isBuyNow()?[{...buyNow,k:lkey(buyNow),p:prod(buyNow.id)}].filter(l=>l.p&&l.p.active&&optOk(l,l.p)):cartLines()}
-const coTotal=()=>coLines().reduce((s,l)=>s+l.p.price*l.qty,0);
-function startBuyNow(id,q,opt){const p=prod(id);if(!p||p.stock<=0)return;Trk.cart(id,q);buyNow={id,qty:Math.max(1,Math.min(p.stock,q||1)),...(opt?{opt}:{})};LS.set("buynow",buyNow);closeLayers(true);location.hash="#/checkout?buy=1"}
-function cartTotal(){return cartLines().reduce((s,l)=>s+l.p.price*l.qty,0)}
+function coLines(){return isBuyNow()?[{...buyNow,k:lkey(buyNow),p:prod(buyNow.id)}].filter(l=>l.p&&l.p.active&&optOk(l,l.p)&&(!hasVar(l.p)||varOf(l.p,l.opt))).map(l=>({...l,pr:vPrice(l.p,l.opt),sku:vSku(l.p,l.opt)})):cartLines()}
+const coTotal=()=>coLines().reduce((s,l)=>s+l.pr*l.qty,0);
+function startBuyNow(id,q,opt){const p=prod(id),sk=vStock(p,opt);if(!p||sk<=0)return toast("No more in stock");Trk.cart(id,q);buyNow={id,qty:Math.max(1,Math.min(sk,q||1)),...(opt?{opt}:{})};LS.set("buynow",buyNow);closeLayers(true);location.hash="#/checkout?buy=1"}
+const lImg=l=>{const i=vImg(l.p,l.opt);return i!=null?l.p.images[i]:img0(l.p)};
+function cartTotal(){return cartLines().reduce((s,l)=>s+l.pr*l.qty,0)}
 function setCart(c){cart=c;LS.set("cart",cart);badges()}
 function addToCart(id,q=1,opt=null){const p=prod(id);if(!p||p.stock<=0)return;
  if(optList(p).length&&!opt){closeLayers(true);location.hash="#/product/"+id;toast("Please choose "+optList(p).map(o=>o.name.toLowerCase()).join(" and "));return}
@@ -36,11 +37,28 @@ function addToCart(id,q=1,opt=null){const p=prod(id);if(!p||p.stock<=0)return;
  const max=lineMax(l);if(max<=l.qty){if(!l.qty)cart=cart.filter(x=>x!==l);toast(max?"You already have all "+max+" in your cart":"No more in stock");return}
  l.qty=Math.min(max,l.qty+q);setCart(cart);openCart()}
 function optsHtml(p,scope){const L=optList(p);if(!L.length)return"";
- return `<div class="opts" data-scope="${scope}">${L.map((o,i)=>`<fieldset class="optset"><legend>${esc(o.name)}: <b class="optval"></b></legend><div class="optchips">${o.values.map(v=>`<label class="optchip"><input type="radio" name="${scope}-o${i}" value="${esc(v)}" data-oname="${esc(o.name)}" data-act="optpick"><span>${esc(v)}</span></label>`).join("")}</div></fieldset>`).join("")}</div>`}
+ return `<div class="opts" data-scope="${scope}" data-pid="${esc(p.id)}">${L.map((o,i)=>`<fieldset class="optset"><legend>${esc(o.name)}: <b class="optval"></b></legend><div class="optchips">${o.values.map(v=>`<label class="optchip"><input type="radio" name="${scope}-o${i}" value="${esc(v)}" data-oname="${esc(o.name)}" data-act="optpick"><span>${esc(v)}</span></label>`).join("")}</div></fieldset>`).join("")}</div>`}
 function readOpts(p,scope){const L=optList(p);if(!L.length)return{ok:true,opt:null};const box=document.querySelector(`.opts[data-scope="${scope}"]`),opt={};
  for(const o of L){const c=box&&[...box.querySelectorAll("input:checked")].find(i=>i.dataset.oname===o.name);if(!c){if(box){box.classList.add("need");const fs=[...box.querySelectorAll(".optset")].find(f=>f.querySelector(`[data-oname="${CSS.escape(o.name)}"]`));fs&&fs.scrollIntoView({block:"center",behavior:"smooth"})}toast("Please choose "+o.name.toLowerCase());return{ok:false}}opt[o.name]=c.value}
  return{ok:true,opt}}
 
+/* variants: chips without stock are struck through; a full choice switches price, stock, SKU and photo */
+function optSync(scope){const box=document.querySelector(`.opts[data-scope="${scope}"]`);if(!box)return;const p=prod(box.dataset.pid);if(!p)return;
+ const L=optList(p),pick={};box.querySelectorAll("input:checked").forEach(i=>pick[i.dataset.oname]=i.value);
+ if(hasVar(p))box.querySelectorAll("input[data-oname]").forEach(i=>{const w={...pick,[i.dataset.oname]:i.value},ok=p.variants.some(v=>Object.keys(w).every(k=>v.o[k]===w[k])&&(+v.stock||0)>0),ch=i.closest(".optchip");ch.classList.toggle("oos",!ok);ch.title=ok?"":t("out")});
+ if(!hasVar(p)||!L.every(o=>pick[o.name]!=null))return;
+ const pr=vPrice(p,pick),sk=vStock(p,pick),sku=vSku(p,pick),im=vImg(p,pick),disc=p.oldPrice>pr,st=sk<=0?"out":sk<=3?"low":"in"; 
+ const root=scope==="qv"?$("#qv"):document;if(!root)return;
+ const ph=`<span class="price">${money(pr)}</span>${disc?`<span class="old">${money(p.oldPrice)}</span>`:""}`;
+ root.querySelectorAll(scope==="qv"?".pricebox":".buybox .pricebox,.pdmini").forEach(b=>{const btn=b.querySelector(".btn");b.innerHTML=ph;if(btn)b.appendChild(btn)});
+ if(scope==="pdp"){const sv=root.querySelector(".pdsave");if(sv)sv.textContent=disc?"You save "+money(p.oldPrice-pr):"";const m=root.querySelector(".pdmeta");if(m){let e=m.querySelector(".pdsku");if(!e){e=[...m.children].find(x=>/^Item /.test(x.textContent))||document.createElement("span");m.appendChild(e)}e.className="pdsku";e.textContent=sku?"Item "+sku:""}}
+ else{const e=root.querySelector(".skuline");if(e)e.textContent=sku?"Item # "+sku:""}
+ const sEl=root.querySelector(scope==="qv"?".qvi .stock":".buybox .stock");if(sEl){sEl.className="stock "+st;sEl.textContent=st==="out"?t("out"):st==="low"?t("low"):t("inStock")}
+ const q=root.querySelector(scope==="qv"?"#qvq":"#pq");if(q){q.max=Math.max(1,sk);if(+q.value>sk&&sk>0)q.value=sk;q.disabled=sk<=0}
+ root.querySelectorAll(scope==="qv"?'[data-act="qvadd"]':'[data-act="addq"]').forEach(b=>{b.disabled=sk<=0;if(!b.dataset.lbl)b.dataset.lbl=b.textContent;b.textContent=sk<=0?t("notAvail"):b.dataset.lbl});
+ const bn=root.querySelector('[data-act="buynow"]');if(bn)bn.hidden=sk<=0;
+ if(im!=null){const c=root.querySelector(`.car[data-car="${scope}"]`);if(c)carGo(c,im)}
+}
 /* reviews */
 const revsOf=id=>(S.reviews||[]).filter(r=>r.product_id===id);
 function rating(id){const R=revsOf(id);return R.length?{avg:R.reduce((s,r)=>s+(+r.rating||0),0)/R.length,n:R.length}:null}
@@ -278,15 +296,15 @@ function renderMini(){
  const L=cartLines(),tot=cartTotal(),n=L.reduce((s,l)=>s+l.qty,0);
  $("#cartDrawer").innerHTML=`<div class="dhead"><h3>${t("yourCart")} <span class="muted">(${n})</span></h3><button class="iconbtn" data-act="closeall" aria-label="${t("close")}" data-autofocus>${X}</button></div>
  ${L.length?`<div class="dbody">
- ${L.map(l=>`<div class="mline"><a href="#/product/${l.p.id}"><img src="${esc(img0(l.p))}" alt=""></a><div class="mi"><a href="#/product/${l.p.id}" class="mn">${esc(l.p.name)}</a>${l.opt?`<span class="optline">${esc(optStr(l.opt,l.p))}</span>`:""}${l.p.sku?`<span class="optline">Item # ${esc(l.p.sku)}</span>`:""}<span class="muted small">${money(l.p.price)}</span>
- <div class="mrow"><div class="qty sm"><button data-act="mq" data-d="-1" data-k="${esc(l.k)}" aria-label="−">−</button><span>${l.qty}</span><button data-act="mq" data-d="1" data-k="${esc(l.k)}" aria-label="+" ${l.qty>=lineMax(l)?"disabled":""}>+</button></div><button class="linkbtn" data-act="mrm" data-k="${esc(l.k)}">${t("remove")}</button></div></div><b class="mt">${money(l.p.price*l.qty)}</b></div>`).join("")}</div>
+ ${L.map(l=>`<div class="mline"><a href="#/product/${l.p.id}"><img src="${esc(lImg(l))}" alt=""></a><div class="mi"><a href="#/product/${l.p.id}" class="mn">${esc(l.p.name)}</a>${l.opt?`<span class="optline">${esc(optStr(l.opt,l.p))}</span>`:""}${l.sku?`<span class="optline">Item # ${esc(l.sku)}</span>`:""}<span class="muted small">${money(l.pr)}</span>
+ <div class="mrow"><div class="qty sm"><button data-act="mq" data-d="-1" data-k="${esc(l.k)}" aria-label="−">−</button><span>${l.qty}</span><button data-act="mq" data-d="1" data-k="${esc(l.k)}" aria-label="+" ${l.qty>=lineMax(l)?"disabled":""}>+</button></div><button class="linkbtn" data-act="mrm" data-k="${esc(l.k)}">${t("remove")}</button></div></div><b class="mt">${money(l.pr*l.qty)}</b></div>`).join("")}</div>
  <div class="dfoot"><div class="row total" style="margin:0 0 4px;border:0;padding-top:0"><span>${t("subtotal")}</span><span>${money(tot)}</span></div><p class="muted small" style="margin:0 0 14px">${t("shipping")}: ${money(shipCost(tot,false))} · tax calculated at checkout</p>
  <a class="btn primary block" href="#/checkout">${t("checkout")} →</a><a class="btn block" style="margin-top:8px" href="#/cart">${t("viewCart")}</a></div>`
  :`<div class="dbody"><div class="empty" style="border:0;padding:50px 10px"><b>${t("cartEmpty")}</b>${t("cartEmptyS")}<br><br><a class="btn primary" href="#/shop">${t("shopNow")} →</a></div></div>`}`}
 function openCart(){renderMini();openLayer("cartDrawer")}
 function quickView(id){
  const p=prod(id);if(!p)return;Trk.product(id);const c=catOf(p.cat),st=stockState(p),imgs=p.images&&p.images.length?p.images:[img0(p)];
- $("#qv").innerHTML=`<div class="box"><button class="iconbtn qvx" data-act="closeall" aria-label="${t("close")}">${X}</button>
+ setTimeout(()=>optSync("qv"),0);$("#qv").innerHTML=`<div class="box"><button class="iconbtn qvx" data-act="closeall" aria-label="${t("close")}">${X}</button>
  <div class="qvg">${carouselHtml(imgs,p.name,"qv",{thumbs:true})}</div>
  <div class="qvi"><span class="catname">${esc(c?c.name:"")}</span><h2>${esc(p.name)}</h2>${p.sku?`<span class="skuline">Item # ${esc(p.sku)}</span>`:""}${leadOf(p)&&st!=="out"?`<span class="mto"><b>Made to order</b> · ships in ${leadTxt(leadOf(p))}</span>`:`<span class="stock ${st}">${st==="out"?t("out"):st==="low"?t("low"):t("inStock")}</span>`}
  ${(()=>{const r=rating(p.id);return r?`<div class="crate">${stars(r.avg)}<span>${r.avg.toFixed(1)} (${r.n})</span></div>`:""})()}<div class="pricebox"><span class="price">${money(p.price)}</span></div>${p.short?`<p class="lead">${esc(p.short)}</p>`:""}
@@ -429,7 +447,7 @@ function viewProduct(id){
 /* product page: header height for the sticky parts, current section, small price + button in the section bar once the buy button is off screen */
 let pdIO=null;
 function pdHead(){const h=document.querySelector(".header");if(h)document.documentElement.style.setProperty("--hh",h.offsetHeight+"px")}
-function pdSetup(){const b=document.querySelector(".pdadd"),n=document.querySelector(".pdtabs");if(pdIO){pdIO.disconnect();pdIO=null}if(!b||!n)return;pdHead();
+function pdSetup(){optSync("pdp");const b=document.querySelector(".pdadd"),n=document.querySelector(".pdtabs");if(pdIO){pdIO.disconnect();pdIO=null}if(!b||!n)return;pdHead();
  if("IntersectionObserver"in window){pdIO=new IntersectionObserver(es=>n.classList.toggle("mini",!es[0].isIntersecting),{rootMargin:"-110px 0px 0px 0px"});pdIO.observe(b)}}
 addEventListener("resize",pdHead);
 let pdLock=0,pdT=0;addEventListener("scroll",()=>{if(pdT||Date.now()<pdLock||!document.querySelector(".pdtabs"))return;pdT=requestAnimationFrame(()=>{pdT=0;const L=[...document.querySelectorAll(".pdtabs [data-to]")],n=document.querySelector(".pdtabs");if(!n||!L.length)return;const y=n.getBoundingClientRect().bottom+40;let k=0;L.forEach((x,i)=>{const s=document.getElementById(x.dataset.to);if(s&&s.getBoundingClientRect().top<=y)k=i});
@@ -439,8 +457,8 @@ let pdLock=0,pdT=0;addEventListener("scroll",()=>{if(pdT||Date.now()<pdLock||!do
 function viewCart(){
  const L=cartLines();
  if(!L.length)return `<div class="page-head"><div class="shell"><h1>${t("cart")}</h1></div></div><div class="shell section"><div class="empty"><b>${t("cartEmpty")}</b>${t("cartEmptyS")}<br><br><a class="btn primary" href="#/shop">${t("shopNow")} →</a></div></div>`;
- return `<div class="page-head"><div class="shell"><h1>${t("cart")}</h1></div></div><div class="shell cartgrid"><div>${L.map(l=>`<div class="line"><a href="#/product/${l.p.id}"><img src="${esc(img0(l.p))}" alt=""></a><div><h3><a href="#/product/${l.p.id}">${esc(l.p.name)}</a></h3>${l.opt?`<div class="optline">${esc(optStr(l.opt,l.p))}</div>`:""}${l.p.sku?`<div class="optline">Item # ${esc(l.p.sku)}</div>`:""}${leadOf(l.p)?`<div class="optline mtol">Made to order · ships in ${leadTxt(leadOf(l.p))}</div>`:""}<div class="unit">${money(l.p.price)} / ${t("pcs")}</div><button class="linkbtn" data-act="rm" data-k="${esc(l.k)}">${t("remove")}</button></div>
- <div class="right"><div class="qty"><button data-act="cq" data-d="-1" data-k="${esc(l.k)}">−</button><input type="number" value="${l.qty}" min="1" max="${lineMax(l)}" data-act="cqi" data-k="${esc(l.k)}" aria-label="${t("qty")}"><button data-act="cq" data-d="1" data-k="${esc(l.k)}">+</button></div><b>${money(l.p.price*l.qty)}</b></div></div>`).join("")}
+ return `<div class="page-head"><div class="shell"><h1>${t("cart")}</h1></div></div><div class="shell cartgrid"><div>${L.map(l=>`<div class="line"><a href="#/product/${l.p.id}"><img src="${esc(lImg(l))}" alt=""></a><div><h3><a href="#/product/${l.p.id}">${esc(l.p.name)}</a></h3>${l.opt?`<div class="optline">${esc(optStr(l.opt,l.p))}</div>`:""}${l.sku?`<div class="optline">Item # ${esc(l.sku)}</div>`:""}${leadOf(l.p)?`<div class="optline mtol">Made to order · ships in ${leadTxt(leadOf(l.p))}</div>`:""}<div class="unit">${money(l.pr)} / ${t("pcs")}</div><button class="linkbtn" data-act="rm" data-k="${esc(l.k)}">${t("remove")}</button></div>
+ <div class="right"><div class="qty"><button data-act="cq" data-d="-1" data-k="${esc(l.k)}">−</button><input type="number" value="${l.qty}" min="1" max="${lineMax(l)}" data-act="cqi" data-k="${esc(l.k)}" aria-label="${t("qty")}"><button data-act="cq" data-d="1" data-k="${esc(l.k)}">+</button></div><b>${money(l.pr*l.qty)}</b></div></div>`).join("")}
  <a class="textlink" href="#/shop">← ${t("continueShop")}</a></div>${summary(true)}</div>`}
 /* ===== shipping & sales tax (same rules as private.prepare_order in the database) ===== */
 function shipCfg(){const s=S.settings,n=(v,d)=>{const x=parseFloat(v);return isNaN(x)?d:x},on=v=>v===true||v==="1"||v==="true";
@@ -453,7 +471,7 @@ function calcTotals(sub,express,st){const c=shipCfg(),ship=shipCost(sub,express)
 function shipNote(){const c=shipCfg();return `Standard (3–5 business days) — ${money(c.std)}${c.expOn?` · Express (1–2 business days) — ${money(c.exp)}`:""}`}
 function summary(withBtn,st,express){
  const sub=withBtn?cartTotal():coTotal(),T=calcTotals(sub,express,st);
- return `<aside class="summary" id="coSum"><h3>${t("yourOrder")}</h3>${withBtn?"":coLines().map(l=>`<div class="row small"><span>${esc(l.p.name)}${l.opt?` <span class="muted">(${esc(optStr(l.opt,l.p))})</span>`:""} × ${l.qty}${l.p.sku?`<br><span class="muted">Item # ${esc(l.p.sku)}</span>`:""}</span><span>${money(l.p.price*l.qty)}</span></div>`).join("")}
+ return `<aside class="summary" id="coSum"><h3>${t("yourOrder")}</h3>${withBtn?"":coLines().map(l=>`<div class="row small"><span>${esc(l.p.name)}${l.opt?` <span class="muted">(${esc(optStr(l.opt,l.p))})</span>`:""} × ${l.qty}${l.sku?`<br><span class="muted">Item # ${esc(l.sku)}</span>`:""}</span><span>${money(l.pr*l.qty)}</span></div>`).join("")}
  <div class="row"><span>${t("subtotal")}</span><b>${money(sub)}</b></div><div class="row"><span>${t("shipping")}${T.express?" (Express)":""}</span><span>${money(T.ship)}</span></div>
  <div class="row"><span>Estimated sales tax${!withBtn&&st?` <span class="muted small">(${T.rate?esc(st)+" "+(+T.rate.toFixed(3))+"%":"no sales tax in "+esc(st)})</span>`:""}</span><span${withBtn||!st?' class="muted small"':""}>${withBtn?"Calculated at checkout":st?money(T.tax):"Select your state"}</span></div>
  ${(()=>{const X=withBtn?cartLines():coLines(),M=leadMaxOf(X.map(l=>leadOf(l.p)));return M?`<p class="mto small">${X.every(l=>leadOf(l.p))?"Made to order":"Includes a made-to-order item"} — ships in ${leadTxt(M)}${X.every(l=>leadOf(l.p))?"":". In-stock items may ship earlier"}.</p>`:""})()}<div class="row total"><span>${withBtn?"Estimated total":t("total")}</span><span>${money(withBtn?T.sub+T.ship:T.total)}</span></div>${withBtn?`<a class="btn primary block" style="margin-top:14px" href="#/checkout">${t("checkout")} →</a>`:`<p class="small muted" style="margin:10px 0 0">Sales tax is based on your shipping state.</p>`}</aside>`}
@@ -498,7 +516,7 @@ async function placeOrder(f){
  const btn=f.querySelector("button:last-child");btn.disabled=true;
  if(shipCfg().pay){const r=await startPayment(fd);if(!r.ok){btn.disabled=false;$("#coErr").innerHTML=`<div class="note">${r.msg}</div>`;if(r.stock)refreshCatalog()}return}
  const d=new Date(),no="CHV-"+String(d.getFullYear()).slice(2)+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0")+"-"+Math.floor(1000+Math.random()*9000);
- const o={no,date:d.toISOString(),lines:coLines().map(l=>({id:l.p.id,name:l.p.name,sku:l.p.sku,price:l.p.price,qty:l.qty,...(l.opt?{opt:l.opt}:{})})),c:fd,sent:false};
+ const o={no,date:d.toISOString(),lines:coLines().map(l=>({id:l.p.id,name:l.p.name,sku:l.sku,price:l.pr,qty:l.qty,...(l.opt?{opt:l.opt}:{})})),c:fd,sent:false};
  const T=calcTotals(coTotal(),/express/i.test(fd.delivery||""),fd.state);Object.assign(o,{sub:T.sub,ship:T.ship,tax:T.tax,rate:T.rate,total:T.total});const bn=!!isBuyNow();
  LS.set("buyer",{name:fd.name,phone:fd.phone,email:fd.email,city:fd.city,address:fd.address.replace(", "+fd.address2,"").replace(/, $/,""),address2:fd.address2,state:fd.state,zip:fd.zip});
  let res={ok:false};try{res=await saveOrderToDb(o)}catch(e){}
@@ -751,7 +769,7 @@ document.addEventListener("change",e=>{
  else if(el.dataset.act==="fsort"){const raw=new URLSearchParams(location.hash.split("?")[1]||"").get("q");setParams({sort:el.value===(raw?"rel":"pop")?"":el.value})}
  else if(el.dataset.act==="fstock"){closeLayers(true);setParams({stock:el.checked?"1":""})}
  else if(el.dataset.act==="cqi"){const l=lineByKey(el.dataset.k);if(!l)return;l.qty=Math.max(1,Math.min(lineMax(l),parseInt(el.value)||1));setCart(cart);render()}
- else if(el.dataset.act==="optpick"){const fs=el.closest(".optset");if(fs)fs.querySelector(".optval").textContent=el.value;const b=el.closest(".opts");b&&b.classList.remove("need")}
+ else if(el.dataset.act==="optpick"){const fs=el.closest(".optset");if(fs)fs.querySelector(".optval").textContent=el.value;const b=el.closest(".opts");b&&b.classList.remove("need");if(b)optSync(b.dataset.scope)}
 });
 document.addEventListener("submit",e=>{const f=e.target;const k=f.dataset.form;if(!k)return;e.preventDefault();
  if(k==="artreq")Paint.submit(f);else if(k==="shopsearch")go(f);else if(k==="price"){const mn=f.min.value.trim(),mx=f.max.value.trim();let lo=mn===""?"":Math.max(0,+mn),hi=mx===""?"":Math.max(0,+mx);if(lo!==""&&hi!==""&&lo>hi)[lo,hi]=[hi,lo];closeLayers(true);setParams({min:lo,max:hi})}else if(k==="checkout")placeOrder(f);else if(k==="contact")sendContact(f);else if(k==="review")submitReview(f);else if(k==="track")trackSubmit(f);else if(k==="retreq")submitReturn(f);else if(k==="cancelord")submitCancel(f);else if(k==="delacct")deleteAccount(f);else if(k.startsWith("ac"))acSubmit(k,f)});

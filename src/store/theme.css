@@ -152,3 +152,6 @@ body{font-weight:450}h1,h2,h3.serif,.hero2 h1{font-weight:600}.card h3{font-weig
  .pdbar{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;position:fixed;left:0;right:0;bottom:0;z-index:45;background:#fff;border-top:1px solid var(--line);padding:9px 16px calc(9px + env(safe-area-inset-bottom))}.pdbar>div{display:flex;flex-direction:column;line-height:1.15}.pdbar .price{font-size:22px}.pdbar .old{margin:0;font-size:14px}.pdbar .btn{height:48px;font-size:17px;border-radius:4px}
  body:has(.pdbar) .chatbtn{bottom:calc(80px + env(safe-area-inset-bottom))}body:has(.pdbar) #footer{padding-bottom:72px}}
 @media print{.pdtabs,.pdbar{display:none}}
+/* variants: combination out of stock */
+.optchip.oos span{color:#9a9d96;border-style:dashed;text-decoration:line-through;text-decoration-color:#b9bcb4}
+.optchip.oos input:checked+span{color:#6b6e67;background:#f4f3ef;border-color:#9a9d96}

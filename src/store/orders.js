@@ -45,7 +45,7 @@ function orderTotals(o){const sub=o.subtotal!=null?+o.subtotal:+o.total;return `
 let MY_ORDERS={},MY_RETURNS={};
 /* ===== My orders: list (Amazon-style cards with product photos) and one order's page (#/account/orders/<order no>) =====
    The list shows only a short status; the step tracker, tracking number and all actions are on the order page. */
-const oItemImg=i=>{const p=prod(i.id);return p?img0(p):art("basket","#efece4","#e4ddd0")};
+const oItemImg=i=>{const p=prod(i.id),vi=p&&vImg(p,i.opt);return p?(vi!=null?p.images[vi]:img0(p)):art("basket","#efece4","#e4ddd0")};
 const oItemLink=i=>{const p=prod(i.id);return p&&p.active?"#/product/"+encodeURIComponent(p.id):""};
 const oUrl=(o,act)=>"#/account/orders/"+encodeURIComponent(o.order_no)+(act?"?act="+act:"");
 const RET_SHORT={requested:"Return requested",approved:"Return approved",received:"Return received",refunded:"Refund issued"};
@@ -184,7 +184,7 @@ function buyAgain(id,ix){const o=MY_ORDERS[id];if(!o)return;let added=0;const mi
  (o.items||[]).filter((_,k)=>ix==null||k===ix).forEach(i=>{const p=prod(i.id),nm=i.name||"An item";
   if(!p||!p.active)return miss.push(nm+" (no longer available)");
   if(p.stock<=0)return miss.push(nm+" (out of stock)");
-  let opt=null;if(optList(p).length){opt=i.opt&&typeof i.opt==="object"?i.opt:null;if(!opt||!optOk({opt},p))return miss.push(nm+" (options changed — please choose again)")}
+  let opt=null;if(optList(p).length){opt=i.opt&&typeof i.opt==="object"?i.opt:null;if(!opt||!optOk({opt},p)||hasVar(p)&&!varOf(p,opt))return miss.push(nm+" (options changed — please choose again)")}
   const line={id:p.id,qty:0,...(opt?{opt}:{})},k=lkey(line);let l=lineByKey(k);if(!l){l=line;cart.push(l)}
   const can=Math.min(+i.qty||1,lineMax(l));if(can<=0){if(!l.qty)cart=cart.filter(x=>x!==l);return miss.push(nm+" (no more in stock)")}
   l.qty+=can;added+=can;if(can<(+i.qty||1))miss.push(`${nm} (only ${can} added)`)});
