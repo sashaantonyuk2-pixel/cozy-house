@@ -33,7 +33,7 @@ async fillOrder(id){
  ${this.itemsPanel(o)}
  <div class="panel"><h2>Доставка</h2><div class="small" style="line-height:1.8">${esc(c.delivery||"—")}
   ${(o.shipments||[]).length?this.pkgList(o):o.carrier||o.tracking_number?`<br>${esc(o.carrier||"")}${o.tracking_number?` · ${tu?`<a class="textlink" href="${esc(tu)}" target="_blank" rel="noopener">${esc(o.tracking_number)} ↗</a>`:esc(o.tracking_number)+' <span class="muted">(не відстежується)</span>'}`:""}`:""}
-  ${o.delivered_at?`<br>✓ Доставлено ${this.day(o.delivered_at)}`:["new","confirmed","shipped"].includes(o.status)?(e=>`<br>Очікувана доставка: <b>${e.est?"~":""}${this.day(e.d)}</b>${e.est?' <span class="muted">(орієнтовно — точну дату вкажете при відправці)</span>':""}`)(this.estDelivery(o)):""}</div>
+  ${o.delivered_at?`<br>✓ Доставлено ${this.day(o.delivered_at)}`:["new","confirmed","shipped"].includes(o.status)?(e=>e.d?`<br>Очікувана доставка: <b>${this.day(e.d)}</b>`:`<br>Очікувана доставка: <span class="muted">${o.status==="shipped"?"не вказано":"вкажете при відправці"}</span>`)(this.estDelivery(o)):""}</div>
   ${o.status==="returned"?`<p class="small" style="color:#9a3d2a;margin:8px 0 0">↩ ${esc(o.return_reason||"Причину не вказано")}${this.noteOf(o).return_note?`: ${esc(this.noteOf(o).return_note)}`:""}</p>`:""}
   ${this.delivNote(o)}
   ${canShip?`<button type="button" class="btn sm primary" style="margin-top:10px" data-act="a:shipForm" data-id="${o.id}">${this.isPartial(o)?"Відправити решту":"Відправити"}</button>`:""}
@@ -147,16 +147,17 @@ async contactExtras(o){const c=o.customer||{},em=String(c.email||"").trim().toLo
 bizAdd(iso,n){const d=new Date(new Date(iso).toLocaleString("en-US",{timeZone:"America/New_York"}));let k=0;while(k<n){d.setDate(d.getDate()+1);if(d.getDay()%6)k++}const z=x=>String(x).padStart(2,"0");return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`},
 confirmBy(o){return this.shipBy(o)},
 /* ship-by: 2 business days after the purchase (US Eastern), as promised on the site; made-to-order items — their longest make time */
-shipDays(o){const L=orderLead(o);return L?L[1]:2},
+shipDays(o){const L=orderLead(o);return L?L[1]:shipTerms().prep[1]},
 shipBy(o){return this.bizAdd(o.created_at,this.shipDays(o))},
 /* orders list «Відправити до»: 2 business days after the purchase — bold red until the order ships; then a quiet «✓ shipped date» */
 cbCell(o){const s=o.status;if(s==="shipped"||s==="completed")return `<span class="muted small" title="Відправлено">✓ ${o.shipped_at?this.day(o.shipped_at):""}</span>`;if(s!=="new"&&s!=="confirmed")return `<span class="muted small">—</span>`;
- const t=this.nyToday(),d=this.shipBy(o),late=d<t;return `<span class="shipby" title="Відправте до кінця цього дня: ${orderLead(o)?"виготовлення "+leadTxt(orderLead(o),true):"2 робочі дні після покупки"} (час США, схід)">${this.day(d)}${late?" · прострочено":d===t?" · сьогодні":""}</span>`},
-estDelivery(o){if(o.delivery_eta)return{d:o.delivery_eta,est:false};const exp=/express/i.test((o.customer||{}).delivery||"");return{d:this.bizAddH(o.created_at,(exp?2:5)+this.shipDays(o)),est:true}},
+ const t=this.nyToday(),d=this.shipBy(o),late=d<t;return `<span class="shipby" title="Відправте до кінця цього дня: ${orderLead(o)?"виготовлення "+leadTxt(orderLead(o),true):shipTerms().prep[1]+" робочі дні після покупки"} (час США, схід)">${this.day(d)}${late?" · прострочено":d===t?" · сьогодні":""}</span>`},
+/* the delivery date is set by hand when shipping (no automatic estimate) */
+estDelivery(o){return{d:o.delivery_eta||null,est:false}},
 datesCell(o,noCb){const t=this.nyToday(),L=[];
  if((o.status==="new"||o.status==="confirmed")&&!noCb){const cb=this.shipBy(o),late=cb<t;L.push(`<span class="shipby" title="${orderLead(o)?"Виготовлення "+leadTxt(orderLead(o),true):"2 робочі дні після покупки"}">Відправити до ${this.day(cb)}${late?" · прострочено":""}</span>`)}
  if(o.status==="completed"&&o.delivered_at)L.push(`<span class="odl ok" title="Фактична дата доставки">${this.day(o.delivered_at)}</span>`);
- else if(["new","confirmed","shipped"].includes(o.status)){const e=this.estDelivery(o);L.push(`<span class="odl" title="${e.est?"Орієнтовно, за способом доставки — точну дату вкажіть при відправці":"Очікувана дата доставки"}">${e.est?"~":""}${this.day(e.d)}</span>`)}
+ else if(["new","confirmed","shipped"].includes(o.status)){const e=this.estDelivery(o);L.push(e.d?`<span class="odl" title="Очікувана дата доставки">${this.day(e.d)}</span>`:`<span class="odl muted" title="Дату доставки вкажете при відправці">—</span>`)}
  return L.join("")||`<span class="muted small">—</span>`},
 /* address split into the fields of the checkout form — each copied on its own (for filling a supplier's form) */
 addrRows(c){const stn=(US_STATES.find(x=>x[0]===c.state)||[])[1],tel=String(c.phone||"").replace(/[^+\d]/g,"");
@@ -213,10 +214,10 @@ delayForm(o){const t=this.nyToday(),base=o.delivery_eta&&o.delivery_eta>t?o.deli
  <button class="btn primary sm">Зберегти затримку</button><button type="button" class="btn sm ghost" data-act="a:delayForm" data-id="${o.id}">Скасувати</button>
  <span class="help">Покупець побачить «Delayed», нову дату й причину в «My orders» і на «Track your order». Замовлення стане «Доставлене» вже після нової дати.</span></form>`},
 RREASONS:["Краща ціна","Товар у поганому стані","Бракований товар","Надіслано не той товар","Товарний вигляд (не як на фото)","Передумав(-ла)","Інше"],
-CARRIERS:["USPS","UPS","FedEx","DHL","Other"],/* saved in English — the customer sees it */
+CARRIERS:["Ukrposhta","Nova Poshta","Meest","DHL","UPS","FedEx","USPS","Other"],/* saved in English — the customer sees it */
 /* delivery date without a tracking service: ship day + business days (no weekends, no US holidays); days come from the shipping
    method, or from the service written in the tracking number (UPS 1Z…, USPS Priority / Express) */
-etaDefault(o,car,trk){const exp=/express/i.test((o.customer||{}).delivery||"");return this.bizAddH(new Date().toISOString(),this.carSvc(car,trk)||(exp?2:5),car)},
+etaDefault(o,car,trk){const exp=/express/i.test((o.customer||{}).delivery||""),T=shipTerms();return this.addDays(this.nyToday(),(exp?T.exp:T.std)[1])},
 usHol(y,usps){const z=(m,d)=>{const x=new Date(Date.UTC(y,m-1,d)),w=x.getUTCDay();if(w===0)x.setUTCDate(d+1);else if(w===6)x.setUTCDate(d-1);return x.toISOString().slice(0,10)},nth=(m,w,n)=>{const x=new Date(Date.UTC(y,m-1,1));x.setUTCDate(1+(w-x.getUTCDay()+7)%7+(n-1)*7);return x.toISOString().slice(0,10)},last=(m,w)=>{const x=new Date(Date.UTC(y,m,0));x.setUTCDate(x.getUTCDate()-(x.getUTCDay()-w+7)%7);return x.toISOString().slice(0,10)};
  return[z(1,1),last(5,1),z(7,4),nth(9,1,1),nth(11,4,4),z(12,25),...(usps?[nth(1,1,3),nth(2,1,3),z(6,19),nth(10,1,2),z(11,11)]:[])]},
 bizAddH(iso,n,car){let d=new Date(iso).toLocaleDateString("en-CA",{timeZone:"America/New_York"}),k=0;const hol={};while(k<n){d=this.addDays(d,1);const y=+d.slice(0,4);hol[y]=hol[y]||this.usHol(y,!car||car==="USPS");if(new Date(d+"T12:00:00Z").getUTCDay()%6&&!hol[y].includes(d))k++}return d},

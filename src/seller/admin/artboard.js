@@ -1,7 +1,7 @@
 /* ===== Seller Central · Картини й ткацтво: дошка заявок (перетягування між статусами) і календар робіт по тижнях =====
    Same art_requests as the list; a move asks for confirmation (the buyer sees the new status on the request page) */
 Object.assign(Admin,{
-ABCOLS:[["s1","1 · Запит / обговорення",["new"]],["s2","2 · Пропозиція ціни",["quoted","declined"]],["s3","3 · Передоплата",["accepted"]],["s4","4 · Виконання й фотозвіт",["painting","finished"]],["s5","5 · Відправлення",["shipped","delivered"]]],
+ABCOLS:[["s1","1 · Запит / обговорення",["new"]],["s2","2 · Пропозиція ціни",["quoted","declined"]],["s3","3 · Передоплата",["accepted"]],["s4","4 · Виконання",["painting"]],["s5","5 · Готове",["finished"]],["s6","6 · Відправлення",["shipped","delivered"]]],
 abColOf(r){return this.ABCOLS.findIndex(c=>c[2].includes(r.status))},
 artViews(v){const b="#/admin/"+this.artR();return `<div class="artviews" role="tablist">${[["","Список"],["board","Дошка"],["cal","Календар"]].map(([k,l])=>`<a role="tab" class="${v===k?"on":""}" aria-selected="${v===k}" href="${b}${k?"?view="+k:""}">${l}</a>`).join("")}</div>`},
 /* date the work is promised for: the date in the quote, otherwise the date the buyer asked for */
@@ -21,8 +21,9 @@ async artBMove(id,ck){const r=(this.artBData||[]).find(x=>x.id===+id);if(!r)retu
  if(from===0)return this.artDo(r.id,"price");
  if(from===1)return toast(r.status==="declined"?"Покупець відмовився — нову ціну можна надіслати з картки заявки":"Ціну приймає покупець на сторінці заявки — далі з'явиться «Передоплата»");
  if(from===2)return this.artDo(r.id,r.deposit_paid_at||r.paid_at?"start":"dep");
+ if(from===3)return this.artDo(r.id,"finish");
  const s=this.artStage(r);if(s==="toship")return this.artDo(r.id,"ship");
- return toast(s==="work"?"Спершу «Готово — надіслати фото» (у картці заявки)":s==="photo"?"Чекаємо, поки покупець погодить фото (або «Покупець погодив»)":"Спершу позначте оплату решти отриманою")},
+ return toast(s==="photo"?"Чекаємо, поки покупець погодить фото (або «Покупець погодив»)":"Спершу позначте оплату решти отриманою")},
 /* ---- calendar: works promised per week (Mon–Sun), next 10 weeks + overdue + without date ---- */
 artCalPage(){setTimeout(()=>this.artCalFill(),0);return `<div id="artCal"><p class="muted">Завантаження…</p></div><p class="help">Тут роботи «Погоджено» і «У роботі» за датою «Буде готова до» (або датою, яку просив покупець). Пунктиром — ще не погоджені (ціну надіслано). Скільки робіт на тиждень ви берете, видно по кількості в кожному тижні.</p>`},
 async artCalFill(){const box=$("#artCal");if(!box)return;let L;try{L=await this.artBLoad()}catch(e){box.innerHTML=`<div class="note">Не вдалося завантажити: ${esc(e.message)}</div>`;return}if(!$("#artCal"))return;

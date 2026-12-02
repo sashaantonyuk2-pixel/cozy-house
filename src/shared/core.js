@@ -52,6 +52,10 @@ const US_STATES=[["AL","Alabama"],["AK","Alaska"],["AZ","Arizona"],["AR","Arkans
 const MKT_DEF={holiday:{on:false,name:"Christmas",date:"",lead:45,msg:"Order by {date} for {holiday} delivery",last:"Last chance: choose Express by {date} for {holiday} delivery",after:"",afterOn:false},fbt:{on:true,max:2}};
 const mktCfg=()=>{const m=S.settings.mkt||{};return{holiday:{...MKT_DEF.holiday,...(m.holiday||{})},fbt:{...MKT_DEF.fbt,...(m.fbt||{})}}};
 const nyDay=()=>new Date().toLocaleDateString("en-CA",{timeZone:"America/New_York"});
+/* shop shipping terms (Settings → Доставка): from, prep business days, days on the way (standard / express); "1–3" style strings */
+const rngParse=(v,d)=>{const m=String(v??"").match(/(\d+)\s*[–-]\s*(\d+)/)||String(v??"").match(/(\d+)/);if(!m)return d;const a=+m[1],b=+(m[2]||m[1]);return b>=a&&a>=0?[a,b]:d};
+const rngTxt=a=>a[0]===a[1]?String(a[0]):a[0]+"–"+a[1];
+const shipTerms=()=>{const s=S.settings;return{from:String(s.shipFrom||"Ukraine").trim()||"Ukraine",prep:rngParse(s.shipPrep,[1,3]),std:rngParse(s.shipStdDays,[10,21]),exp:rngParse(s.shipExpDays,[4,7])}};
 /* n business days back (Mon–Fri) from an ISO day */
 function bizBack(iso,n){const d=new Date(iso+"T12:00:00");let k=0;while(k<n){d.setDate(d.getDate()-1);if(d.getDay()%6)k++}return d.toISOString().slice(0,10)}
 function bizFwd(iso,n){const d=new Date(iso+"T12:00:00");let k=0;while(k<n){d.setDate(d.getDate()+1);if(d.getDay()%6)k++}return d.toISOString().slice(0,10)}
@@ -61,9 +65,9 @@ function artShip(kind,r){const A=artCfg(kind),P=Array.isArray(A.shipPrep)?A.ship
 const calFwd=(iso,n)=>{const d=new Date(iso+"T12:00:00");d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
 /* estimate: from the ready date (prep + transit) or, once shipped, from the ship date (transit only) */
 function artEta(ready,kind,r){const S=artShip(kind,r);if(r&&r.shipped_at){const d=String(r.shipped_at).slice(0,10);return[calFwd(d,S.transit[0]),calFwd(d,S.transit[1])]}if(!/^\d{4}-\d{2}-\d{2}$/.test(ready||""))return null;return[calFwd(bizFwd(ready,S.prep[0]),S.transit[0]),calFwd(bizFwd(ready,S.prep[1]),S.transit[1])]}
-/* last order days that still arrive the day before the holiday: ships in 2 business days, then 5 (standard) or 2 (express) */
-function holidayCut(h,expOn){if(!h||!/^\d{4}-\d{2}-\d{2}$/.test(h.date||""))return null;const eve=new Date(h.date+"T12:00:00");eve.setDate(eve.getDate()-1);const by=eve.toISOString().slice(0,10);
- return{std:bizBack(by,7),exp:expOn?bizBack(by,4):null}}
+/* last order days that still arrive the day before the holiday: ships within the longest prep (business days), then the longest time on the way (days) */
+function holidayCut(h,expOn){if(!h||!/^\d{4}-\d{2}-\d{2}$/.test(h.date||""))return null;const eve=new Date(h.date+"T12:00:00");eve.setDate(eve.getDate()-1);const by=eve.toISOString().slice(0,10),T=shipTerms(),back=(n)=>{const d=new Date(by+"T12:00:00");d.setDate(d.getDate()-n);return d.toISOString().slice(0,10)};
+ return{std:bizBack(back(T.std[1]),T.prep[1]),exp:expOn?bizBack(back(T.exp[1]),T.prep[1]):null}}
 /* what the banner says today (null = nothing to show) */
 function holidayMsg(h,expOn,today){if(!h||!h.on)return null;const c=holidayCut(h,expOn);if(!c)return null;today=today||nyDay();
  const start=new Date(h.date+"T12:00:00");start.setDate(start.getDate()-(+h.lead||45));if(today<start.toISOString().slice(0,10)||today>h.date)return null;
@@ -129,7 +133,7 @@ const leadMaxOf=list=>list.filter(Boolean).reduce((m,x)=>!m||x[1]>m[1]?x:m,null)
 /* the longest make time among the items of an order that still have to ship (all items once everything has shipped) */
 function orderLead(o){const it=(o.items||[]).map((x,i)=>({x,q:(+x.qty||0)-(+x.cancelled_qty||0),s:(o.shipments||[]).reduce((a,p)=>a+(p.items||[]).filter(l=>+l.i===i).reduce((b,l)=>b+(+l.qty||0),0),0)})).filter(z=>z.q>0),left=it.filter(z=>z.q>z.s);
  return leadMaxOf((left.length?left:it).map(z=>Array.isArray(z.x.lead)&&z.x.lead.length===2?z.x.lead.map(Number):null))}
-const shipsIn=o=>{const L=orderLead(o);return L?"includes made-to-order items and ships in "+leadTxt(L):"ships within 1–2 business days"};
+const shipsIn=o=>{const L=orderLead(o),T=shipTerms();return L?"includes made-to-order items and ships in "+leadTxt(L):`ships from ${T.from} within ${rngTxt(T.prep)} business days`};
 
 /* ===== made-for-you pages: paintings (#/paintings, S.settings.art) and weaving (#/handwoven, S.settings.weave) ===== */
 const ART_DEF={on:false,title:"Your photo, painted by hand",lead:"Send us a photo or any picture you love. We paint it in the size you choose, and you can follow the work as it happens.",
