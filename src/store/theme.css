@@ -209,3 +209,4 @@ body{font-weight:450}h1,h2,h3.serif,.hero2 h1{font-weight:600}.card h3{font-weig
 .ptst{grid-template-columns:repeat(5,minmax(0,1fr))}
 .ptcancel{margin:0 0 14px;padding:12px 16px;border:1px solid #f0c9c2;background:#fdf3f1;border-radius:10px;color:#7a2418}
 .mast.cancelled{background:#fdf0ee;color:#b42318}
+.ptcanc{margin:10px 0 0}.ptcanc .linkbtn{color:#9a3d2a;font-size:14px}
