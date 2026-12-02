@@ -158,3 +158,18 @@ h1,h2,h3,h3.serif,.panel h2{font-family:var(--ui);font-weight:600;letter-spacing
 .omore .ait{display:flex;flex-direction:column;gap:1px}
 .omore .aic{width:18px;height:18px;flex:none;margin-top:1px;fill:none;stroke:#6b716b;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .omore .actlist .danger .aic{stroke:#b42318}
+/* order page: buyer block (variant B) */
+.obhead{display:flex;align-items:center;gap:12px;margin:2px 0 12px}
+.obav{width:40px;height:40px;border-radius:50%;background:#eeece6;color:#4a4a45;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px;flex:none}
+#ordPage .obhead .small{font-size:13px;margin-top:1px}
+.obrow{display:flex;align-items:center;gap:9px;padding:5px 0;min-width:0}
+.obrow a{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.osvg{width:17px;height:17px;flex:none;fill:none;stroke:#6b716b;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.obic{all:unset;margin-left:auto;cursor:pointer;width:28px;height:28px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.obic:hover,.obic:focus-visible{background:#f0f1ee}.obic .osvg{stroke:#8a8f88}.obic:hover .osvg{stroke:#2f3a32}
+.obic:focus-visible{outline:2px solid var(--forest);outline-offset:1px}
+.obsub{font-size:12.5px;color:#7a7f78;margin:14px 0 6px}
+.obaddr{display:flex;gap:8px;border:1px solid #e3e5e1;border-radius:8px;padding:9px 8px 9px 12px}
+.obaddrt{white-space:pre-wrap;line-height:1.5;font-size:15px;min-width:0}
+.obacts{margin-left:auto;display:flex;gap:2px;align-items:flex-start}.obacts .obic{margin-left:0}
+.obcard{display:inline-block;margin-top:14px;font-size:14px}
