@@ -376,7 +376,7 @@ function viewHome(){
  return `<section class="hero2" data-track="hero" aria-label="${esc(st.heroTitle||st.name)}"><picture>${st.heroImageMobile?`<source media="(max-width:700px)" srcset="${esc(heroMob)}">`:""}<img src="${esc(heroImg)}" alt="" fetchpriority="high" style="object-position:${esc(pos)}"></picture>
  <div class="shell hero2-in"><div class="hero2-box">${st.heroEyebrow?`<span class="eyebrow">${esc(st.heroEyebrow)}</span>`:""}<h1>${esc(st.heroTitle)}</h1>${st.heroText?`<p>${esc(st.heroText)}</p>`:""}
  ${st.heroButtons==="1"?`<div class="hero-cta"><a class="btn hero-btn" href="${esc(link)}">${esc(st.heroBtnText||t("shopNow"))} →</a><a class="btn hero-btn2" href="#/about">Our story</a></div>`:""}</div></div>${st.heroButtons==="1"?"":`<a class="hero2-link" href="${esc(link)}" aria-label="${esc(st.heroBtnText||t("shopNow"))}"></a>`}</section>
- <div class="shell perkwrap"><div class="perks" data-track="perks">${PERKS.map(([ic,k,h])=>{const inner=`<i aria-hidden="true">${PERK_SVG[ic]}</i><b>${t(k).replace("{from}",shipTerms().from)}</b><span>${t(k+"s").replace("{days}",shipCfg().days).replace("{prep}",rngTxt(shipTerms().prep))}</span>`;return h?`<a class="perk" href="${h}">${inner}</a>`:`<button type="button" class="perk" data-act="perkchat">${inner}</button>`}).join("")}</div></div>
+ <div class="shell perkwrap"><div class="perks" data-track="perks">${PERKS.map(([ic,k,h])=>{const inner=`<i aria-hidden="true">${PERK_SVG[ic]}</i><b>${t(k)}</b><span>${t(k+"s").replace("{days}",shipCfg().days).replace("{prep}",rngTxt(shipTerms().prep))}</span>`;return h?`<a class="perk" href="${h}">${inner}</a>`:`<button type="button" class="perk" data-act="perkchat">${inner}</button>`}).join("")}</div></div>
  <section class="section" style="padding-top:20px" data-track="categories"><div class="shell"><div class="cathead"><h2>${lang==="en"?"Shop by category":"Оберіть категорію"}</h2><a class="textlink" href="#/shop">${t("viewAll")}</a></div>
  ${catMosaic(topCats())}</div></section>
  <section class="section alt" data-track="featured"><div class="shell"><div class="section-head"><div><h2>${t("featured")}</h2></div><a class="textlink" href="#/shop">${t("viewAll")}</a></div><div class="grid home4">${feat.slice(0,4).map(card).join("")}</div></div></section>
@@ -446,7 +446,7 @@ function viewProduct(id){
  const add=(cls,txt)=>`<button class="btn primary ${cls}" data-act="addq" data-id="${p.id}" ${out?"disabled":""}>${out?t("notAvail"):txt||t("addToCart")}</button>`;
  const tabs=[p.desc?["pd-about","About"]:null,specs.length||p.sku?["pd-det","Details"]:null,["reviews","Reviews"+(r?" ("+r.n+")":"")],["pd-del","Delivery & returns"]].filter(Boolean);
  const SVG=d=>`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
- const ST=shipTerms(),shipTxt=lead?`Made to order, ships in ${leadTxt(lead)}, then about ${rngTxt(ST.std)} days on the way`:`Ships from ${ST.from} in ${rngTxt(ST.prep)} business days, then about ${rngTxt(ST.std)} days on the way`;
+ const ST=shipTerms(),shipTxt=lead?`Made to order, ships in ${leadTxt(lead)}, then ${rngTxt(ST.std)} business days`:`Ships in ${rngTxt(ST.prep)} business days, then ${rngTxt(ST.std)} business days`;
  setTimeout(pdSetup,0);
  return `<div class="shell"><nav class="crumbs pdcr" aria-label="Breadcrumb"><a href="#/">${t("home")}</a> / <a href="#/shop">${t("shop")}</a>${cp?` / <a href="#/shop?cat=${cp.id}">${esc(cp.name)}</a>`:""}${c?` / <a href="#/shop?cat=${c.id}">${esc(c.name)}</a>`:""} / <span aria-current="page">${esc(p.name)}</span></nav>
  <div class="pdp pdp4"><div class="gallery">${carouselHtml(imgs,p.imgAlt||p.name,"pdp",{thumbs:true,zoom:true})}${disc?`<span class="label sale pdoff">−${Math.round(100-p.price/p.oldPrice*100)}%</span>`:""}</div>
@@ -461,7 +461,7 @@ function viewProduct(id){
  <nav class="pdtabs" aria-label="Product sections"><div class="shell">${tabs.map(([k,l],i)=>`<button type="button" class="${i?"":"on"}" data-act="pdgo" data-to="${k}">${l}</button>`).join("")}<div class="pdmini">${price}${add("")}</div></div></nav>
  <div class="shell pdbody"><div class="pdtwo${p.desc&&(specs.length||p.sku)?"":" one"}">${p.desc?`<section id="pd-about"><h2>${t("description")}</h2><div class="desc">${esc(p.desc)}</div></section>`:""}${specs.length||p.sku?`<section id="pd-det"><h2>${t("specs")}</h2><table class="specs">${[...specs,...(p.sku?[["Item number",p.sku]]:[])].map(x=>`<tr><td>${esc(x[0])}</td><td>${esc(x[1])}</td></tr>`).join("")}</table></section>`:""}</div>
  ${reviewsHtml(p)}
- <section id="pd-del"><h2>Delivery & returns</h2><div class="pddl"><div><b>Standard shipping, ${money(c0.std)}</b><p>${lead?`Made to order: ships in ${leadTxt(lead)}`:`Ships from ${esc(ST.from)} within ${rngTxt(ST.prep)} business days`}, then about ${rngTxt(ST.std)} days on the way. <a class="textlink" href="#/delivery">Shipping & payment</a></p></div><div><b>${lead?"Made to order — no returns":c0.days+" days to return"}</b><p>${lead?"Made-to-order items can’t be returned. If it arrives damaged, message us within 48 hours of delivery.":"Unused and in the original packaging, counted from delivery."} <a class="textlink" href="#/returns">Return policy</a></p></div><div><b>Arrived damaged?</b><p>Send us a photo and we’ll cover the return label.</p></div></div></section>
+ <section id="pd-del"><h2>Delivery & returns</h2><div class="pddl"><div><b>Standard shipping, ${money(c0.std)}</b><p>${lead?`Made to order: ships in ${leadTxt(lead)}`:`Ships within ${rngTxt(ST.prep)} business days`}, then ${rngTxt(ST.std)} business days on the way. <a class="textlink" href="#/delivery">Shipping & payment</a></p></div><div><b>${lead?"Made to order — no returns":c0.days+" days to return"}</b><p>${lead?"Made-to-order items can’t be returned. If it arrives damaged, message us within 48 hours of delivery.":"Unused and in the original packaging, counted from delivery."} <a class="textlink" href="#/returns">Return policy</a></p></div><div><b>Arrived damaged?</b><p>Send us a photo and we’ll cover the return label.</p></div></div></section>
  ${rel.length?`<section><h2>${t("related")}</h2><div class="grid">${rel.map(card).join("")}</div></section>`:""}</div>
  <div class="pdbar"><div>${price}</div>${add("")}</div>`}
 /* product page: header height for the sticky parts, current section, small price + button in the section bar once the buy button is off screen */
@@ -483,12 +483,12 @@ function viewCart(){
 /* ===== shipping & sales tax (same rules as private.prepare_order in the database) ===== */
 function shipCfg(){const s=S.settings,n=(v,d)=>{const x=parseFloat(v);return isNaN(x)?d:x},on=v=>v===true||v==="1"||v==="true";
  return{std:n(s.shipStandard,12),exp:n(s.shipExpress,25),expOn:on(s.expressOn),pay:on(s.paymentsOn),rates:s.taxRates&&typeof s.taxRates==="object"?s.taxRates:{},taxShip:on(s.taxShipping),days:n(s.returnDays,14)}}
-function deliveryOpts(){const c=shipCfg(),T=shipTerms(),L=[{k:"standard",label:`Standard shipping (${rngTxt(T.std)} days)`,price:c.std}];if(c.expOn)L.push({k:"express",label:`Express shipping (${rngTxt(T.exp)} days)`,price:c.exp});return L}
+function deliveryOpts(){const c=shipCfg(),T=shipTerms(),L=[{k:"standard",label:`Standard shipping (${rngTxt(T.std)} business days)`,price:c.std}];if(c.expOn)L.push({k:"express",label:`Express shipping (${rngTxt(T.exp)} business days)`,price:c.exp});return L}
 function shipCost(sub,express){const c=shipCfg();return express&&c.expOn?c.exp:c.std}
 function taxRate(st){const r=parseFloat(shipCfg().rates[st]);return isNaN(r)?0:Math.min(20,Math.max(0,r))}
 function calcTotals(sub,express,st){const c=shipCfg(),ship=shipCost(sub,express),rate=st?taxRate(st):0,tax=Math.round((sub+(c.taxShip?ship:0))*rate+1e-9)/100;
  return{sub,ship,rate,tax,total:Math.round((sub+ship+tax)*100)/100,express:!!(express&&c.expOn)}}
-function shipNote(){const c=shipCfg(),T=shipTerms();return `Standard (${rngTxt(T.std)} days) — ${money(c.std)}${c.expOn?` · Express (${rngTxt(T.exp)} days) — ${money(c.exp)}`:""}`}
+function shipNote(){const c=shipCfg(),T=shipTerms();return `Standard (${rngTxt(T.std)} business days) — ${money(c.std)}${c.expOn?` · Express (${rngTxt(T.exp)} business days) — ${money(c.exp)}`:""}`}
 function summary(withBtn,st,express){
  const sub=withBtn?cartTotal():coTotal(),T=calcTotals(sub,express,st);
  return `<aside class="summary" id="coSum"><h3>${t("yourOrder")}</h3>${withBtn?"":coLines().map(l=>`<div class="row small"><span>${esc(l.p.name)}${l.opt?` <span class="muted">(${esc(optStr(l.opt,l.p))})</span>`:""} × ${l.qty}${l.sku?`<br><span class="muted">Item # ${esc(l.sku)}</span>`:""}</span><span>${money(l.pr*l.qty)}</span></div>`).join("")}
@@ -499,7 +499,10 @@ function viewCheckout(){
  if(!coLines().length){location.hash=/[?&]buy=1/.test(location.hash)?"#/":"#/cart";return""}
  const o=s=>(s||"").split("\n").map(x=>x.trim()).filter(Boolean);let d=LS.get("buyer",{});
  if(user&&!profile){loadProfile().then(()=>{if(location.hash.startsWith("#/checkout"))render()})}
+ if(user&&!Addr.list){Addr.load().then(()=>{if(location.hash.startsWith("#/checkout")){const f=$('[data-form="checkout"]'),dirty=f&&f.dataset.touched;if(!dirty)render()}}).catch(()=>{Addr.list=[]})}
+ const AL=user&&Addr.list||[],AD=AL.find(a=>a.is_default)||AL[0];
  if(user&&profile)d={...d,name:profile.full_name||d.name,phone:profile.phone||d.phone,email:user.email,city:profile.city||d.city,address:profile.address_line||d.address,address2:profile.address_line?(profile.address_line2||""):d.address2,state:profile.state||d.state,zip:profile.zip||d.zip};
+ if(AD)d={...d,address:AD.address,address2:AD.address2||"",city:AD.city,state:AD.state,zip:AD.zip,phone:d.phone||AD.phone||""};
  return `<div class="page-head"><div class="shell"><div class="crumbs"><a href="#/cart">${t("cart")}</a> / ${t("checkout")}</div><h1>${t("checkoutT")}</h1></div></div>
  <div class="shell cartgrid"><form class="stack" data-form="checkout" novalidate>${isBuyNow()?`<div class="signhint buynowbar"><b>Buy now:</b> you’re checking out just this item.${cartLines().length?` Your cart (${cartLines().reduce((s,l)=>s+l.qty,0)}) is saved — <a class="textlink" href="#/cart">go to cart</a>.`:""}</div>`:""}${sb&&!user?`<div class="signhint">Have an account? <a class="textlink" href="#/account" data-act="cologin">Sign in</a> for faster checkout — or continue as a guest.</div>`:""}<div class="panel"><h2>${t("contactsT")}</h2><div class="form">
  <div class="full"><label>Full name <span class="req">*</span></label><input class="field" name="name" autocomplete="name" maxlength="120" value="${esc(d.name)}" required></div>
@@ -507,12 +510,12 @@ function viewCheckout(){
  <div><label>${t("phone")} <span class="req">*</span></label><input class="field" name="phone" type="tel" autocomplete="tel" maxlength="40" value="${esc(d.phone)}" placeholder="(555) 123-4567" required><div class="ferr" data-for="phone"></div></div>
  <p class="full help" style="margin:0">We’ll email your order confirmation and tracking number. Your phone is only used by the carrier for delivery.</p></div></div>
  <div class="panel"><h2>${t("deliveryM")}</h2><div class="radio">${deliveryOpts().map((x,i)=>{return `<label class="shipopt"><input type="radio" name="delivery" value="${esc(x.label)}" ${i?"":"checked"}><span>${esc(x.label)}</span><b>${money(x.price)}</b></label>`}).join("")}</div>
- <h3 style="margin:20px 0 4px;font-size:16px">Shipping address</h3><div class="form" style="margin-top:10px"><div class="full"><label>Street address (house number and street) <span class="req">*</span></label><input class="field" name="address" autocomplete="address-line1" maxlength="150" value="${esc(d.address)}" placeholder="123 Main St" required><div class="ferr" data-for="address"></div></div>
+ <h3 style="margin:20px 0 4px;font-size:16px">Shipping address</h3>${AL.length?`<div style="margin-top:10px"><label class="lbl">Ship to a saved address</label><select class="field" data-act="coaddr" aria-label="Saved addresses">${AL.map(a=>`<option value="${a.id}" ${a===AD?"selected":""}>${esc(Addr.line(a))}${a.is_default?" (default)":""}</option>`).join("")}<option value="">A new address…</option></select></div>`:""}<div class="form" style="margin-top:10px"><div class="full"><label>Street address (house number and street) <span class="req">*</span></label><input class="field" name="address" autocomplete="address-line1" maxlength="150" value="${esc(d.address)}" placeholder="123 Main St" required><div class="ferr" data-for="address"></div></div>
  <div class="full"><label>Apartment, suite, unit, floor <span class="muted small">(optional)</span></label><input class="field" name="address2" autocomplete="address-line2" maxlength="60" placeholder="Apt 4B" value="${esc(d.address2||"")}"></div>
  <div><label>${t("city")} <span class="req">*</span></label><input class="field" name="city" autocomplete="address-level2" maxlength="100" value="${esc(d.city)}" required></div>
  <div><label>State <span class="req">*</span></label><select class="field" name="state" autocomplete="address-level1" required><option value="">Select state</option>${US_STATES.map(([c,n])=>`<option value="${c}" ${stateCode(d.state)===c?"selected":""}>${n}</option>`).join("")}</select></div>
  <div><label>ZIP code <span class="req">*</span></label><input class="field" name="zip" autocomplete="postal-code" inputmode="numeric" maxlength="10" value="${esc(d.zip)}" placeholder="12345" required><div class="ferr" data-for="zip"></div></div>
- <div><label>Country</label><input class="field" value="United States" disabled></div></div></div>
+ <div><label>Country</label><input class="field" value="United States" disabled></div>${user?`<label class="check full" ${AD?"hidden":""}><input type="checkbox" name="saveaddr" value="1" ${AD?"":"checked"}> Save this address to my account</label>`:""}</div></div>
  <div class="panel"><h2>${t("paymentM")}</h2>${shipCfg().pay?`<div class="paysecure"><div><b>Pay securely by card, Apple Pay or Google Pay</b><br><span class="small muted">You’ll complete payment on a secure Stripe page. Your order is placed as soon as the payment goes through.</span></div></div><input type="hidden" name="payment" value="Card (Stripe)">`:payStub(o(S.settings.paymentOptions)[0]||"Card — we’ll email you a secure payment link")}
  <div style="margin-top:14px"><label class="lbl">${t("comment")}</label><textarea class="field" name="comment"></textarea></div></div>
  <div id="coErr">${/[?&]canceled=1/.test(location.hash)?`<div class="note">Payment was cancelled — nothing was charged. Your cart is saved, you can try again.</div>`:""}</div><p class="small muted" style="margin:0">By placing your order, you agree to our <a class="textlink" href="#/terms" target="_blank">Terms of Service</a> and <a class="textlink" href="#/privacy" target="_blank">Privacy Policy</a>.</p><button class="btn primary block" style="padding:15px">${shipCfg().pay?"Continue to payment":t("placeOrder")} →</button></form>${summary(false,stateCode(d.state),false)}</div>`}
@@ -532,7 +535,7 @@ async function placeOrder(f){
  f.querySelectorAll(".field").forEach(i=>i.classList.toggle("bad",bad.includes(i.name)));
  f.querySelectorAll(".ferr").forEach(x=>{const m=errs[x.dataset.for];x.textContent=m&&m!=="Required"?m:""});
  if(bad.length){$("#coErr").innerHTML=`<div class="note">${t("required")}</div>`;const first=f.querySelector(".field.bad");first&&first.focus();return}
- $("#coErr").innerHTML="";fd.address=fd.address+(fd.address2?", "+fd.address2:"");
+ $("#coErr").innerHTML="";Addr.saveFromCheckout({...fd});fd.address=fd.address+(fd.address2?", "+fd.address2:"");delete fd.saveaddr;
  const btn=f.querySelector("button:last-child");btn.disabled=true;
  if(shipCfg().pay){const r=await startPayment(fd);if(!r.ok){btn.disabled=false;$("#coErr").innerHTML=`<div class="note">${r.msg}</div>`;if(r.stock)refreshCatalog()}return}
  const d=new Date(),no="CHV-"+String(d.getFullYear()).slice(2)+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0")+"-"+Math.floor(1000+Math.random()*9000);
@@ -758,6 +761,11 @@ document.addEventListener("click",e=>{
   acctmenu:()=>{e.preventDefault();const w=$("#acctWrap"),o=!w.classList.contains("open");w.classList.toggle("open",o);el.setAttribute("aria-expanded",String(o))},
   pwopen:()=>pwToggle(),
   pw:()=>{const i=el.parentNode.querySelector("input");i.type=i.type==="password"?"text":"password";el.textContent=i.type==="password"?"Show":"Hide"},
+  adradd:()=>Addr.fill("new"),
+  adredit:()=>Addr.fill(id),
+  adrcancel:()=>Addr.fill(),
+  adrdef:()=>Addr.setDefault(id),
+  adrdel:()=>Addr.remove(id),
   signout:async()=>{await sb.auth.signOut();profile=null;favs=[];LS.set("favs",favs);badges();toast("Signed out");location.hash="#/account"},
   cologin:()=>{LS.set("afterLogin","#/checkout")},
   filters:()=>openLayer("filters"),
@@ -787,6 +795,7 @@ document.addEventListener("change",e=>{
  const el=e.target;
  if(el.dataset.act==="sortchange"){const f=el.form;go(f)}
  else if(el.dataset.act==="fsort"){const raw=new URLSearchParams(location.hash.split("?")[1]||"").get("q");setParams({sort:el.value===(raw?"rel":"pop")?"":el.value})}
+ else if(el.dataset.act==="coaddr"){const f=el.closest("form"),a=(Addr.list||[]).find(x=>String(x.id)===el.value);if(a)Addr.toForm(f,a);else{["address","address2","city","zip"].forEach(k=>{if(f[k])f[k].value=""});f.state.value="";const sv=f.querySelector("[name=saveaddr]");if(sv){sv.closest("label").hidden=false;sv.checked=true}f.address.focus()}}
  else if(el.dataset.act==="fstock"){closeLayers(true);setParams({stock:el.checked?"1":""})}
  else if(el.dataset.act==="cqi"){const l=lineByKey(el.dataset.k);if(!l)return;l.qty=Math.max(1,Math.min(lineMax(l),parseInt(el.value)||1));setCart(cart);render()}
  else if(el.dataset.act==="optpick"){const fs=el.closest(".optset");if(fs)fs.querySelector(".optval").textContent=el.value;const b=el.closest(".opts");b&&b.classList.remove("need");if(b)optSync(b.dataset.scope);fbtTotal()}
@@ -794,6 +803,7 @@ document.addEventListener("change",e=>{
 document.addEventListener("submit",e=>{const f=e.target;const k=f.dataset.form;if(!k)return;e.preventDefault();
  if(k==="artreq")Paint.submit(f);else if(k==="shopsearch")go(f);else if(k==="price"){const mn=f.min.value.trim(),mx=f.max.value.trim();let lo=mn===""?"":Math.max(0,+mn),hi=mx===""?"":Math.max(0,+mx);if(lo!==""&&hi!==""&&lo>hi)[lo,hi]=[hi,lo];closeLayers(true);setParams({min:lo,max:hi})}else if(k==="checkout")placeOrder(f);else if(k==="contact")sendContact(f);else if(k==="review")submitReview(f);else if(k==="track")trackSubmit(f);else if(k==="retreq")submitReturn(f);else if(k==="cancelord")submitCancel(f);else if(k==="delacct")deleteAccount(f);else if(k.startsWith("ac"))acSubmit(k,f)});
 function go(f){const cur=new URLSearchParams((location.hash.split("?")[1])||"");const n=new URLSearchParams();if(cur.get("cat"))n.set("cat",cur.get("cat"));const fd=new FormData(f);if(fd.get("q"))n.set("q",fd.get("q"));const sv=fd.get("sort"),def=fd.get("q")?"rel":"pop";if(sv&&sv!==def)n.set("sort",sv);if(fd.get("stock"))n.set("stock","1");location.hash="#/shop"+(n.toString()?"?"+n:"")}
+document.addEventListener("input",e=>{const f=e.target.form;if(f&&f.dataset.form==="checkout")f.dataset.touched="1"});
 window.addEventListener("hashchange",()=>{closeLayers(true);closeAcct();closeLightbox();render()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeAcct();if(e.key==="Escape"&&$("#overlay").classList.contains("show"))closeLayers()});
 

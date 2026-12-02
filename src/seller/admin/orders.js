@@ -214,10 +214,10 @@ delayForm(o){const t=this.nyToday(),base=o.delivery_eta&&o.delivery_eta>t?o.deli
  <button class="btn primary sm">Зберегти затримку</button><button type="button" class="btn sm ghost" data-act="a:delayForm" data-id="${o.id}">Скасувати</button>
  <span class="help">Покупець побачить «Delayed», нову дату й причину в «My orders» і на «Track your order». Замовлення стане «Доставлене» вже після нової дати.</span></form>`},
 RREASONS:["Краща ціна","Товар у поганому стані","Бракований товар","Надіслано не той товар","Товарний вигляд (не як на фото)","Передумав(-ла)","Інше"],
-CARRIERS:["Ukrposhta","Nova Poshta","Meest","DHL","UPS","FedEx","USPS","Other"],/* saved in English — the customer sees it */
+CARRIERS:["USPS","UPS","FedEx","DHL","Other"],/* saved in English — the customer sees it */
 /* delivery date without a tracking service: ship day + business days (no weekends, no US holidays); days come from the shipping
    method, or from the service written in the tracking number (UPS 1Z…, USPS Priority / Express) */
-etaDefault(o,car,trk){const exp=/express/i.test((o.customer||{}).delivery||""),T=shipTerms();return this.addDays(this.nyToday(),(exp?T.exp:T.std)[1])},
+etaDefault(o,car,trk){const exp=/express/i.test((o.customer||{}).delivery||""),T=shipTerms();return bizFwd(this.nyToday(),(exp?T.exp:T.std)[1])},
 usHol(y,usps){const z=(m,d)=>{const x=new Date(Date.UTC(y,m-1,d)),w=x.getUTCDay();if(w===0)x.setUTCDate(d+1);else if(w===6)x.setUTCDate(d-1);return x.toISOString().slice(0,10)},nth=(m,w,n)=>{const x=new Date(Date.UTC(y,m-1,1));x.setUTCDate(1+(w-x.getUTCDay()+7)%7+(n-1)*7);return x.toISOString().slice(0,10)},last=(m,w)=>{const x=new Date(Date.UTC(y,m,0));x.setUTCDate(x.getUTCDate()-(x.getUTCDay()-w+7)%7);return x.toISOString().slice(0,10)};
  return[z(1,1),last(5,1),z(7,4),nth(9,1,1),nth(11,4,4),z(12,25),...(usps?[nth(1,1,3),nth(2,1,3),z(6,19),nth(10,1,2),z(11,11)]:[])]},
 bizAddH(iso,n,car){let d=new Date(iso).toLocaleDateString("en-CA",{timeZone:"America/New_York"}),k=0;const hol={};while(k<n){d=this.addDays(d,1);const y=+d.slice(0,4);hol[y]=hol[y]||this.usHol(y,!car||car==="USPS");if(new Date(d+"T12:00:00Z").getUTCDay()%6&&!hol[y].includes(d))k++}return d},

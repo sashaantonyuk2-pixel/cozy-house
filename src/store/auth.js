@@ -5,7 +5,7 @@ let user=null,profile=null,authReady=false;
 function sbInit(){
  try{if(!window.supabase||!window.supabase.createClient)return;
   sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{flowType:"pkce",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-  sb.auth.onAuthStateChange((ev,session)=>{const was=user&&user.id;user=session?session.user:null;if(!user)profile=null;
+  sb.auth.onAuthStateChange((ev,session)=>{const was=user&&user.id;user=session?session.user:null;if(!user)profile=null;if(!user||user.id!==was){try{Addr.list=null}catch(e){}}
    setTimeout(()=>{acctBadge();if(user&&(was||null)!==user.id){syncFavs();claimGuest()}
     if(ev==="PASSWORD_RECOVERY"){location.hash="#/account/reset";return}
     if((was||null)!==(user&&user.id||null)&&/^#\/(account|checkout|orders)/.test(location.hash))render()},0)});

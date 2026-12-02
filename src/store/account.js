@@ -5,9 +5,9 @@ function viewAccount(parts){
  const a=viewAuth(sub);if(a)return a;
  if(sub==="invoice"){setTimeout(()=>fillInvoice(parts[2]),0);return `<div class="shell section invpage"><div id="invBox"><p class="muted">Loading invoice…</p></div></div>`}
  const el=`<div class="shell section"><div class="acct"><div class="acctside"><div class="authicon">${ICON.user}</div><b id="acName">${esc((user.user_metadata&&user.user_metadata.full_name)||"")}</b><span class="muted small">${esc(user.email)}</span>
-  <nav><a href="#/account" class="${sub===""?"on":""}">Profile</a><a href="#/account/orders" class="${sub==="orders"?"on":""}">My orders</a><a href="#/account/art" class="${sub==="art"?"on":""}">Custom art<span class="acdot" data-artun hidden></span></a><a href="#/favorites">Wishlist</a></nav><button class="btn block" data-act="signout">Sign out</button></div>
+  <nav><a href="#/account" class="${sub===""?"on":""}">Profile</a><a href="#/account/orders" class="${sub==="orders"?"on":""}">My orders</a><a href="#/account/addresses" class="${sub==="addresses"?"on":""}">Shipping addresses</a><a href="#/account/art" class="${sub==="art"?"on":""}">Custom art<span class="acdot" data-artun hidden></span></a><a href="#/favorites">Wishlist</a></nav><button class="btn block" data-act="signout">Sign out</button></div>
   <div id="acMain"><p class="muted">Loading…</p></div></div></div>`;
- setTimeout(()=>{sub==="orders"?fillOrders():sub==="art"?fillMyArt():fillProfile();ArtUnread.check(true)},0);
+ setTimeout(()=>{sub==="orders"?fillOrders():sub==="art"?fillMyArt():sub==="addresses"?Addr.fill():fillProfile();ArtUnread.check(true)},0);
  return el}
 /* signed in with email + password (not only Google / Facebook) */
 function hasPw(){const u=user||{};return (u.identities||[]).some(i=>i.provider==="email")||((u.app_metadata||{}).providers||[]).includes("email")}
@@ -15,8 +15,8 @@ const pwf=(k,l,ac,full)=>`<div class="${full?"full":""}"><label>${l}</label><div
 async function fillProfile(){const box=$("#acMain");if(!box)return;const p=await loadProfile()||{};
  const f=(k,l,o={})=>`<div class="${o.full?"full":""}"><label>${l}</label><input class="field" name="${k}" value="${esc(p[k]||"")}" autocomplete="${o.ac||"off"}" maxlength="${o.max||100}" ${o.type?`type="${o.type}"`:""}${o.ph?` placeholder="${o.ph}"`:""}></div>`;
  box.innerHTML=`<form class="panel" data-form="acProfile"><h2>Profile</h2><div class="form">${f("full_name","Full name",{full:true,ac:"name",max:120})}${f("phone","Phone",{ac:"tel",type:"tel",max:40})}<div><label>Email</label><input class="field" value="${esc(user.email)}" disabled></div>
-  ${f("address_line","Street address",{full:true,ac:"address-line1",max:200,ph:"123 Main St"})}${f("address_line2","Apartment, suite, unit, floor <span class=\"muted small\">(optional)</span>",{full:true,ac:"address-line2",max:60,ph:"Apt 4B"})}${f("city","City",{ac:"address-level2"})}${f("state","State",{ac:"address-level1",max:60})}${f("zip","ZIP code",{ac:"postal-code",max:20})}</div>
-  <p class="help">We’ll fill these in for you at checkout.</p><div id="acMsg"></div><button class="btn primary" style="margin-top:8px">Save changes</button></form>${hasPw()?`<div class="panel pwpanel"><div class="pwhead"><div><h2>Password</h2><span class="muted pwdots" aria-hidden="true">••••••••</span></div><button type="button" class="btn sm" data-act="pwopen" aria-expanded="false" aria-controls="pwForm">Change password</button></div>
+</div>
+  <p class="help">Where should we deliver? Add and manage your addresses in <a class="textlink" href="#/account/addresses">Shipping addresses</a> — we’ll fill them in for you at checkout.</p><div id="acMsg"></div><button class="btn primary" style="margin-top:8px">Save changes</button></form>${hasPw()?`<div class="panel pwpanel"><div class="pwhead"><div><h2>Password</h2><span class="muted pwdots" aria-hidden="true">••••••••</span></div><button type="button" class="btn sm" data-act="pwopen" aria-expanded="false" aria-controls="pwForm">Change password</button></div>
   <form data-form="acPassword" id="pwForm" novalidate hidden><div class="form">
   ${pwf("current","Current password","current-password",true)}${pwf("password","New password","new-password")}${pwf("password2","Repeat new password","new-password")}</div>
   <p class="help">At least 8 characters. <a class="textlink" href="#/account/forgot">Forgot your current password?</a></p><div class="pwmsg"></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn primary">Update password</button><button type="button" class="btn" data-act="pwopen">Cancel</button></div></form></div>`:""}
@@ -59,10 +59,11 @@ async function deleteAccount(f){const msg=f.querySelector(".delmsg"),btn=f.query
 async function acSubmit(k,f){
  if(k==="acPeriod"){const per=f.period.value;if(per==="custom"){if(!f.from.value&&!f.to.value){f.from.focus();return}if(f.from.value&&f.to.value&&f.from.value>f.to.value){const x=f.from.value;f.from.value=f.to.value;f.to.value=x}location.hash=ordLink({period:"custom",from:f.from.value,to:f.to.value,page:""});return}location.hash=ordLink({period:per,page:"",from:"",to:""});return}
  if(k==="acPassword")return changePassword(f);
+ if(k==="acAddr")return Addr.save(f);
  if(k!=="acProfile")return authSubmit(k,f);
  const fd=Object.fromEntries(new FormData(f)),btn=f.querySelector("button.primary");const busy=b=>{btn.disabled=b};
  try{
- if(k==="acProfile"){busy(true);const row={id:user.id};["full_name","phone","address_line","address_line2","city","state","zip"].forEach(x=>row[x]=String(fd[x]||"").trim()||null);
+ if(k==="acProfile"){busy(true);const row={id:user.id};["full_name","phone"].forEach(x=>row[x]=String(fd[x]||"").trim()||null);
   const{data,error}=await sb.from("profiles").upsert(row).select().maybeSingle();busy(false);if(error)return acMsg(esc(authErr(error)));profile=data;
   if(row.full_name)sb.auth.updateUser({data:{full_name:row.full_name}}).catch(()=>{});const n=$("#acName");if(n)n.textContent=row.full_name||"";acMsg("Saved ✓",true);return}
  }catch(e){busy(false);acMsg(esc(authErr(e)))}}
@@ -85,3 +86,46 @@ const ArtUnread={at:0,n:0,async check(force){if(!sb||typeof user==="undefined"||
  show(n){document.querySelectorAll("[data-artun]").forEach(x=>{x.hidden=!n;x.textContent=n||""});const b=$("#acctBtn");if(b){let d=b.querySelector(".acnew");if(n&&!d){d=document.createElement("span");d.className="acnew";d.setAttribute("aria-hidden","true");b.appendChild(d)}if(!n&&d)d.remove();b.title=n?`${n} new ${n===1?"message":"messages"} about your custom art`:""}}};
 /* the account menu / button also shows new messages about custom requests */
 {const f=acctBadge;acctBadge=function(){f();ArtUnread.check()}}
+
+/* ===== Shipping addresses (My account → Shipping addresses): up to 10, one default; the seller sees them in the customer card ===== */
+const Addr={list:null,
+ async load(force){if(!sb||!user)return[];if(this.list&&!force)return this.list;const{data,error}=await sb.from("customer_addresses").select("*").order("is_default",{ascending:false}).order("created_at",{ascending:false});if(error)throw error;this.list=data||[];return this.list},
+ line(a){return [a.address,a.address2,a.city,[a.state,a.zip].join(" ")].filter(Boolean).join(", ")},
+ card(a){return `<div class="adrcard${a.is_default?" def":""}"><div><b>${esc(a.name)}</b>${a.is_default?' <span class="adrdef">Default</span>':""}<div>${esc(a.address)}${a.address2?", "+esc(a.address2):""}</div><div>${esc(a.city)}, ${esc(a.state)} ${esc(a.zip)}</div><div class="muted small">United States${a.phone?" · "+esc(a.phone):""}</div></div>
+  <div class="adracts"><button type="button" class="btn sm" data-act="adredit" data-id="${a.id}">Edit</button>${a.is_default?"":`<button type="button" class="btn sm" data-act="adrdef" data-id="${a.id}">Set as default</button>`}<button type="button" class="linkbtn" data-act="adrdel" data-id="${a.id}">Remove</button></div></div>`},
+ form(a){a=a||{};const p=profile||{},v=k=>esc(a[k]??(a.id?"":({name:p.full_name||(user.user_metadata&&user.user_metadata.full_name)||"",phone:p.phone||""})[k]||""));
+  return `<form class="panel" data-form="acAddr" novalidate>${a.id?`<input type="hidden" name="id" value="${a.id}">`:""}<h2>${a.id?"Edit address":"Add a shipping address"}</h2><div class="form">
+  <div class="full"><label>Full name <span class="req">*</span></label><input class="field" name="name" autocomplete="name" maxlength="120" value="${v("name")}" required></div>
+  <div class="full"><label>Street address (house number and street) <span class="req">*</span></label><input class="field" name="address" autocomplete="address-line1" maxlength="150" value="${v("address")}" placeholder="123 Main St" required><div class="ferr" data-for="address"></div></div>
+  <div class="full"><label>Apartment, suite, unit, floor <span class="muted small">(optional)</span></label><input class="field" name="address2" autocomplete="address-line2" maxlength="60" value="${v("address2")}" placeholder="Apt 4B"></div>
+  <div><label>City <span class="req">*</span></label><input class="field" name="city" autocomplete="address-level2" maxlength="100" value="${v("city")}" required></div>
+  <div><label>State <span class="req">*</span></label><select class="field" name="state" autocomplete="address-level1" required><option value="">Select state</option>${US_STATES.map(([c,n])=>`<option value="${c}" ${a.state===c?"selected":""}>${n}</option>`).join("")}</select></div>
+  <div><label>ZIP code <span class="req">*</span></label><input class="field" name="zip" autocomplete="postal-code" inputmode="numeric" maxlength="10" value="${v("zip")}" placeholder="12345" required><div class="ferr" data-for="zip"></div></div>
+  <div><label>Phone <span class="muted small">(for the carrier)</span></label><input class="field" name="phone" type="tel" autocomplete="tel" maxlength="40" value="${v("phone")}" placeholder="(555) 123-4567"></div>
+  <div><label>Country</label><input class="field" value="United States" disabled></div>
+  ${a.is_default?"":`<label class="check full"><input type="checkbox" name="is_default" value="1" ${!a.id&&!(this.list||[]).length?"checked disabled":""}> Use as my default shipping address</label>`}</div>
+  <div id="acMsg"></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn primary">${a.id?"Save address":"Add address"}</button><button type="button" class="btn" data-act="adrcancel">Cancel</button></div></form>`},
+ async fill(edit){const box=$("#acMain");if(!box)return;let L;try{L=await this.load(true)}catch(e){box.innerHTML=`<div class="note">Couldn’t load your addresses. Please refresh the page.</div>`;return}if(!$("#acMain"))return;
+  const ed=edit==="new"?{}:edit?L.find(a=>String(a.id)===String(edit)):null;
+  box.innerHTML=`<h1 style="margin-top:0">Shipping addresses</h1><p class="muted" style="margin-top:-6px">Where we deliver your orders. Your default address is filled in at checkout — you can pick another one there.</p>
+  ${ed?this.form(ed):`${L.length?`<div class="adrlist">${L.map(a=>this.card(a)).join("")}</div>`:`<div class="empty"><b>No saved addresses yet</b>Add one and we’ll fill it in for you at checkout.</div>`}${L.length<10?`<button type="button" class="btn primary" data-act="adradd" style="margin-top:14px">+ Add address</button>`:`<p class="help">You can save up to 10 addresses.</p>`}`}`;
+  if(ed){const i=box.querySelector("input[name=name]");i&&(ed.id?null:i.value?box.querySelector("input[name=address]").focus():i.focus())}},
+ async save(f){const fd=Object.fromEntries(new FormData(f));["name","address","address2","city","zip","phone"].forEach(k=>fd[k]=String(fd[k]||"").trim());
+  const errs={};if(!fd.name)errs.name=1;if(!/\d/.test(fd.address)||!/[A-Za-z]/.test(fd.address))errs.address="Enter the house number and street";if(!fd.city)errs.city=1;if(!/^[A-Z]{2}$/.test(fd.state||""))errs.state=1;if(!/^\d{5}(-\d{4})?$/.test(fd.zip))errs.zip="Enter a 5-digit ZIP code";
+  const bad=Object.keys(errs);f.querySelectorAll(".field").forEach(i=>i.classList.toggle("bad",bad.includes(i.name)));f.querySelectorAll(".ferr").forEach(x=>{const m=errs[x.dataset.for];x.textContent=typeof m==="string"?m:""});
+  if(bad.length){acMsg("Please fill in the highlighted fields.");const b=f.querySelector(".field.bad");b&&b.focus();return}
+  const row={name:fd.name,address:fd.address,address2:fd.address2||null,city:fd.city,state:fd.state,zip:fd.zip,phone:fd.phone||null};if(fd.is_default||(!fd.id&&!(this.list||[]).length))row.is_default=true;
+  const btn=f.querySelector("button.primary");btn.disabled=true;
+  const{error}=fd.id?await sb.from("customer_addresses").update(row).eq("id",fd.id):await sb.from("customer_addresses").insert(row);btn.disabled=false;
+  if(error)return acMsg(/TOO_MANY/.test(error.message)?"You can save up to 10 addresses.":"Couldn’t save the address. Please check it and try again.");
+  toast(fd.id?"Address saved ✓":"Address added ✓");this.fill()},
+ async setDefault(id){const{error}=await sb.from("customer_addresses").update({is_default:true}).eq("id",id);if(error)return toast("Couldn’t update the address");toast("Default address updated ✓");this.fill()},
+ async remove(id){const a=(this.list||[]).find(x=>String(x.id)===String(id));if(!a||!confirm(`Remove this address?\n\n${this.line(a)}`))return;
+  const{error}=await sb.from("customer_addresses").delete().eq("id",id);if(error)return toast("Couldn’t remove the address");toast("Address removed");this.fill()},
+ /* checkout: the address fields filled from a saved address */
+ toForm(f,a){if(!f||!a)return;const set=(k,v)=>{if(f[k])f[k].value=v||""};set("address",a.address);set("address2",a.address2);set("city",a.city);set("state",a.state);set("zip",a.zip);if(a.phone&&f.phone&&!f.phone.value)f.phone.value=a.phone;
+  f.state.dispatchEvent(new Event("change",{bubbles:true}));const sv=f.querySelector("[name=saveaddr]");if(sv){sv.checked=false;sv.closest("label").hidden=true}},
+ same(a,fd){const n=s=>String(s||"").trim().toLowerCase();return n(a.address)===n(fd.address)&&n(a.address2)===n(fd.address2)&&n(a.city)===n(fd.city)&&a.state===fd.state&&n(a.zip)===n(fd.zip)},
+ /* after checkout: save a new address to the account if the customer ticked the box */
+ async saveFromCheckout(fd){if(!sb||!user||!fd.saveaddr)return;try{const L=await this.load(true);if(L.some(a=>this.same(a,fd))||L.length>=10)return;
+  await sb.from("customer_addresses").insert({name:fd.name,address:fd.address,address2:fd.address2||null,city:fd.city,state:fd.state,zip:fd.zip,phone:fd.phone||null,...(L.length?{}:{is_default:true})});this.list=null}catch(e){}}};
