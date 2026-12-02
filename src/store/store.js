@@ -725,7 +725,7 @@ let lastPath="";
 function render(){
  const h=location.hash.slice(1)||"/";const[path,qs]=h.split("?");const q=new URLSearchParams(qs||"");const parts=path.split("/").filter(Boolean);
  if(parts[0]==="shop"&&!q.get("q")&&!q.get("all")){const ak=Object.keys(ART_K).find(k=>ART_K[k].cat===q.get("cat"));if(ak&&Paint.on(ak)){location.replace("#/"+ART_K[ak].path);return}}
- document.body.classList.toggle("invoice-mode",path.startsWith("/account/invoice"));markNav(path);hsClose();hsSync(path,q);let html;
+ document.body.classList.toggle("invoice-mode",path.startsWith("/account/invoice"));document.body.classList.toggle("art-mode",Object.values(ART_K).some(k=>k.path===parts[0]));/* custom art ships from abroad: no shop-wide shipping bars there */markNav(path);hsClose();hsSync(path,q);let html;
  html=({"":()=>viewHome(),shop:()=>viewShop(q),product:()=>viewProduct(parts[1]),cart:viewCart,checkout:viewCheckout,order:()=>viewOrder(q),favorites:viewFavs,account:()=>viewAccount(parts),delivery:()=>viewText(t("delivery"),S.settings.deliveryText),about:viewAbout,contacts:viewContacts,track:()=>viewTrack(q),privacy:()=>viewLegal("privacy"),terms:()=>viewLegal("terms"),returns:viewReturns,faq:viewFaq,paintings:()=>Paint.view(parts,q),handwoven:()=>Paint.view(parts,q)}[parts[0]||""]||notFound)();
  if(html!==undefined&&html!=="")app.innerHTML=html;
  if((parts[0]==="paintings"||parts[0]==="handwoven")&&!parts[1])Paint.after();
