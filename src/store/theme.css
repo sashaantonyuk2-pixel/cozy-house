@@ -222,3 +222,4 @@ body{font-weight:450}h1,h2,h3.serif,.hero2 h1{font-weight:600}.card h3{font-weig
 
 /* paintings & weaving pages: hide the shop-wide shipping line and the holiday bar (custom art ships internationally) */
 body.art-mode #promo,body.art-mode #holbar{display:none!important}
+.ptaddr{margin:22px 0;padding:18px;border:1px solid var(--line);background:#fff}.ptaddr h2{margin-top:0}.ptaddr.need{border-color:var(--terra)}.ptaddr p{margin:0 0 10px}

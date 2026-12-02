@@ -6,7 +6,7 @@ abColOf(r){return this.ABCOLS.findIndex(c=>c[2].includes(r.status))},
 artViews(v){const b="#/admin/"+this.artR();return `<div class="artviews" role="tablist">${[["","Список"],["board","Дошка"],["cal","Календар"]].map(([k,l])=>`<a role="tab" class="${v===k?"on":""}" aria-selected="${v===k}" href="${b}${k?"?view="+k:""}">${l}</a>`).join("")}</div>`},
 /* date the work is promised for: the date in the quote, otherwise the date the buyer asked for */
 artDue(r){return r.quote_ready||r.needed_by||null},
-async artBLoad(){const{data,error}=await sb.from("art_requests").select("id,no,key,kind,status,name,item,size_w,size_h,faces,quote_price,deposit,deposit_paid_at,paid_at,approved_at,carrier,tracking,quote_ready,needed_by,photos,created_at,updated_at").eq("kind",this.artK).in("status",this.ABCOLS.flatMap(c=>c[2])).order("created_at",{ascending:false}).limit(300);
+async artBLoad(){const{data,error}=await sb.from("art_requests").select("id,no,key,kind,status,name,item,size_w,size_h,faces,quote_price,deposit,deposit_paid_at,paid_at,approved_at,carrier,tracking,quote_ready,needed_by,photos,created_at,updated_at,ship_to").eq("kind",this.artK).in("status",this.ABCOLS.flatMap(c=>c[2])).order("created_at",{ascending:false}).limit(300);
  if(error)throw error;const L=(data||[]).filter(r=>r.status!=="delivered"||Date.now()-Date.parse(r.updated_at||r.created_at)<45*864e5);
  const paths=L.map(r=>(r.photos||[])[0]).filter(Boolean),U={};for(let i=0;i<paths.length;i+=100){const{data:sg}=await sb.storage.from("art-media").createSignedUrls(paths.slice(i,i+100),3600);(sg||[]).forEach(x=>{if(x.signedUrl)U[x.path]=x.signedUrl})}
  this.artBData=L;this.artBU=U;return L},
