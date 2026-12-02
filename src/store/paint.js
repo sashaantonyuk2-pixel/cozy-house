@@ -85,8 +85,9 @@ async reqFill(key){const box=$("#ptRq");if(!box)return;const bad=t=>{box.innerHT
  ${ix>=0?`<ol class="ptst">${["Received","Quote","Confirmed",V?"Weaving":"Painting","Finished"].map((x,i)=>`<li class="${i<ix?"done":i===ix?"cur":""}"${i===ix?' aria-current="step"':""}>${x}</li>`).join("")}</ol>`:""}
  ${r.price!=null?`<div class="ptquote"><div class="tot">${money(r.price)}</div>${r.ready?`<p>Ready by <b>${fmtDay(r.ready)}</b></p>`:""}${r.note?`<p>${esc(r.note).replace(/\n/g,"<br>")}</p>`:""}${r.status==="quoted"?`<div class="ptbtns"><button type="button" class="btn primary" data-pt="ans" data-k="${esc(key)}" data-v="1">Accept the price</button><button type="button" class="btn" data-pt="ans" data-k="${esc(key)}" data-v="0">Decline</button></div>`:""}</div>`:""}
  ${r.updates.length?`<h2>Progress</h2>${r.updates.map(u=>`<div class="ptup"><small class="muted">${fmtDate(u.at)}</small>${u.body?`<p>${esc(u.body).replace(/\n/g,"<br>")}</p>`:""}<div class="ptmd">${(u.files||[]).map(md).join("")}</div></div>`).join("")}`:""}
+ ${ArtChat.html(V)}
  <h2>Your request</h2><p>${r.item?`<b>${esc(r.item)}</b> · `:""}${r.w&&r.h?`<b>${artSz(r.w,r.h,V)}</b>`:""}${r.details?` · ${esc(r.details)}`:""}${r.faces?` · people or pets: ${r.faces>=5?"5 or more":r.faces}`:""}${r.reports?" · with progress photos and videos":""}${r.needed_by?` · needed by ${fmtDay(r.needed_by)}`:""}</p>${r.story?`<p>${esc(r.story).replace(/\n/g,"<br>")}</p>`:""}<div class="ptmd sm">${(r.photos||[]).map(p=>md({path:p,type:"image/"})).join("")}</div>
- <p class="small muted" style="margin-top:20px">Keep this link to follow your ${V?"order":"painting"}. Anyone with the link can see this page.</p><div class="ptbtns"><button type="button" class="btn" data-pt="copy">Copy link</button><button type="button" class="btn" data-faqchat>Chat with us</button></div>`},
+ <p class="small muted" style="margin-top:20px">Keep this link to follow your ${V?"order":"painting"}. Anyone with the link can see this page.</p><div class="ptbtns"><button type="button" class="btn" data-pt="copy">Copy link</button><button type="button" class="btn" data-pt="go" data-to="ptChat">Message us</button></div>`;ArtChat.start(key)},
 async answer(b){const ok=b.dataset.v==="1";if(!confirm(ok?"Accept this price?":"Decline this quote?"))return;b.disabled=true;const{error}=await sb.rpc("art_request_answer",{p_key:b.dataset.k,p_accept:ok});if(error)toast(/NOT_QUOTED/.test(error.message)?"This quote has changed. Please check the page again.":"Couldn’t save. Please try again.");this.reqFill(b.dataset.k)}
 };
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-pt]");if(!b)return;const a=b.dataset.pt,d=$("#ptDlg");
@@ -100,3 +101,42 @@ document.addEventListener("input",e=>{const t=e.target;if(!t.dataset)return;if(t
 document.addEventListener("change",e=>{if(e.target.dataset&&e.target.dataset.ptfile!=null){Paint.pick(e.target.files);e.target.value=""}});
 addEventListener("resize",()=>Paint.mas());
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-wvp],[data-wvc]");if(!b)return;if(b.dataset.wvp)Paint.pat=b.dataset.wvp;else{const n=b.dataset.wvc,i=Paint.cols.indexOf(n);if(i>=0){if(Paint.cols.length>1)Paint.cols.splice(i,1)}else if(Paint.cols.length>=4)return toast("Up to 4 colors");else Paint.cols.push(n)}Paint.drawWv()});
+
+/* ===== messages on a custom request page: the request key is the chat key (chat_fetch / chat_send),
+   so it works for guests and on any device; the shop answers in Seller Central → «Чат» ===== */
+const ArtChat={key:null,msgs:[],urls:{},pend:[],timer:null,busy:false,ready:false,
+ html(V){return `<section class="ptchat" id="ptChat" aria-labelledby="ptcH"><h2 id="ptcH">Messages</h2><div class="ptclist" id="ptcList" aria-live="polite"><p class="muted small">Loading…</p></div>
+ <form class="ptcform" id="ptcForm" novalidate><div class="cpends" id="ptcPend" hidden></div><div class="crow"><label class="cattach" title="Attach photos"><input type="file" accept="image/*,application/pdf" multiple hidden data-ptcfile><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 11-8.5 8.5a5 5 0 0 1-7-7L14 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 7"/></svg><span class="sr-only">Attach photos</span></label><textarea class="field" name="body" rows="1" maxlength="2000" placeholder="Write a message about your ${V?"order":"painting"}…" aria-label="Message"></textarea><button class="btn primary" type="submit">Send</button></div><p class="cerr" id="ptcErr" role="alert"></p></form></section>`},
+ start(key){clearTimeout(this.timer);this.key=key;this.msgs=[];this.urls={};this.pend=[];this.ready=false;this.poll()},
+ last(){return this.msgs.reduce((m,x)=>Math.max(m,x.id||0),0)},
+ async poll(){clearTimeout(this.timer);if(!this.key||!$("#ptcList")){this.key=null;return}
+  try{const{data,error}=await sb.rpc("chat_fetch",{p_key:this.key,p_after:this.last()});
+   if(!error&&data){const n=(data.messages||[]).filter(m=>!this.msgs.some(x=>x.id===m.id));
+    if(n.length||!this.ready){this.msgs=this.msgs.concat(n);this.draw();if(n.some(m=>m.sender==="seller")){sb.rpc("art_chat_seen",{p_key:this.key}).then(()=>{},()=>{});if(this.ready){Beep.play("msg");if(document.hidden)TabCount.add(1)}}}this.ready=true}}catch(e){}
+  this.timer=setTimeout(()=>this.poll(),document.hidden?60000:12000)},
+ time(at){const d=new Date(at);return isNaN(d)?"":d.toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})},
+ draw(){const L=$("#ptcList");if(!L)return;
+  L.innerHTML=this.msgs.length?this.msgs.map(m=>`<div class="cmsg ${m.sender==="seller"?"them":"me"}">${String(m.body||"").trim()?`<div class="cb">${esc(m.body)}</div>`:""}${chatFilesHtml(m.files,this.urls)}<small>${m.sender==="seller"?esc(S.settings.name):"You"} · ${this.time(m.at)}</small></div>`).join(""):`<p class="muted small ptcempty">Have a question or want to change something? Write to us here — we’ll reply on this page.</p>`;
+  L.scrollTop=L.scrollHeight;this.loadUrls()},
+ async loadUrls(){const need=[...new Set(this.msgs.flatMap(m=>(m.files||[]).map(f=>f.path)))].filter(p=>!this.urls[p]);if(!need.length||!this.key)return;
+  try{const r=await fetch(SB_URL+"/functions/v1/chat-files",{method:"POST",headers:{"Content-Type":"application/json",apikey:SB_KEY},body:JSON.stringify({action:"read",key:this.key,paths:need})});const d=await r.json();if(d&&d.urls&&Object.keys(d.urls).length){Object.assign(this.urls,d.urls);this.draw()}}catch(e){}},
+ drawPend(){const b=$("#ptcPend");if(!b)return;b.innerHTML=this.pend.map((x,i)=>`<span class="cpend">${x.thumb?`<img src="${esc(x.thumb)}" alt="">`:"📄"}<span>${esc(x.file.name)}</span><button type="button" data-ptcrm="${i}" aria-label="Remove ${esc(x.file.name)}">×</button></span>`).join("");b.hidden=!this.pend.length},
+ pick(input){const err=$("#ptcErr"),c=chatPickCheck(input.files,this.pend.length);input.value="";c.ok.forEach(f=>this.pend.push({file:f,thumb:/^image\/(jpeg|png|webp|gif)$/.test(f.type)?URL.createObjectURL(f):""}));
+  if(err)err.textContent=c.bad.length?"Can’t attach: "+c.bad.join("; "):c.over?"Up to "+CHAT_FILES+" files per message.":"";this.drawPend()},
+ async upload(x){const{blob,type}=await shrinkImage(x.file);if(blob.size>CHAT_MAX)throw new Error("TOO_BIG");
+  const r=await fetch(SB_URL+"/functions/v1/chat-files",{method:"POST",headers:{"Content-Type":"application/json",apikey:SB_KEY},body:JSON.stringify({action:"upload",key:this.key,type,size:blob.size})});const d=await r.json();
+  if(!r.ok||!d.path)throw new Error(d.error||"UPLOAD");const{error}=await sb.storage.from("chat-media").uploadToSignedUrl(d.path,d.token,blob,{contentType:type});if(error)throw error;
+  return{path:d.path,name:x.file.name.replace(/\.(heic|heif)$/i,type==="image/jpeg"?".jpg":"$&").slice(0,120),type,size:blob.size}},
+ async send(f){if(this.busy||!this.key)return;const body=String(f.body.value||"").trim(),err=$("#ptcErr");err.textContent="";if(!body&&!this.pend.length)return;
+  this.busy=true;const btn=f.querySelector("button.primary");btn.disabled=true;let files=[];
+  if(this.pend.length){btn.textContent="Uploading…";try{for(const x of this.pend)files.push(await this.upload(x))}catch(e){this.busy=false;btn.disabled=false;btn.textContent="Send";err.textContent=/TOO_MANY/.test(e.message)?"Too many files — please wait a few minutes.":/TOO_BIG/.test(e.message)?"A file is too large (max 10 MB).":/BAD_TYPE/.test(e.message)?"Only photos or PDF can be attached.":"Couldn’t upload the file. Please try again.";return}btn.textContent="Send"}
+  const{error}=await sb.rpc("chat_send",{p_key:this.key,p_body:body,p_name:null,p_email:null,p_page:location.hash.slice(0,300),p_files:files.length?files:null});
+  this.busy=false;btn.disabled=false;
+  if(error){err.textContent=/TOO_MANY/.test(error.message)?"You’re sending messages too fast. Please wait a few minutes.":"Couldn’t send. Please try again.";return}
+  this.pend.forEach(x=>x.thumb&&URL.revokeObjectURL(x.thumb));this.pend=[];this.drawPend();f.body.value="";f.body.style.height="";await this.poll()}
+};
+document.addEventListener("submit",e=>{if(e.target.id==="ptcForm"){e.preventDefault();ArtChat.send(e.target)}});
+document.addEventListener("change",e=>{if(e.target.dataset&&e.target.dataset.ptcfile!=null)ArtChat.pick(e.target)});
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-ptcrm]");if(b){const x=ArtChat.pend.splice(+b.dataset.ptcrm,1)[0];if(x&&x.thumb)URL.revokeObjectURL(x.thumb);ArtChat.drawPend()}});
+document.addEventListener("input",e=>{if(e.target.closest&&e.target.closest("#ptcForm")&&e.target.tagName==="TEXTAREA"){const t=e.target;t.style.height="auto";t.style.height=Math.min(140,t.scrollHeight)+"px"}});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&e.target.closest&&e.target.closest("#ptcForm")&&e.target.tagName==="TEXTAREA"){e.preventDefault();e.target.form.requestSubmit()}});

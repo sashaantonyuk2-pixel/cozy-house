@@ -155,3 +155,21 @@ body{font-weight:450}h1,h2,h3.serif,.hero2 h1{font-weight:600}.card h3{font-weig
 /* variants: combination out of stock */
 .optchip.oos span{color:#9a9d96;border-style:dashed;text-decoration:line-through;text-decoration-color:#b9bcb4}
 .optchip.oos input:checked+span{color:#6b6e67;background:#f4f3ef;border-color:#9a9d96}
+/* custom request page: messages */
+.ptchat{margin:28px 0 8px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:16px 18px;scroll-margin-top:90px}
+.ptchat h2{margin:0 0 10px}
+.ptclist{display:flex;flex-direction:column;gap:2px;max-height:420px;overflow-y:auto;padding:2px 2px 8px}
+.ptcempty{margin:4px 0 8px}
+.ptcform{border-top:1px solid var(--line);padding-top:10px;margin-top:4px}
+/* account: custom art requests */
+.myart{display:flex;flex-direction:column}
+.myart a.marow{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 4px;border-top:1px solid var(--line);color:inherit;text-decoration:none}
+.myart a.marow:first-child{border-top:0}.myart a.marow:hover .maname{text-decoration:underline}
+.maic{width:52px;height:52px;border-radius:10px;background:var(--sand0,#f4efe7);display:flex;align-items:center;justify-content:center;color:#7a6f5f}
+.maname{font-weight:600}.mameta{color:var(--muted);font-size:14px;margin-top:2px}
+.mast{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:6px;background:#eef1f4;color:#33414d;margin-left:6px;vertical-align:1px}
+.mast.quoted{background:#fdf3e1;color:#6b4708}.mast.painting,.mast.accepted{background:#ecebfb;color:#3c3489}.mast.finished{background:#e7f3ea;color:#1c6136}.mast.declined,.mast.closed{background:#f1f1ef;color:#6b6e67}
+.manew{display:inline-block;font-size:12px;font-weight:600;background:#c0392b;color:#fff;border-radius:99px;padding:1px 8px;margin-left:6px;vertical-align:1px}
+.acdot{display:inline-block;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:700;background:#c0392b;color:#fff;border-radius:99px;margin-left:6px;padding:0 5px}
+#acctBtn .acnew{position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;background:#c0392b;border:2px solid #fff}
+#acctBtn{position:relative}

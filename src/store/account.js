@@ -5,9 +5,9 @@ function viewAccount(parts){
  const a=viewAuth(sub);if(a)return a;
  if(sub==="invoice"){setTimeout(()=>fillInvoice(parts[2]),0);return `<div class="shell section invpage"><div id="invBox"><p class="muted">Loading invoice…</p></div></div>`}
  const el=`<div class="shell section"><div class="acct"><div class="acctside"><div class="authicon">${ICON.user}</div><b id="acName">${esc((user.user_metadata&&user.user_metadata.full_name)||"")}</b><span class="muted small">${esc(user.email)}</span>
-  <nav><a href="#/account" class="${sub===""?"on":""}">Profile</a><a href="#/account/orders" class="${sub==="orders"?"on":""}">My orders</a><a href="#/favorites">Wishlist</a></nav><button class="btn block" data-act="signout">Sign out</button></div>
+  <nav><a href="#/account" class="${sub===""?"on":""}">Profile</a><a href="#/account/orders" class="${sub==="orders"?"on":""}">My orders</a><a href="#/account/art" class="${sub==="art"?"on":""}">Custom art<span class="acdot" data-artun hidden></span></a><a href="#/favorites">Wishlist</a></nav><button class="btn block" data-act="signout">Sign out</button></div>
   <div id="acMain"><p class="muted">Loading…</p></div></div></div>`;
- setTimeout(()=>sub==="orders"?fillOrders():fillProfile(),0);
+ setTimeout(()=>{sub==="orders"?fillOrders():sub==="art"?fillMyArt():fillProfile();ArtUnread.check(true)},0);
  return el}
 /* signed in with email + password (not only Google / Facebook) */
 function hasPw(){const u=user||{};return (u.identities||[]).some(i=>i.provider==="email")||((u.app_metadata||{}).providers||[]).includes("email")}
@@ -69,3 +69,19 @@ async function acSubmit(k,f){
 /* My orders: choosing a period applies at once (custom dates — after «Show») */
 document.addEventListener("change",e=>{const t=e.target;if(!t.matches||!t.matches('[data-form="acPeriod"] [name=period]'))return;const c=t.form.querySelector(".ocustom");
  if(t.value==="custom"){c.hidden=false;t.form.from.focus();return}c.hidden=true;t.form.requestSubmit()});
+
+/* ===== Custom art requests in the account (paintings, weaving): status, price, new messages from the shop ===== */
+const MA_ST={new:"Received",quoted:"Quote ready",accepted:"Confirmed",painting:"In progress",finished:"Finished",declined:"Declined",closed:"Closed"};
+async function fillMyArt(){const box=$("#acMain");if(!box)return;
+ const{data,error}=await sb.rpc("my_art_requests");if(!$("#acMain"))return;if(error){box.innerHTML=`<div class="note">Couldn’t load your requests. Please refresh the page.</div>`;return}
+ const L=Array.isArray(data)?data:[],on=["paint","weave"].filter(k=>artCfg(k).on===true);
+ const ic='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="m3.5 16 5-5 4 4 3-3 5 5"/><circle cx="15.5" cy="9" r="1.5"/></svg>';
+ box.innerHTML=`<h1 style="margin-top:0">Custom art</h1><p class="muted" style="margin-top:-6px">Your requests for paintings and handwoven pieces. Open one to see the quote, progress photos and messages.</p>
+ ${L.length?`<div class="panel myart">${L.map(r=>{const V=r.kind==="weave",st=V&&r.status==="painting"?"Weaving":MA_ST[r.status]||r.status;return `<a class="marow" href="#/${V?"handwoven":"paintings"}/request/${esc(r.key)}"><span class="maic">${ic}</span><span><span class="maname">${esc(r.no)}${r.item?" · "+esc(r.item):V?"":" · Painting"}</span><span class="mast ${esc(r.status)}">${esc(st)}</span>${+r.unread?`<span class="manew">${+r.unread} new ${+r.unread===1?"message":"messages"}</span>`:""}<div class="mameta">${r.w&&r.h?artSz(r.w,r.h,V)+" · ":""}${r.price!=null?money(+r.price)+" · ":""}${r.ready?"ready by "+fmtDay(r.ready):"requested "+fmtDate(r.created_at)}${+r.updates?` · ${+r.updates} progress ${+r.updates===1?"update":"updates"}`:""}</div></span><span class="btn sm">Open</span></a>`}).join("")}</div>`
+ :`<div class="empty"><b>No custom requests yet</b>${on.length?`Want something one of a kind?<br><br>${on.map(k=>`<a class="btn" href="#/${ART_K[k].path}">${k==="weave"?"Handwoven pieces":"Custom paintings"}</a>`).join(" ")}`:""}</div>`}`}
+/* a dot on the account button when the shop has written about a custom request */
+const ArtUnread={at:0,n:0,async check(force){if(!sb||typeof user==="undefined"||!user){this.show(0);return}if(!force&&Date.now()-this.at<120000)return this.show(this.n);this.at=Date.now();
+  try{const{data}=await sb.rpc("my_art_requests");this.n=(Array.isArray(data)?data:[]).reduce((a,r)=>a+(+r.unread||0),0)}catch(e){}this.show(this.n)},
+ show(n){document.querySelectorAll("[data-artun]").forEach(x=>{x.hidden=!n;x.textContent=n||""});const b=$("#acctBtn");if(b){let d=b.querySelector(".acnew");if(n&&!d){d=document.createElement("span");d.className="acnew";d.setAttribute("aria-hidden","true");b.appendChild(d)}if(!n&&d)d.remove();b.title=n?`${n} new ${n===1?"message":"messages"} about your custom art`:""}}};
+/* the account menu / button also shows new messages about custom requests */
+{const f=acctBadge;acctBadge=function(){f();ArtUnread.check()}}
