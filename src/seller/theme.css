@@ -254,3 +254,14 @@ button.obar{position:relative;grid-template-columns:74px minmax(0,1fr)}
 .apdone{color:#1c6136;font-weight:600;font-size:13px}
 .apline .muted.small{flex-basis:100%}
 .apnote{margin:8px 0 0;padding:8px 10px;background:#eef6f0;border-radius:6px;font-size:13.5px;color:#1c4a2c}
+/* custom requests: stages and list */
+.astg{display:inline-block;font-size:12.5px;font-weight:600;padding:3px 8px;border-radius:6px;white-space:nowrap}
+.astg.g1{background:#fdf0d8;color:#7a4a00}.astg.g2{background:#e6f0fa;color:#1d4f86}.astg.g3{background:#fbe9e2;color:#8a3517}.astg.g3b{background:#f3ead8;color:#6a4a10}
+.astg.g4{background:#ecebfb;color:#3c3489}.astg.g5{background:#e1f3ee;color:#0b5a48}.astg.g6{background:#e5f2e0;color:#285a12}.astg.g7{background:#eeeeea;color:#3d3d3a}.astg.g8{background:#e7f3ea;color:#1c6136}.astg.g9{background:#f1f1ef;color:#77786f}
+.t.artt td{vertical-align:middle}.t.artt tr[data-artrow]{cursor:pointer}.t.artt tr[data-artrow]:hover td{background:#fafbf9}
+.artnext{white-space:nowrap}.artnext .muted.small{white-space:normal;margin-top:3px}
+.artlate{color:#b42318;font-weight:600}
+.apok{color:#1c6136;font-weight:600}.apwait{color:#8a3517}
+.abstg{font-size:11.5px;color:#8a3517;font-weight:600}
+.artpay .aphd .artnext .btn{margin-left:6px}
+#artChips .chip b{margin-left:4px}
