@@ -238,3 +238,11 @@ button.obar:focus-visible{outline:2px solid var(--forest);outline-offset:-2px}
 button.obar.copied{background:#eef6f0}button.obar.copied .obok{opacity:1}
 button.obar{position:relative;grid-template-columns:74px minmax(0,1fr)}
 .obok{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:#eef6f0;padding:2px 6px;border-radius:5px;pointer-events:none}
+/* marketing */
+.mktform{display:flex;flex-direction:column;gap:16px;max-width:900px}
+.mktp{margin:0}.mkth{display:flex;justify-content:space-between;gap:20px;align-items:flex-start}.mkth h2{margin:0 0 4px}.mkth .help{margin:0;max-width:640px}
+.mktpre{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:14px 0 4px}
+.mktgrid{margin-top:12px}
+.mktcalc{margin-top:14px;padding:10px 12px;background:#f6f7f4;border-radius:8px;font-size:14px;line-height:1.6}
+.mktprev{margin-top:12px;display:flex;flex-direction:column;gap:6px}
+.mktbar{background:#E4D8C5;color:#3b3226;padding:8px 14px;border-radius:6px;font-size:13.5px;font-weight:600;text-align:center}.mktbar.exp{background:#f6e3c7}.mktbar.after{background:#f4efe7;font-weight:500}

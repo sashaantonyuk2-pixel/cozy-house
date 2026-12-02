@@ -48,6 +48,22 @@ const lkey=l=>l.id+"|"+(l.opt?Object.keys(l.opt).sort().map(k=>k+"="+l.opt[k]).j
 const optStr=(opt,p)=>{if(!opt||typeof opt!=="object")return"";const ks=p?optList(p).map(o=>o.name).filter(k=>k in opt):Object.keys(opt);return(ks.length?ks:Object.keys(opt)).map(k=>k+": "+opt[k]).join(" · ")};
 const optOk=(l,p)=>optList(p).every(o=>l.opt&&o.values.includes(l.opt[o.name]));
 const US_STATES=[["AL","Alabama"],["AK","Alaska"],["AZ","Arizona"],["AR","Arkansas"],["CA","California"],["CO","Colorado"],["CT","Connecticut"],["DE","Delaware"],["DC","District of Columbia"],["FL","Florida"],["GA","Georgia"],["HI","Hawaii"],["ID","Idaho"],["IL","Illinois"],["IN","Indiana"],["IA","Iowa"],["KS","Kansas"],["KY","Kentucky"],["LA","Louisiana"],["ME","Maine"],["MD","Maryland"],["MA","Massachusetts"],["MI","Michigan"],["MN","Minnesota"],["MS","Mississippi"],["MO","Missouri"],["MT","Montana"],["NE","Nebraska"],["NV","Nevada"],["NH","New Hampshire"],["NJ","New Jersey"],["NM","New Mexico"],["NY","New York"],["NC","North Carolina"],["ND","North Dakota"],["OH","Ohio"],["OK","Oklahoma"],["OR","Oregon"],["PA","Pennsylvania"],["RI","Rhode Island"],["SC","South Carolina"],["SD","South Dakota"],["TN","Tennessee"],["TX","Texas"],["UT","Utah"],["VT","Vermont"],["VA","Virginia"],["WA","Washington"],["WV","West Virginia"],["WI","Wisconsin"],["WY","Wyoming"],["PR","Puerto Rico"]];
+/* ===== marketing (S.settings.mkt): holiday shipping banner, «Frequently bought together» ===== */
+const MKT_DEF={holiday:{on:false,name:"Christmas",date:"",lead:45,msg:"Order by {date} for {holiday} delivery",last:"Last chance: choose Express by {date} for {holiday} delivery",after:"",afterOn:false},fbt:{on:true,max:2}};
+const mktCfg=()=>{const m=S.settings.mkt||{};return{holiday:{...MKT_DEF.holiday,...(m.holiday||{})},fbt:{...MKT_DEF.fbt,...(m.fbt||{})}}};
+const nyDay=()=>new Date().toLocaleDateString("en-CA",{timeZone:"America/New_York"});
+/* n business days back (Mon–Fri) from an ISO day */
+function bizBack(iso,n){const d=new Date(iso+"T12:00:00");let k=0;while(k<n){d.setDate(d.getDate()-1);if(d.getDay()%6)k++}return d.toISOString().slice(0,10)}
+/* last order days that still arrive the day before the holiday: ships in 2 business days, then 5 (standard) or 2 (express) */
+function holidayCut(h,expOn){if(!h||!/^\d{4}-\d{2}-\d{2}$/.test(h.date||""))return null;const eve=new Date(h.date+"T12:00:00");eve.setDate(eve.getDate()-1);const by=eve.toISOString().slice(0,10);
+ return{std:bizBack(by,7),exp:expOn?bizBack(by,4):null}}
+/* what the banner says today (null = nothing to show) */
+function holidayMsg(h,expOn,today){if(!h||!h.on)return null;const c=holidayCut(h,expOn);if(!c)return null;today=today||nyDay();
+ const start=new Date(h.date+"T12:00:00");start.setDate(start.getDate()-(+h.lead||45));if(today<start.toISOString().slice(0,10)||today>h.date)return null;
+ const fd=d=>new Date(d+"T12:00:00").toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"}),fill=(t,d)=>String(t||"").replace(/\{date\}/g,d?fd(d):"").replace(/\{holiday\}/g,h.name||"holiday");
+ if(today<=c.std)return{kind:"std",text:fill(h.msg,c.std)};
+ if(c.exp&&today<=c.exp)return{kind:"exp",text:fill(h.last,c.exp)};
+ return h.afterOn&&String(h.after||"").trim()?{kind:"after",text:fill(h.after)}:null}
 /* variants: p.variants=[{o:{Color:"Sage"},sku,stock,price?,img?}] — own SKU/stock/price/photo per option combination; p.stock = sum */
 const vKey=o=>Object.keys(o||{}).sort().map(k=>k+"="+o[k]).join("&");
 const hasVar=p=>!!(p&&Array.isArray(p.variants)&&p.variants.length);
