@@ -196,3 +196,10 @@ body{font-weight:450}h1,h2,h3.serif,.hero2 h1{font-weight:600}.card h3{font-weig
 .fbtlist a{color:inherit}.fbtpr{white-space:nowrap;font-weight:600}.fbtpr .textlink{font-weight:500}
 @media(max-width:640px){.fbtimg{width:84px;height:84px}.fbtbuy{width:100%}.fbtbuy .btn{width:100%}}
 .fbtimg.off{opacity:.35}
+/* custom request: price, deposit, balance, payment terms */
+.ptpay{margin:12px 0 4px;border-top:1px solid rgba(0,0,0,.08)}
+.ptpl{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:8px 0;border-bottom:1px solid rgba(0,0,0,.08)}
+.ptpl span:first-child{flex:1;min-width:200px}.ptpl b{font-size:17px}
+.ptok{color:#1c6136;font-weight:600;font-size:13.5px;white-space:nowrap}
+.ptstep{margin:12px 0 0;padding:10px 12px;background:rgba(255,255,255,.7);border-radius:8px}
+.ptterms{margin:12px 0 0}.ptterms summary{cursor:pointer;font-weight:600}.ptterms ul{margin:8px 0 0;padding-left:20px;line-height:1.55}.ptterms li{margin:3px 0}

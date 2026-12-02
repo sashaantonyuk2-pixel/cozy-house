@@ -246,3 +246,11 @@ button.obar{position:relative;grid-template-columns:74px minmax(0,1fr)}
 .mktcalc{margin-top:14px;padding:10px 12px;background:#f6f7f4;border-radius:8px;font-size:14px;line-height:1.6}
 .mktprev{margin-top:12px;display:flex;flex-direction:column;gap:6px}
 .mktbar{background:#E4D8C5;color:#3b3226;padding:8px 14px;border-radius:6px;font-size:13.5px;font-weight:600;text-align:center}.mktbar.exp{background:#f6e3c7}.mktbar.after{background:#f4efe7;font-weight:500}
+/* custom request: payment block */
+.artpay{border:1px solid #e3e5e1;border-radius:8px;padding:10px 12px;margin:0 0 12px;background:#fff}
+.aphd{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
+.apline{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:6px 0;border-top:1px solid #f0f1ee;font-size:14px}
+.apline>span:first-child{flex:1;min-width:200px}.apline b{min-width:70px}
+.apdone{color:#1c6136;font-weight:600;font-size:13px}
+.apline .muted.small{flex-basis:100%}
+.apnote{margin:8px 0 0;padding:8px 10px;background:#eef6f0;border-radius:6px;font-size:13.5px;color:#1c4a2c}
