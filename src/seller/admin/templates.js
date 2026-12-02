@@ -28,6 +28,10 @@ CH_TPL:[["track","Де замовлення"],["delay","Затримка"],["ret
 tplRows:{},
 async tplLoad(){const{data,error}=await sb.from("reply_templates").select("id,label,subject,body,created_at").order("created_at");if(error){console.warn("templates load failed",error.message);return error}this.tplRows=Object.fromEntries((data||[]).map(r=>[r.id,r]))},
 tplGet(id){const r=this.tplRows[id],d=this.TPL[id];return r||d?{id,own:!d,changed:!!(r&&d),label:r&&r.label||d&&d[0]||"Шаблон",subject:r&&r.subject||d&&d[1]||"",body:r?r.body:d[2]}:null},
+/* chat buttons: «Де замовлення» and «Повернення» pick the text by the order status; their name = the part before « · » of the main template */
+CH_GROUP:{track:["track","track_prep","track_done","track_cancel","track_returned"],return:["return","return_wait","return_ask"]},
+chGroupOf(id){if(!id.startsWith("chat."))return null;const k=id.slice(5);return Object.keys(this.CH_GROUP).find(g=>this.CH_GROUP[g].includes(k))||null},
+chBtnLabel(k){const x=this.tplGet("chat."+k);return x?String(x.label).split(" · ")[0].trim()||x.label:(this.CH_TPL.find(c=>c[0]===k)||[])[1]||k},
 tplOwn(kind){return Object.keys(this.tplRows).filter(id=>id.startsWith(kind+".")&&!this.TPL[id]).map(id=>this.tplGet(id))},
 tplToks(s){return[...String(s).matchAll(/\{(\w+)\}/g)].map(m=>m[1])},
 tplFill(s,v){let cut=false;const L=String(s).split("\n").map(l=>{const k=this.tplToks(l).filter(x=>x in this.TOK);if(k.length&&k.every(x=>!v[x])){cut=true;return null}return l.replace(/\{(\w+)\}/g,(m,x)=>x in this.TOK?v[x]||"":m)}).filter(l=>l!==null).join("\n");
@@ -58,7 +62,7 @@ tplList(){const g=(kind,t,h)=>{const own=this.tplOwn(kind);return `<section clas
 tplCard(x,open){const mail=x.id.startsWith("mail."),fresh=x.id.endsWith(".new");
  return `<details class="panel setsec tplcard" data-id="${esc(x.id)}" ${open?"open":""}><summary><span class="setttl">${esc(x.label)}</span><span class="setsum">${x.own?"свій":x.changed?"змінено":""}</span></summary>
  <form class="stack" data-form="tpl" data-id="${esc(x.id)}" novalidate>
- ${x.own?`<div><label class="lbl">Назва кнопки</label><input class="field" name="label" maxlength="40" value="${esc(fresh?"":x.label)}" required></div>`:""}
+ <div><label class="lbl">Назва</label><input class="field" name="label" maxlength="40" value="${esc(fresh?"":x.label)}" required>${(g=>g?`<div class="help">У чаті це кнопка «${esc(this.chBtnLabel(g))}» — вона сама вибирає текст за статусом замовлення. Назва кнопки — частина до « · ».</div>`:x.id.startsWith("chat.")?`<div class="help">Так називатиметься кнопка в чаті.</div>`:`<div class="help">Так шаблон називатиметься у виборі листа на сторінці замовлення.</div>`)(this.chGroupOf(x.id))}</div>
  ${mail?`<div><label class="lbl">Тема листа</label><input class="field" name="subject" maxlength="200" value="${esc(x.subject)}"></div>`:""}
  <div><label class="lbl">Текст</label><textarea class="field" name="body" rows="${Math.min(16,Math.max(6,x.body.split("\n").length+1))}" maxlength="${mail?4000:2000}">\n${esc(x.body)}</textarea></div>
  <div class="tpltoks"><span class="muted small">Вставити:</span>${Object.entries(this.TOK).filter(([k])=>mail||!["cancelled_items","remaining","refund","product_links","reason","signature"].includes(k)).map(([k,l])=>`<button type="button" class="chip2" data-tpl="tok" data-k="${k}" title="{${k}}">${esc(l)}</button>`).join("")}</div>
@@ -68,8 +72,8 @@ TPL_DEMO:{name:"Emily",order:"CHV-100123",status_link:"https://…/#/track?no=CH
 async tplSave(f){const id0=f.dataset.id,kind=id0.split(".")[0],fresh=id0.endsWith(".new"),body=f.body.value.replace(/\r/g,"").replace(/^\n+/,""),label=f.label?f.label.value.trim():null,subject=f.subject?f.subject.value.trim():null;
  if(f.label&&!label){f.label.focus();return toast("Вкажіть назву кнопки")}if(!body.trim()){f.body.focus();return toast("Текст не може бути порожнім")}
  const bad=this.tplToks(body+" "+(subject||"")).find(k=>!(k in this.TOK));if(bad)return toast(`⚠︎ Немає такої підстановки: {${bad}}. Виберіть із кнопок «Вставити».`);
- const d=this.TPL[id0];if(d&&body===d[2]&&(subject||"")===d[1])return this.tplReset(id0);
- const id=fresh?kind+".u"+Date.now().toString(36):id0,row={id,body,subject:subject||null};if(f.label)row.label=label;
+ const d=this.TPL[id0];if(d&&body===d[2]&&(subject||"")===d[1]&&(!label||label===d[0]))return this.tplReset(id0);
+ const id=fresh?kind+".u"+Date.now().toString(36):id0,row={id,body,subject:subject||null,label:d&&label===d[0]?null:label};
  const b=f.querySelector(".primary");b.disabled=true;const{error}=await sb.from("reply_templates").upsert(row);b.disabled=false;if(error)return toast("⚠︎ "+error.message);
  toast("Шаблон збережено ✓");await this.tplLoad();const c=f.closest(".tplcard");if(c)c.outerHTML=this.tplCard(this.tplGet(id),true)},
 async tplReset(id){const{error}=await sb.from("reply_templates").delete().eq("id",id);if(error)return toast("⚠︎ "+error.message);await this.tplLoad();const c=document.querySelector(`.tplcard[data-id="${id}"]`);if(c){const x=this.tplGet(id);if(x)c.outerHTML=this.tplCard(x,true);else c.remove()}toast(this.TPL[id]?"Стандартний текст ✓":"Шаблон видалено")}
