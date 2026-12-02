@@ -206,3 +206,6 @@ body{font-weight:450}h1,h2,h3.serif,.hero2 h1{font-weight:600}.card h3{font-weig
 .ptship{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;margin:0 0 14px;padding:12px 16px;border:1px solid #cfe3d4;background:#f1f8f3;border-radius:10px}
 .mast.shipped,.mast.delivered{background:#e7f3ea;color:#1c6136}
 .ptst{grid-template-columns:repeat(6,minmax(0,1fr))}@media(max-width:560px){.ptst{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.ptst{grid-template-columns:repeat(5,minmax(0,1fr))}
+.ptcancel{margin:0 0 14px;padding:12px 16px;border:1px solid #f0c9c2;background:#fdf3f1;border-radius:10px;color:#7a2418}
+.mast.cancelled{background:#fdf0ee;color:#b42318}
