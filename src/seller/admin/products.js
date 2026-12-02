@@ -36,7 +36,7 @@ products(q){const term=(q.get("q")||"").toLowerCase(),cat=q.get("cat")||"",sf=q.
  <div class="bulk"><b id="selN">Вибрано: ${this.sel.size}</b><span class="muted">|</span>Змінити ціну на <input class="field" id="pct" type="number" value="10" style="width:80px;display:inline-block;padding:7px"> % <button class="btn sm" data-act="a:pct" data-s="1">↑ Підняти</button><button class="btn sm" data-act="a:pct" data-s="-1">↓ Знизити</button><span class="muted">|</span><button class="btn sm" data-act="a:vis" data-v="1">Показати</button><button class="btn sm" data-act="a:vis" data-v="0">Приховати</button><button class="btn sm danger" data-act="a:bulkdel">Видалити</button></div>
  <div class="tablewrap"><table class="t"><thead><tr><th><input type="checkbox" data-ach="selall" ${L.length&&L.every(p=>this.sel.has(p.id))?"checked":""}></th><th></th><th>Назва</th><th>Код (SKU)</th><th>Ціна, ${esc(S.settings.currency)}</th><th>Стара ціна</th><th>Залишок</th><th>На сайті</th><th>Хіт</th><th></th></tr></thead><tbody>
  ${L.map(p=>`<tr data-pid="${p.id}" class="${this.stockCls(p)} ${this.pendB[p.id]&&JSON.stringify(p)!==this.pendB[p.id]?"dirty":""}"><td>${so==="manual"?`<div class="posbtns"><button class="btn sm" data-act="a:posmv" data-id="${p.id}" data-d="-1" title="Вище">↑</button><b>${p.position>0?p.position:"—"}</b><button class="btn sm" data-act="a:posmv" data-id="${p.id}" data-d="1" title="Нижче">↓</button></div>`:""}<input type="checkbox" data-ach="sel" data-id="${p.id}" ${this.sel.has(p.id)?"checked":""}></td><td><img src="${esc(img0(p))}" alt=""></td>
- <td class="nm"><a href="#/admin/product/${p.id}"><b>${esc(p.name)}</b></a><small>${esc(catLabel(catOf(p.cat))||"без категорії")}</small></td>
+ <td class="nm"><a href="#/admin/product/${p.id}"><b>${esc(p.name)}</b></a><small>${esc(catLabel(catOf(p.cat))||"без категорії")}</small>${(I=>I.length?`<a class="pwarn" href="#/admin/product/${p.id}" title="${esc(I.join("\n"))}">${I.length} ${I.length<5?"зауваження":"зауважень"}</a>`:"")(this.pIssues(p))}</td>
  <td><input class="mini sku" value="${esc(p.sku||"")}" maxlength="60" placeholder="—" data-ach="sku" data-id="${p.id}" title="Код товару (артикул) — видно покупцям як «Item #»">${p.supplierSku||p.supplierId?`<small class="supsku" title="${esc(this.supName(p.supplierId)||"Постачальник")}">${esc(p.supplierSku||this.supName(p.supplierId))}</small>`:""}</td>
  <td><input class="mini" type="number" min="0" step="0.01" value="${p.price}" data-ach="price" data-id="${p.id}"></td>
  <td><input class="mini" type="number" min="0" step="0.01" value="${p.oldPrice||""}" placeholder="—" data-ach="oldPrice" data-id="${p.id}"></td>
@@ -52,7 +52,7 @@ PSORT:{manual:(a,b)=>((a.position>0?a.position:1e9)-(b.position>0?b.position:1e9
 editor(id){
  const isNew=id==="new",p=isNew?null:prod(id);if(!isNew&&!p)return `<div class="empty"><b>Товар не знайдено</b></div>`;
  if(!this.draft||this.draft._for!==id)this.draft={_for:id,images:p?[...(p.images||[])]:[]};
- setTimeout(()=>{const f=document.querySelector('[data-form="product"]');if(f)this.vRender(f)},0);
+ setTimeout(()=>{const f=document.querySelector('[data-form="product"]');if(f)this.vRender(f);this.pChkRefresh()},0);
  const v=p||{name:"",sku:"CHV-"+(100+S.products.length+Math.floor(Math.random()*90)),cat:(S.categories[0]||{}).id||"",price:"",oldPrice:"",stock:10,active:false,featured:false,short:"",highlights:"",desc:"",specs:[["",""]],...(isNew&&this.prefill?this.prefill:{})};if(isNew)this.prefill=null;
 
  return `<div class="ahead"><div><div class="crumbs"><a href="#/admin/products">← Товари</a></div><h1>${isNew?"Новий товар":esc(p.name)}</h1></div>${isNew?"":`<a class="btn" href="#/product/${p.id}">Переглянути на сайті ↗</a>`}</div>
@@ -69,7 +69,7 @@ editor(id){
  <div class="panel"><h2>Варіанти (колір, розмір)</h2><p class="help" style="margin-top:-6px">Покупець обов’язково обирає кожен параметр перед покупкою. Значення — через кому.</p><div id="opts">${(p&&p.options||[]).map(o=>this.optRow(o)).join("")}</div><button class="btn sm" type="button" data-act="a:optadd">+ Додати параметр</button>
  <label class="check vtog"><input type="checkbox" name="vOn" value="1" data-ach="vtog" ${hasVar(p)?"checked":""}> Окремий SKU, залишок, ціна й фото для кожного варіанта</label><div id="vtab" data-init="${esc(JSON.stringify(hasVar(p)?p.variants:[]))}"></div></div>
  <div class="panel"><h2>Характеристики</h2><div id="specs">${(v.specs&&v.specs.length?v.specs:[["",""]]).map(s=>this.specRow(s)).join("")}</div><button class="btn sm" type="button" data-act="a:specadd">+ Додати рядок</button></div></div>
- <div><div class="panel"><h2>Ціна й наявність</h2><div class="stack">
+ <div><div class="panel" id="pChk"></div><div class="panel"><h2>Ціна й наявність</h2><div class="stack">
  <div><label class="lbl">Ціна, ${esc(S.settings.currency)} <span class="req">*</span></label><input class="field" name="price" type="number" min="0" step="0.01" value="${v.price}" required></div>
  <div><label class="lbl">Стара ціна (для знижки)</label><input class="field" name="oldPrice" type="number" min="0" step="0.01" value="${v.oldPrice||""}" placeholder="Залиште порожнім, якщо знижки немає"></div>
  <div><label class="lbl">Залишок, шт.</label><input class="field" name="stock" type="number" min="0" step="1" value="${v.stock}"><div class="help">0 — «Немає в наявності», купити не можна. Для виробів на замовлення — скільки замовлень готові прийняти.</div></div>
@@ -85,7 +85,26 @@ editor(id){
  <div><label class="lbl">Закупівельна ціна, ${esc(S.settings.currency)}</label><input class="field" name="cost" type="number" min="0" step="0.01" value="${v.cost==null?"":v.cost}" placeholder="Скільки платите постачальнику" data-margin><div class="help" id="marginInfo"></div></div>
  <div><label class="lbl">Посилання на закупівлю</label>${this.lnkBox(lnkOf(v.supplierUrl,v.supplierLinks))}<div class="help">Можна кілька (до 10): різні магазини або запасний варіант. Перше — основне.</div></div></div></div>
  <div class="panel"><div id="pErr"></div><button class="btn primary block">${isNew?"Створити товар":"Зберегти зміни"}</button>${isNew?"":`<button type="button" class="btn danger block" style="margin-top:8px" data-act="a:del" data-id="${p.id}">Видалити товар</button>`}<a class="btn ghost block" style="margin-top:8px" href="#/admin/products">Скасувати</a></div></div></form>`},
-imgsHtml(){const I=this.draft.images;setTimeout(()=>this.vImgOpts(),0);return I.length?`<div class="imgs">${I.map((s,i)=>`<div class="imgbox"><img src="${esc(s)}" alt="">${i?"":`<span class="main-l">Головне</span>`}${!String(s).startsWith("data:")&&!this.inStorage(s)?`<span class="ext-l" title="Фото за зовнішнім посиланням, не у вашому сховищі. Перенести: список товарів → «Перенести в сховище»">не в сховищі</span>`:""}<div class="tools"><span><button type="button" data-act="a:imgmv" data-i="${i}" data-d="-1" title="Лівіше">←</button> <button type="button" data-act="a:imgmv" data-i="${i}" data-d="1" title="Правіше">→</button></span><button type="button" data-act="a:imgdel" data-i="${i}" title="Видалити">✕</button></div></div>`).join("")}</div><p class="help" style="margin-top:-4px">Перше фото — головне (показується в каталозі). Стрілками змінюйте порядок.</p>`:`<p class="muted small">Фото ще немає.</p>`},
+imgsHtml(){const I=this.draft.images;setTimeout(()=>{this.vImgOpts();this.pChkRefresh()},0);return I.length?`<div class="imgs">${I.map((s,i)=>`<div class="imgbox"><img src="${esc(s)}" alt="">${i?"":`<span class="main-l">Головне</span>`}${!String(s).startsWith("data:")&&!this.inStorage(s)?`<span class="ext-l" title="Фото за зовнішнім посиланням, не у вашому сховищі. Перенести: список товарів → «Перенести в сховище»">не в сховищі</span>`:""}<div class="tools"><span><button type="button" data-act="a:imgmv" data-i="${i}" data-d="-1" title="Лівіше">←</button> <button type="button" data-act="a:imgmv" data-i="${i}" data-d="1" title="Правіше">→</button></span><button type="button" data-act="a:imgdel" data-i="${i}" title="Видалити">✕</button></div></div>`).join("")}</div><p class="help" style="margin-top:-4px">Перше фото — головне (показується в каталозі). Стрілками змінюйте порядок.</p>`:`<p class="muted small">Фото ще немає.</p>`},
+/* ---- readiness check before publishing: hints, nothing is blocked ---- */
+SIZE_RE:/\b(size|dimensions?|height|width|length|depth|diameter|capacity|volume)\b|розмір|висот|ширин|довжин|діаметр|об.?єм/i,
+pIssues(p){const I=[],img=(p.images||[]).length,specs=(p.specs||[]).filter(s=>s&&(s[0]||s[1])),hl=hlLines(p.highlights||"");
+ if(!img)I.push("Немає фото");else if(img<3)I.push(`Лише ${img} фото — краще 3 і більше`);
+ if(!p.cat)I.push("Немає категорії");
+ if(!String(p.short||"").trim())I.push("Немає короткого опису");
+ const d=String(p.desc||"").trim().length;if(!d)I.push("Немає повного опису");else if(d<150)I.push("Опис дуже короткий (менше 150 символів)");
+ if(!hl.length)I.push("Немає переваг (Highlights)");
+ if(!specs.some(s=>this.SIZE_RE.test(s[0]+" "+s[1]))&&!(p.options||[]).some(o=>this.SIZE_RE.test(o.name)))I.push("Немає розмірів у характеристиках");
+ if(p.cost==null||p.cost==="")I.push("Не вказана собівартість — прибуток не порахується");
+ if(!(+p.price>0))I.push("Ціна 0");
+ if(!(+p.stock>0)&&!p.leadMax)I.push("Залишок 0 — на сайті буде «Sold out»");
+ if(hasVar(p)){const n=p.variants.filter(v=>!v.sku).length;if(n)I.push(`Варіанти без SKU: ${n}`)}
+ return I},
+pChkHtml(I){const w=n=>n===1?"зауваження":n<5?"зауваження":"зауважень";return I.length?`<div class="pchk"><b>Перед публікацією: ${I.length} ${w(I.length)}</b><ul>${I.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><p class="help">Це підказки — зберегти й опублікувати можна й так.</p></div>`:`<div class="pchk ok"><b>✓ Товар готовий до публікації</b></div>`},
+/* the editor form as a product-like object for the check */
+edProbe(f){const v=f.vOn&&f.vOn.checked?this.vCollect(f):[],sk=[...f.querySelectorAll("[name=sk]")].map(x=>x.value),sv=[...f.querySelectorAll("[name=sv]")].map(x=>x.value);
+ return{images:(this.draft&&this.draft.images)||[],cat:f.cat?f.cat.value:"",short:f.short?f.short.value:"",desc:f.desc?f.desc.value:"",highlights:f.highlights?f.highlights.value:"",specs:sk.map((x,i)=>[x.trim(),(sv[i]||"").trim()]),options:this.vOpts(f),cost:f.cost&&f.cost.value!==""?+f.cost.value:null,price:f.price?f.price.value:0,stock:f.stock?f.stock.value:0,leadMax:f.mto&&f.mto.checked?1:null,variants:v}},
+pChkRefresh(){const f=document.querySelector('[data-form="product"]'),b=$("#pChk");if(f&&b)b.innerHTML=this.pChkHtml(this.pIssues(this.edProbe(f)))},
 /* ---- variant table: one row per option combination (SKU, stock, price, photo) ---- */
 vCode(v){const w=String(v).normalize("NFKD").replace(/[^A-Za-z0-9 ]/g,"").trim().split(/\s+/).filter(Boolean);if(!w.length)return"X";return (w.length>1&&!/\d/.test(w[0])?w.map(x=>x[0]).join(""):w.join("")).toUpperCase().slice(0,3)},
 vOpts(f){const on=[...f.querySelectorAll("#opts [name=on]")].map(x=>x.value),ov=[...f.querySelectorAll("#opts [name=ov]")].map(x=>x.value);return on.map((n,i)=>({name:n.trim().slice(0,40),values:[...new Set(String(ov[i]||"").split(",").map(x=>x.trim().slice(0,40)).filter(Boolean))].slice(0,20)})).filter(o=>o.name&&o.values.length).slice(0,5)},
@@ -130,3 +149,6 @@ document.addEventListener("keydown",e=>{if(e.key!=="Enter"||e.isComposing)return
 /* leaving the editor with unsaved changes: ask first (links inside Seller Central) */
 document.addEventListener("click",e=>{if(!Admin.edDirty||!document.querySelector('[data-form="product"]'))return;const a=e.target.closest&&e.target.closest("a[href]");if(!a||a.target==="_blank")return;
  if(!confirm("У товарі є незбережені зміни. Вийти без збереження?")){e.preventDefault();e.stopPropagation()}else Admin.edDirty=false},true);
+
+/* product editor: the readiness check follows the form */
+{let t=null;const go=e=>{if(!e.target.closest||!e.target.closest('[data-form="product"]'))return;clearTimeout(t);t=setTimeout(()=>Admin.pChkRefresh(),250)};document.addEventListener("input",go);document.addEventListener("change",go);document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest('[data-form="product"] [data-act]'))setTimeout(()=>Admin.pChkRefresh(),50)})}
