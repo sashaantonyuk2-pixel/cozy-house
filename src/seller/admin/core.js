@@ -5,12 +5,15 @@ const AICON={send:'<path d="M21 3 3 10.5l7 2.5 2.5 7zM10 13l11-10"/>',card:'<pat
 const aIcon=k=>`<svg class="ai" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${AICON[k]||""}</svg>`;
 const Admin={draft:null,sel:new Set(),
 nav(cur){/* menu groups: daily work on top, analysis and system at the bottom; ["#","Name"] = group label (hidden on phones) */
- const L=[["","dash","Дашборд"],["#","Продажі"],["orders","orders","Замовлення"],["returns","returns","Повернення"],["art","art","Авторські роботи"],["#","Спілкування"],["chat","chat","Чат"],["messages","mail","Повідомлення"],["reviews","star","Відгуки"],["#","Каталог"],["products","box","Товари"],["categories","folder","Категорії"],["suppliers","factory","Постачальники"],["#","Business Management"],["customers","users","CRM"],["analytics","chart","Аналітика"],["marketing","mega","Маркетинг та SEO"],["#","Система"],["settings","gear","Налаштування"],["log","shield","Журнал дій"],["backup","disk","Резервні копії"]];
- const V=L.filter(([k])=>k==="#"||this.canPage(k)&&(k!==""||this.role()!=="warehouse")&&(k!=="log"||this.role()!=="warehouse")).filter((x,i,a)=>x[0]!=="#"||(a[i+1]&&a[i+1][0]!=="#"));
+ const L=[["","dash","Дашборд"],["#","Продажі"],["orders","orders","Замовлення"],["returns","returns","Повернення"],["art","art","Авторські роботи"],["#","Спілкування"],["chat","chat","Чат"],["messages","mail","Повідомлення"],["reviews","star","Відгуки"],["#","Каталог"],["products","box","Товари"],["categories","folder","Категорії"],["suppliers","factory","Постачальники"],["#","Business Management"],["customers","users","CRM"],["analytics","chart","Аналітика"],["marketing","mega","Маркетинг та SEO"],["#","Система"],["settings","gear","Налаштування"],["monitor","shield","Моніторинг системи"],["settings/log","shield","Журнал дій"]];
+ const V=L.filter(([k])=>k==="#"||this.canPage(k)&&(k!==""||this.role()!=="warehouse")&&(k!=="monitor"||this.isOwner())&&(k!=="settings/log"||!this.isOwner()&&this.role()!=="warehouse")).filter((x,i,a)=>x[0]!=="#"||(a[i+1]&&a[i+1][0]!=="#"));
  return `<nav class="aside" id="adminNav"><button type="button" class="navhide" data-act="a:navToggle" title="Згорнути / розгорнути меню" aria-label="Згорнути або розгорнути меню"><b class="nhg">«</b><span> Згорнути меню</span></button>${V.map(([k,i,n])=>k==="#"?`<div class="navgrp">${i}</div>`:`<a href="#/admin${k?"/"+k:""}" class="${cur===k||k==="art"&&cur==="weave"||k==="marketing"&&cur==="seo"?"on":""}" title="${({customers:"CRM — управління клієнтами та взаємодія з ними",analytics:"Аналітика — оцінка ефективності бізнесу та фінансових результатів",marketing:"Маркетинг та SEO — залучення й утримання покупців"})[k]||n}">${aIcon(i)}<span>${n}</span>${k==="orders"?`<span class="navbadge warn" id="ordBadge"></span>`:k==="messages"?`<span class="navbadge warn" id="msgBadge"></span>`:k==="reviews"?`<span class="navbadge warn" id="revBadge"></span>`:k==="returns"?`<span class="navbadge warn" id="retBadge"></span>`:k==="art"?`<span class="navbadge warn" id="artBadge"></span>`:k==="chat"?`<span class="navbadge warn" id="chatBadge"></span>`:k==="products"?(()=>{const n=Admin.lowList().length;return n?`<span class="navbadge warn" title="Закінчуються або немає">${n}</span>`:""})():""}</a>`).join("")}<hr><a href="${SITE_URL}" target="_blank" rel="noopener">${aIcon("home")}<span>Відкрити магазин</span></a><a href="#" data-act="a:signout">${aIcon("exit")}<span>Вийти</span></a></nav>`},
 wrap(cur,html){return `<div class="shell admin ${LS.get("navOff",false)?"navoff":""}">${this.nav(cur)}<div class="navrail"><button type="button" data-act="a:navToggle" title="Показати меню" aria-label="Показати меню" aria-controls="adminNav">${ICON.menu.replace("<svg",'<svg width="18"')}</button></div><div>${html}</div></div>`},
 view(parts,q){const k=parts[1]||"";
  if(this.role()==="warehouse"&&(!k||k==="log")){location.hash="#/admin/orders";return""}
+ if(k==="log"||k==="backup"){location.hash="#/admin/settings/"+k;return""}
+ if(k==="settings"&&parts[2]==="log"&&this.role()!=="warehouse")return this.wrap(this.isOwner()?"settings":"settings/log",this.setTabs("log")+this.log());
+ if(k==="monitor")return this.wrap("monitor",this.isOwner()?this.monitor(parts[2]||""):this.noAccess());
  if(k==="settings"&&parts[2]==="templates")return this.wrap("settings",this.canTpl()?this.setTabs("tpl")+this.templates():this.noAccess());
  if(k&&!this.canPage(k))return this.wrap("",this.noAccess());
  if(k==="team"){location.hash="#/admin/settings/users";return""}
@@ -22,12 +25,11 @@ view(parts,q){const k=parts[1]||"";
  if(k==="attrs")return this.wrap("products",this.prodTabs("attrs")+this.attrs());
  if(k==="settings"){const t=parts[2]||"";
   if(t==="integrations")return this.wrap("settings",this.setTabs("int")+(parts[3]?this.intDetail(parts[3]):this.integrations()));
+  if(t==="backup")return this.wrap("settings",this.setTabs("backup")+this.backup());
   if(t==="notifications")return this.wrap("settings",this.setTabs("notify")+this.notifyPage());
   return this.wrap("settings",this.setTabs("content")+this.settings("content"))}
- if(k==="backup")return this.wrap("backup",this.backup());
  if(k==="orders")return this.wrap("orders",this.orders(q));
  if(k==="order")return this.wrap("orders",this.orderPage(parts[2]));
- if(k==="log")return this.wrap("log",this.log());
  if(k==="messages")return this.wrap("messages",this.messages(q));
  if(k==="customers")return this.wrap("customers",this.customers());
  if(k==="customer")return this.wrap("customers",this.custPage(q));
@@ -125,7 +127,11 @@ click(a,el,e){const id=el.dataset.id;const need=()=>{if(!this.sel.size){toast("�
  catsave:()=>{const c=catOf(id),i=el.parentNode.querySelector(".catnm"),v=(i&&i.value||"").trim().slice(0,80);if(!c||!v)return;c.name=v;i.dataset.orig=v;el.disabled=true;el.classList.remove("primary");save();chrome();toast("Назву збережено ✓")},
  herodel:()=>{S.settings.heroImage="";save();render()},
  heromdel:()=>{S.settings.heroImageMobile="";save();render()},
- export:()=>{download(`cozyhousevibe-backup-${new Date().toISOString().slice(0,10)}.json`,JSON.stringify(S),"application/json");toast("Копію збережено")},
+ export:()=>{download(`cozyhousevibe-backup-${new Date().toISOString().slice(0,10)}.json`,JSON.stringify(S),"application/json");toast("Копію збережено");sb&&sb.rpc("seller_backup_done").then(()=>{if(location.hash.startsWith("#/admin/monitor"))render()})},
+ monResolve:async()=>{el.disabled=true;const{error}=await sb.rpc("seller_error_resolve",{p_id:+id});if(error){el.disabled=false;toast(error.message);return}render()},
+ monResolveAll:async()=>{if(!confirm("Позначити всі відкриті помилки вирішеними?"))return;const{error}=await sb.rpc("seller_error_resolve",{p_id:null});if(error){toast(error.message);return}render()},
+ monErrOpen:()=>{e.preventDefault();Admin.monErrAll=false;render()},
+ monErrAllShow:()=>{e.preventDefault();Admin.monErrAll=true;render()},
  signout:()=>{e.preventDefault();Seller.signOut()},
  tgLink:async()=>{el.disabled=true;const{data,error}=await sb.rpc("seller_link_telegram");el.disabled=false;
   if(error)return toast(/NO_MESSAGE/.test(error.message)?"⚠︎ Бот ще не отримав повідомлення. Надішліть йому /start і спробуйте знову.":/NO_TOKEN/.test(error.message)?"⚠︎ Спочатку збережіть токен (крок 2).":/TELEGRAM_ERROR:401/.test(error.message)?"⚠︎ Telegram не прийняв токен. Перевірте його в @BotFather.":"⚠︎ "+error.message);

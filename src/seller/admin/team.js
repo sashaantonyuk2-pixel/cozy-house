@@ -8,7 +8,7 @@ Object.assign(Admin,{
 ROLES:{owner:"Власник",manager:"Менеджер",warehouse:"Склад"},
 ROLE_HELP:{owner:"усе, включно з командою, налаштуваннями та грошима",manager:"замовлення, повернення, чат, товари, категорії, відгуки, аналітика — без налаштувань магазину, команди й грошей",warehouse:"лише замовлення (підтвердити, відправити, трек-номер, пакувальний лист) і повернення товарів"},
 role(){return Seller.role||"owner"},
-setTabs(cur){if(!this.isOwner())return "";const T=[["content","","Контент сайту"],["int","/integrations","Інтеграції"],["tpl","/templates","Шаблони"],["notify","/notifications","Сповіщення"],["users","/users","Користувачі"]];
+setTabs(cur){if(!this.isOwner())return "";const T=[["content","","Контент сайту"],["int","/integrations","Інтеграції"],["tpl","/templates","Шаблони"],["notify","/notifications","Сповіщення"],["users","/users","Користувачі"],["log","/log","Журнал дій"],["backup","/backup","Резервні копії"]];
  return `<nav class="subtabs settabs" aria-label="Розділ «Налаштування»">${T.map(([k,h,n])=>`<a href="#/admin/settings${h}" class="${cur===k?"on":""}"${cur===k?' aria-current="page"':""}>${n}</a>`).join("")}</nav>`},
 isOwner(){return this.role()==="owner"},
 canPage(k){const r=this.role();if(r==="owner")return true;if(r==="warehouse")return ["orders","order","returns"].includes(k);return !["team","settings","backup"].includes(k)},
