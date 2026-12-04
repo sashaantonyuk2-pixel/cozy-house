@@ -279,3 +279,29 @@ button.obar{position:relative;grid-template-columns:74px minmax(0,1fr)}
 .afsteps{grid-template-columns:repeat(6,minmax(0,1fr))}
 @media(max-width:700px){.afsteps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .artaddr{margin:8px 0;padding:8px 10px;background:#f6f5f0;border-radius:6px}
+/* dashboard: sales line chart */
+.lchart{display:block;width:100%;height:auto;overflow:visible}
+.lcg{stroke:#e6e6e6;stroke-width:1;stroke-dasharray:4 4}
+.lcy{fill:#8a8f8b;font-size:11px;text-anchor:end;dominant-baseline:middle}
+.lcx{fill:#6f6f6f;font-size:13px;text-anchor:middle}
+.lcl{fill:none;stroke:#5b8def;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.lcd{fill:#5b8def;stroke:#fff;stroke-width:2}
+.lch{fill:transparent;cursor:pointer}
+.lcp:hover .lcd{r:7;fill:#3f74e0}
+/* Авторські роботи: paintings / weaving switch */
+.artkind{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:10px}.artkt{font-size:12px;font-weight:600;color:#7b858d;text-transform:uppercase;letter-spacing:.05em}
+.artkind .seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#fff}
+.artkind .seg a{display:flex;align-items:center;gap:7px;padding:7px 14px;font-size:13.5px;font-weight:500;color:#3a434a;text-decoration:none}
+.artkind .seg a+a{border-left:1px solid var(--line)}.artkind .seg a.on{background:var(--sage2);color:var(--forest);font-weight:600}
+/* collapsed side menu on desktop: icons only (names on hover), badges as small counters */
+.nhg{font-weight:inherit;display:inline-block;transition:transform .15s}
+@media (min-width:861px){
+ .admin.navoff{grid-template-columns:58px minmax(0,1fr)}
+ .admin.navoff .aside{display:block;padding:6px 5px}.admin.navoff .navrail{display:none}
+ .admin.navoff .aside a>span:not(.navbadge),.admin.navoff .navhide span{display:none}
+ .admin.navoff .aside a{justify-content:center;padding:10px 0;position:relative}
+ .admin.navoff .aside .ai{width:20px;height:20px}
+ .admin.navoff .navgrp{font-size:0;padding:0;margin:6px 6px;border-top:1px solid var(--line)}
+ .admin.navoff .navbadge{position:absolute;top:2px;right:2px;margin:0;font-size:9.5px;line-height:14px;min-width:14px;padding:0 3px;text-align:center}
+ .admin.navoff .navhide{justify-content:center;padding:8px 0}.admin.navoff .nhg{transform:rotate(180deg)}
+}

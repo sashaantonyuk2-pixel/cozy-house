@@ -31,11 +31,23 @@ dash(){const R=this.dRange(),h=new Date().getHours(),hi=h<5?"Доброї ноч
   <section class="dbcard"><h2>Огляд показників <small>· ${esc(R.label)}</small></h2><div class="dbtiles six">
    ${tile("tSum","Продажі")}${tile("tOpen","Відкриті замовлення")}${tile("tMsg","Повідомлення покупців")}${tile("tRev","Відгуки")}${tile("tPay","Оплати")}${tile("tStock","Склад")}
    ${tile("tOrd","Замовлення",1)}${tile("tUnits","Продано товарів",1)}${tile("tAvg","Середній чек",1)}${tile("tRet","Повернення",1)}${tile("tCancel","Скасовано",1)}${tile("tTg","Telegram",1)}</div></section>
-  <section class="dbcard"><h2>Продажі по днях <small>· наведіть на стовпчик, щоб побачити суму</small></h2><div class="dbchart chart" id="dbChart"><p class="muted small">Завантаження…</p></div></section>
+  <section class="dbcard"><h2>Динаміка продажів <small>· наведіть на точку, щоб побачити суму</small></h2><div class="dbchart chart" id="dbChart"><p class="muted small">Завантаження…</p></div></section>
   <section class="dbcard"><h2>Статистика повернень <small>· ${esc(R.label)}</small><a class="dblink" href="#/admin/orders?status=returned">Усі повернення →</a></h2><div class="dbtiles four">
    ${tile("rN","Повернень")}${tile("rUnits","Повернено товарів")}${tile("rSum","Сума повернених замовлень")}${tile("rRate","Частка повернень")}</div>
    <div class="dbreasons" id="dbReasons"></div></section>
  </div></div>`},
+/* sales line chart: dashed grid, weekday / date labels, a point per bucket (hover — sum, orders, units) */
+lineChart(B,bl,R,wk){const W=720,H=250,L=52,Rt=18,T=14,Bt=34,pw=W-L-Rt,ph=H-T-Bt,n=B.length,raw=Math.max(1,...B.map(b=>b.v));
+ const step=(()=>{const r=raw/4,p=Math.pow(10,Math.floor(Math.log10(r))),m=r/p;return (m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10)*p})(),top=step*4;
+ const x=i=>L+(n===1?pw/2:i*pw/(n-1)),y=v=>T+ph-v/top*ph,WD=["Нд","Пн","Вт","Ср","Чт","Пт","Сб"];
+ const lab=b=>R.byHour?String(b.st.getHours()).padStart(2,"0"):wk?b.st.getDate()+"."+String(b.st.getMonth()+1).padStart(2,"0"):n<=7?WD[b.st.getDay()]:b.st.getDate()+"."+String(b.st.getMonth()+1).padStart(2,"0");
+ const every=Math.max(1,Math.ceil(n/(R.byHour?8:10))),fmt=v=>v>=1000?"$"+(v/1000).toFixed(v%1000?1:0)+"k":"$"+Math.round(v);
+ const grid=[0,1,2,3,4].map(k=>{const v=step*k,yy=y(v).toFixed(1);return `<line x1="${L}" x2="${W-Rt}" y1="${yy}" y2="${yy}" class="lcg"/><text x="${L-8}" y="${yy}" class="lcy">${fmt(v)}</text>`}).join("");
+ const pts=B.map((b,i)=>[x(i).toFixed(1),y(b.v).toFixed(1)]);
+ return `<svg class="lchart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Продажі по ${R.byHour?"годинах":wk?"тижнях":"днях"}">${grid}
+ ${n>1?`<polyline class="lcl" points="${pts.map(p=>p.join(",")).join(" ")}"/>`:""}
+ ${B.map((b,i)=>`<g class="lcp"><title>${bl(b)}: ${money(b.v)} · ${b.n} замовл. · ${b.u} шт.</title><circle cx="${pts[i][0]}" cy="${pts[i][1]}" r="14" class="lch"/><circle cx="${pts[i][0]}" cy="${pts[i][1]}" r="${n>40?3:5}" class="lcd"/></g>`).join("")}
+ ${B.map((b,i)=>i%every===0||i===n-1&&n<=12?`<text x="${pts[i][0]}" y="${H-10}" class="lcx">${lab(b)}</text>`:"").join("")}</svg>`},
 async fillDash(){const R=this.dRange(),pf=R.prevFrom.toISOString(),to=R.to.toISOString();
  const[O,RT,OP,UP,MN,ML,CT,RV,TG,RQ]=await Promise.all([
   sb.from("orders").select("created_at,total,status,items,payment_status,paid_amount").gte("created_at",pf).lte("created_at",to).order("created_at").limit(5000),
@@ -70,7 +82,7 @@ async fillDash(){const R=this.dRange(),pf=R.prevFrom.toISOString(),to=R.to.toISO
  set("tUnits",cu+" шт.","",delta(cu,pu,false,1));
  set("tAvg",money(cur.length?cs/cur.length:0),"",delta(cur.length?cs/cur.length:0,prev.length?ps/prev.length:0,false,1));
  const canc=ord.filter(o=>o.status==="cancelled"&&inCur(o.created_at));set("tCancel",String(canc.length),canc.length?"на "+money(sum(canc)):"");
- $("#dbChart").innerHTML=cur.length?`<div class="bars">${B.map(b=>`<div class="cbar" title="${bl(b)}: ${money(b.v)} · ${b.n} замовл. · ${b.u} шт."><i style="height:${b.v?Math.max(3,Math.round(b.v/mx*100)):0}%"></i></div>`).join("")}</div><div class="barlbl"><span>${bl(B[0])}</span><span>макс. ${money(mx)} за ${R.byHour?"годину":wk?"тиждень":"день"}</span><span>${bl(B[B.length-1])}</span></div>`
+ $("#dbChart").innerHTML=cur.length?this.lineChart(B,bl,R,wk)
   :`<div class="empty" style="padding:24px"><b>За цей період замовлень немає</b>Щойно з’являться замовлення, тут буде графік.</div>`;
  /* --- live status --- */
  const op=OP.data||[],cnt=s=>op.filter(o=>o.status===s).length;
