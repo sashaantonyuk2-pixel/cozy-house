@@ -23,7 +23,7 @@ view(parts,q){const k=parts[1]||"";
  if(k==="settings"){const t=parts[2]||"";
   if(t==="integrations")return this.wrap("settings",this.setTabs("int")+(parts[3]?this.intDetail(parts[3]):this.integrations()));
   if(t==="notifications")return this.wrap("settings",this.setTabs("notify")+this.notifyPage());
-  const tab=t==="trade"||t==="content"?t:"gen";return this.wrap("settings",this.setTabs(tab)+this.settings(tab))}
+  return this.wrap("settings",this.setTabs("content")+this.settings("content"))}
  if(k==="backup")return this.wrap("backup",this.backup());
  if(k==="orders")return this.wrap("orders",this.orders(q));
  if(k==="order")return this.wrap("orders",this.orderPage(parts[2]));
