@@ -5,7 +5,7 @@ custHref(k){return "#/admin/customer?k="+encodeURIComponent(k||"")},
 /* link to the card from an order: account orders by account id, guests by email or phone */
 custLinkOf(o){const c=o.customer||{},em=String(c.email||"").trim().toLowerCase(),tel=String(c.phone||"").replace(/\D/g,"");return o.user_id?"#/admin/customer?u="+encodeURIComponent(o.user_id):em?this.custHref(em):tel?this.custHref("tel:"+tel):""},
 custPage(q){const k=String(q.get("k")||"").trim().toLowerCase(),u=q.get("u")||"";setTimeout(()=>this.fillCustPage(k,u),0);
- return `<div class="crumbs" style="margin-bottom:8px"><a href="#/admin/customers">← Покупці</a></div><div id="custPage"><p class="muted">Завантаження…</p></div>`},
+ return `<div class="crumbs" style="margin-bottom:8px"><a href="#/admin/customers">← CRM</a></div><div id="custPage"><p class="muted">Завантаження…</p></div>`},
 async fillCustPage(k,u){const seq=this.cpSeq=(this.cpSeq||0)+1,ok=()=>seq===this.cpSeq&&$("#custPage"),rows=p=>Promise.resolve(p).then(r=>r&&!r.error&&Array.isArray(r.data)?r.data:[],()=>[]),like=s=>s.replace(/[\\%_*]/g,"\\$&");
  let uid=u||"",tel=k.startsWith("tel:")?k.slice(4):"";
  if(u||k&&!tel){const{data}=await sb.rpc("seller_customer_ids",u?{p_user:u}:{p_key:k}).then(x=>x,()=>({}));if(data&&data.user_id){uid=data.user_id;k=data.key||k}}

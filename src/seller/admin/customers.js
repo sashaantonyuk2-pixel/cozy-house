@@ -1,7 +1,7 @@
 /* ===== Seller Central · Покупці ===== */
 Object.assign(Admin,{
 customers(){setTimeout(()=>this.fillCust(),0);
- return `<div class="ahead"><h1>Покупці</h1><button class="btn sm" data-act="a:custExport" title="Усі покупці з контактами й адресами в Excel">↓ Експорт в Excel</button></div><div class="shopbar"><label class="search">${ICON.search}<input id="custSearch" placeholder="Пошук: ім’я, email, телефон, місто" autocomplete="off"></label></div><div id="custList"><p class="muted">Завантаження…</p></div>
+ return `<div class="ahead"><div><h1>CRM</h1><p class="muted" style="margin:4px 0 0">Покупці: управління клієнтами та взаємодія з ними.</p></div><button class="btn sm" data-act="a:custExport" title="Усі покупці з контактами й адресами в Excel">↓ Експорт в Excel</button></div><div class="shopbar"><label class="search">${ICON.search}<input id="custSearch" placeholder="Пошук: ім’я, email, телефон, місто" autocomplete="off"></label></div><div id="custList"><p class="muted">Завантаження…</p></div>
  <p class="help">Покупці з акаунтом і гості, які замовляли (об’єднані за email або телефоном). Сума — без скасованих і повернених замовлень.</p>`},
 custData:[],
 async fillCust(){const{data,error}=await sb.rpc("seller_customers");const box=$("#custList");if(!box)return;if(error){box.innerHTML=`<div class="note">${esc(error.message)}</div>`;return}

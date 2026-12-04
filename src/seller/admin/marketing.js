@@ -2,6 +2,8 @@
    Settings live in S.settings.mkt (store_settings), shared helpers mktCfg / holidayCut / holidayMsg are in shared/core.js.
    New marketing tools are added here as more panels. */
 Object.assign(Admin,{
+/* «Маркетинг та SEO»: one menu item, two tabs */
+mktTabs(cur){const c=k=>this.canPage(k);if(!(c("marketing")&&c("seo")))return "";return `<nav class="subtabs" aria-label="Маркетинг та SEO"><a href="#/admin/marketing" class="${cur==="mkt"?"on":""}">Маркетинг</a><a href="#/admin/seo" class="${cur==="seo"?"on":""}">SEO</a></nav>`},
 mktExp(){return [true,"true","1"].includes(S.settings.expressOn)},
 /* next date of a holiday (YYYY-MM-DD), from today in New York */
 mktNext(k){const t=nyDay(),y=+t.slice(0,4),z=n=>String(n).padStart(2,"0"),nth=(yr,m,dow,n)=>{const d=new Date(yr,m-1,1);let c=0;while(true){if(d.getDay()===dow&&++c===n)break;d.setDate(d.getDate()+1)}return `${yr}-${z(m)}-${z(d.getDate())}`},
