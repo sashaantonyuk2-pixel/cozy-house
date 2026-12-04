@@ -95,7 +95,7 @@ async fillDash(){const R=this.dRange(),pf=R.prevFrom.toISOString(),to=R.to.toISO
  set("tRev",rv.length?`<span class="dbstars">${"★".repeat(Math.round(avg))}${"☆".repeat(5-Math.round(avg))}</span> ${avg.toFixed(1)}`:"—",rv.length+" відгуків"+(pend?` · <a href="#/admin/reviews">${pend} чекає модерації</a>`:""));
  const th=CT.data||[],unread=th.filter(t=>this.chatUnread(t)),nm=MN.count||0;
  set("tMsg",String(unread.length+nm),"потребують відповіді",`<div class="dbrows"><a href="#/admin/chat"><span>Чат</span><b>${unread.length}</b></a><a href="#/admin/messages"><span>Форма</span><b>${nm}</b></a></div>`);
- const tg=TG&&TG.data;set("tTg",tg&&tg.enabled?`<span class="dbok">● Підключено</span>`:`<span class="dboff">○ Вимкнено</span>`,tg&&tg.enabled?"сповіщення працюють":`<a href="#/admin/settings">підключити</a>`);
+ const tg=TG&&TG.data;set("tTg",tg&&tg.enabled?`<span class="dbok">● Підключено</span>`:`<span class="dboff">○ Вимкнено</span>`,tg&&tg.enabled?"сповіщення працюють":`<a href="#/admin/settings/integrations/telegram">підключити</a>`);
  /* --- returns (counted by the date the return was registered) --- */
  const rt=RT.data||[],isRet=o=>o.returned_at&&o.status==="returned",rc=rt.filter(o=>isRet(o)&&inCur(o.returned_at)),rp=rt.filter(o=>isRet(o)&&inPrev(o.returned_at));
  const refAmt=sum(rt.filter(o=>o.refunded_at&&inCur(o.refunded_at)),"refund_amount");
