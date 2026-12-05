@@ -8,6 +8,13 @@
 
 <!-- NEW ENTRIES BELOW -->
 
+## 2026-12-05 — Notifications у кабінеті покупця: «Waiting for you» і лічильник
+- Угорі розділу Notifications — блок «Waiting for you» (червоний): що чекає на відповідь чи дію покупця — «Approve the photos — request ART-1006», «Review the quote», «Pay the deposit / balance», «Add a delivery address», «Send your return — order …» (повернення схвалено, треба надіслати товар). Кнопка «Open →» веде одразу куди треба.
+- Під ним — «Updates» (оновлення замовлень, повернень, авторських робіт) як і раніше.
+- Лічильник біля «Notifications» у меню = нові оновлення + те, що чекає дії; червоний, якщо є дія. Після перегляду оновлень у ньому лишаються тільки дії — зникають, коли покупець їх виконає.
+- Лічильник біля «Returns & refunds» показує схвалені повернення, які треба надіслати (червоний).
+- Файли: src/store/account.js, src/store/theme.css
+
 ## 2026-12-05 — Нова сторінка «Handmade & Custom Art»
 - Під банером: «Explore our collections» — дві великі картки (Custom Paintings, Traditional Weaving / Handwoven Decor) з фото, назвою зі стрілкою, коротким описом і «Explore collection».
 - Смуга переваг: Made by hand · Unique artwork · Custom orders · Creation updates.

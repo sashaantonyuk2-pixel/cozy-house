@@ -452,3 +452,9 @@ a.amhead b i{font-style:normal;color:var(--muted);font-weight:500;margin-left:2p
 @media (max-width:860px){.hmcols,.hmartists{grid-template-columns:1fr}.hmperks{grid-template-columns:1fr 1fr;row-gap:20px}.hmcta{flex-direction:column;align-items:flex-start}}
 @media (max-width:600px){.hmsec{padding-top:32px}.hmsec h2{font-size:23px}.hmcol h3{font-size:21px}.hmcol .tx{padding:18px 20px 20px}.hmartist{padding:16px}.hmartist .av{width:72px;height:72px}.hmcta{padding:24px 22px}}
 .hmabout{border-top:0!important;background:linear-gradient(var(--line),var(--line)) top/calc(100% - 48px) 1px no-repeat}@media (max-width:600px){.hmabout{background-size:calc(100% - 32px) 1px}}
+/* Notifications: «Waiting for you» + red counter when something waits for the customer */
+.acbadge.act{background:#c0392b}
+.acwait h2{display:flex;align-items:center;gap:8px;margin:0 0 6px}
+.acnote.act{background:#fdf2f0}.acnote.act:hover{background:#fae6e2}.acnote.act+.acnote.act{border-top:1px solid #f3d6d0}
+.acnic.k-act{background:#f9dcd6;color:#b03a2e}
+.acgo{margin-left:auto;align-self:center;color:#b03a2e;font-weight:600;font-size:14px;white-space:nowrap}
