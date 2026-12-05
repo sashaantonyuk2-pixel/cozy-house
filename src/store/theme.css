@@ -230,6 +230,7 @@ body.art-mode #promo,body.art-mode #holbar{display:none!important}
 .coaddr:has(input:checked){border-color:var(--forest);box-shadow:inset 0 0 0 1px var(--forest)}
 
 /* subcategory picture cards on a category page */
-.subgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px;margin:26px 0 4px}
+.subgrid{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;margin:26px auto 4px}
+.subcard{flex:0 1 190px;min-width:0}
 .subcard b{font-size:14.5px;padding:12px 10px 2px}.subcard small{padding-bottom:13px}
-@media (max-width:600px){.subgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px}.subcard b{font-size:13.5px;padding:10px 8px 2px}}
+@media (max-width:600px){.subgrid{gap:10px;margin-top:18px}.subcard{flex:0 1 calc(50% - 5px)}.subcard b{font-size:13.5px;padding:10px 8px 2px}}
