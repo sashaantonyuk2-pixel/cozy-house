@@ -13,9 +13,9 @@ ntSrc(){const t=a=>Date.parse(a)||0;return[
  {k:"returns",page:"returns",q:()=>sb.from("return_requests").select("id").order("id",{ascending:false}).limit(10),v:r=>+r.id,tx:()=>"Нова заявка на повернення",h:()=>"#/admin/returns"},
  {k:"reviews",page:"reviews",q:()=>sb.from("reviews").select("id,name,rating").eq("status","pending").order("id",{ascending:false}).limit(10),v:r=>+r.id,tx:r=>`Новий відгук · ${r.name||""} · ${r.rating} з 5`,h:()=>"#/admin/reviews"},
  {k:"art",page:"art",q:()=>sb.from("art_requests").select("id,no,kind,name").order("id",{ascending:false}).limit(10),v:r=>+r.id,tx:r=>`Нова заявка ${r.no||""} · ${r.name||""}`,h:r=>r.kind==="weave"?"#/admin/weave":"#/admin/art"},
- {k:"artok",page:"art",q:()=>sb.from("art_requests").select("id,no,kind,status,answered_at").eq("status","accepted").not("answered_at","is",null).order("answered_at",{ascending:false}).limit(10),v:r=>t(r.answered_at),tx:r=>`Покупець погодився з ціною · ${r.no||""}`,h:r=>r.kind==="weave"?"#/admin/weave":"#/admin/art"}
+ {k:"feed",page:"updates",q:()=>sb.from("seller_notifications").select("id,kind,title,link").in("kind",["art","action"]).not("title","ilike","%Нова заявка%").order("id",{ascending:false}).limit(10),v:r=>+r.id,tx:r=>r.title,h:r=>r.link||"#/admin/updates"}
 ].filter(s=>this.canPage(s.page))},
-async ntCheck(){if(this.ntBusy||!sb||Seller.state!=="ready")return;this.ntBusy=true;
+async ntCheck(){if(this.ntBusy||!sb||Seller.state!=="ready")return;this.ntBusy=true;this.updBadge();
  try{const L=this.ntSrc(),R=await Promise.all(L.map(s=>s.q().then(x=>x,()=>({error:1}))));if(Seller.state!=="ready")return;
   const first=!this.nt,base=this.nt||(this.nt={}),ev=[];
   L.forEach((s,i)=>{const r=R[i];if(!r||r.error||!Array.isArray(r.data))return;const mx=r.data.reduce((m,x)=>Math.max(m,s.v(x)),0);
@@ -32,8 +32,8 @@ ntShow(ev){const order=ev.find(e=>e.s.snd==="order"),last=order||ev[ev.length-1]
  toast(text+more,` <a href="${href}">Відкрити</a>`);this.msgBadge();
  if(order&&$("#ordList")&&!(document.activeElement&&document.activeElement.matches("input,textarea,select")))this.fillOrders()},
 /* bell in the header */
-ntBell(){const on=Beep.on();return `<div class="ntw"><button type="button" class="btn sm ntb" data-nt="menu" aria-haspopup="true" aria-expanded="false" title="Сповіщення" aria-label="Сповіщення: звук ${on?"увімкнено":"вимкнено"}">${aIcon(on?"bell":"belloff")}</button><div class="ntm" id="ntMenu" hidden></div></div>`},
-ntMenu(){const p="Notification"in window?Notification.permission:"none";return `<label class="ntr"><input type="checkbox" data-nt="on" ${Beep.on()?"checked":""}> Звук нових подій</label>
+ntBell(){const on=Beep.on();return `<div class="ntw"><button type="button" class="btn sm ntb" data-nt="menu" aria-haspopup="true" aria-expanded="false" title="Сповіщення" aria-label="Сповіщення: звук ${on?"увімкнено":"вимкнено"}">${aIcon(on?"bell":"belloff")}<span class="ntcount" data-updn hidden></span></button><div class="ntm" id="ntMenu" hidden></div></div>`},
+ntMenu(){const p="Notification"in window?Notification.permission:"none";return `<a class="ntall" href="#/admin/updates">Усі сповіщення${this.updN?` <b>${this.updN} нових</b>`:""} →</a><label class="ntr"><input type="checkbox" data-nt="on" ${Beep.on()?"checked":""}> Звук нових подій</label>
  <label class="ntr ntv">Гучність <input type="range" min="10" max="100" step="5" value="${Math.round(Beep.vol()*100)}" data-nt="vol" aria-label="Гучність"></label>
  <div class="ntt"><button type="button" class="btn sm" data-nt="t1">Замовлення</button><button type="button" class="btn sm" data-nt="t2">Повідомлення</button></div>
  ${p==="none"?"":p==="denied"?`<p class="help">Спливаючі повідомлення заборонено в налаштуваннях браузера для цього сайту.</p>`:`<label class="ntr"><input type="checkbox" data-nt="push" ${LS.get("ntPush",false)&&p==="granted"?"checked":""}> Спливаючі, коли вкладка не на екрані</label>`}
@@ -50,3 +50,17 @@ document.addEventListener("change",async e=>{const k=e.target.dataset&&e.target.
  else if(k==="vol"){LS.set("sndVol",+e.target.value/100);Beep.play("msg",true)}
  else if(k==="push"){const el=e.target;if(!el.checked){LS.set("ntPush",false);return}
   let p="denied";try{p=await Notification.requestPermission()}catch(x){}LS.set("ntPush",p==="granted");if(p!=="granted")Admin.ntToggle(true)}});
+
+/* ===== Seller Central · Сповіщення: saved feed (seller_notifications), written by the database ===== */
+Object.assign(Admin,{updN:0,
+UPD_IC:{order:"orders",action:"returns",art:"art",return:"returns",message:"mail",review:"star"},
+async updBadge(){if(!sb||!this.canPage("updates"))return;try{const{count,error}=await sb.from("seller_notifications").select("id",{count:"exact",head:true}).is("read_at",null);if(error)return;this.updN=count||0}catch(e){return}
+ document.querySelectorAll("[data-updn]").forEach(x=>{x.hidden=!this.updN;x.textContent=this.updN>99?"99+":this.updN})},
+updatesPage(q){setTimeout(()=>this.fillUpdates(q),0);return `<div class="ahead"><h1>Сповіщення</h1><div class="updacts"><a class="btn sm ${q.get("f")?"":"primary"}" href="#/admin/updates">Усі</a><a class="btn sm ${q.get("f")==="new"?"primary":""}" href="#/admin/updates?f=new">Непрочитані</a><button type="button" class="btn sm" data-act="a:updall">Позначити всі прочитаними</button></div></div>
+ <p class="help" style="margin-top:-6px">Дії покупців і нові події магазину: замовлення, скасування, повернення, повідомлення, відгуки, авторські роботи (погодження ціни, погодження готової роботи, адреса доставки). Працює навіть без Telegram.</p><div id="updBox" class="panel"><p class="muted">Завантаження…</p></div>`},
+async fillUpdates(q){const box=$("#updBox");if(!box)return;let qq=sb.from("seller_notifications").select("id,kind,title,body,link,created_at,read_at").order("id",{ascending:false}).limit(150);if(q&&q.get("f")==="new")qq=qq.is("read_at",null);
+ const{data,error}=await qq;if(!$("#updBox"))return;if(error){box.innerHTML=`<div class="note">⚠︎ ${esc(error.message)}</div>`;return}
+ const L=data||[],day=t=>new Date(t).toLocaleDateString("uk-UA",{day:"numeric",month:"long"}),tm=t=>new Date(t).toLocaleTimeString("uk-UA",{hour:"2-digit",minute:"2-digit"});let last="";
+ box.innerHTML=L.length?L.map(x=>{const d=day(x.created_at),h=d!==last?`<div class="upday">${d===day(Date.now())?"Сьогодні":d}</div>`:"";last=d;
+  return h+`<a class="upd ${x.read_at?"":"new"}" href="${esc(x.link||"#/admin/updates")}" data-updid="${x.id}"><span class="updic k-${esc(x.kind)}">${aIcon(this.UPD_IC[x.kind]||"bell")}</span><span class="updtx"><b>${esc(x.title)}</b>${x.body?`<span>${esc(x.body)}</span>`:""}</span><small>${tm(x.created_at)}</small></a>`}).join(""):`<div class="empty" style="border:0">Поки що нічого. Тут з'являтимуться нові замовлення, повідомлення та дії покупців.</div>`}});
+document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("[data-updid]");if(!a||!a.classList.contains("new"))return;a.classList.remove("new");sb.rpc("seller_notif_read",{p_id:+a.dataset.updid}).then(()=>Admin.updBadge())});
