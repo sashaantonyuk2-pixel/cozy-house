@@ -396,7 +396,7 @@ function viewShop(q){
  if(raw)Trk.search(raw,base.length);
  const mpos=p=>p.position>0?p.position:1e9;const by={pop:(a,b)=>(mpos(a)-mpos(b))||((b.stock>0)-(a.stock>0))||(b.featured-a.featured)||((b.created||0)-(a.created||0)),new:(a,b)=>(b.created||0)-(a.created||0),cheap:(a,b)=>a.price-b.price,exp:(a,b)=>b.price-a.price,name:(a,b)=>a.name.localeCompare(b.name)};
  if(sort!=="rel"||!raw)list.sort(by[sort]||by.pop);
- const c=catOf(cat),par=catParent(c),topC=par||c,subs=topC?openSubs(topC.id):[],arts=c&&!raw?subs.filter(x=>artOfCat(x.id)&&c.id===topC.id):[];
+ const c=catOf(cat),par=catParent(c),topC=par||c,subs=topC?subCats(topC.id):[],arts=c&&!raw?subs.filter(x=>artOfCat(x.id)&&c.id===topC.id):[];
  const link=o=>{const n=new URLSearchParams(q);Object.entries(o).forEach(([k,v])=>v!==""&&v!=null?n.set(k,v):n.delete(k));const s=n.toString();return"#/shop"+(s?"?"+s:"")};
  const sorts=(raw?[["rel","bestMatch"]]:[]).concat([["pop","sortPop"],["new","sortNew"],["cheap","sortCheap"],["exp","sortExp"],["name","sortName"]]);
  const title=raw?`${t("resultsFor")} “${esc(raw)}”`:esc(c?c.name:t("shop"));
@@ -421,14 +421,15 @@ function viewShop(q){
  const madeList=arts.length&&!base.some(fCat)?`<div class="shell madelist">${arts.map(x=>{const A=artCfg(artOfCat(x.id));return `<a href="#/${ART_K[artOfCat(x.id)].path}"><h2>${esc(x.name)}</h2><p>${esc(A.lead)}</p><span class="textlink">See sizes and prices</span></a>`}).join("")}</div>`:"";
  if(madeList)return `<div class="page-head"><div class="shell"><div class="crumbs"><a href="#/">${t("home")}</a> / <a href="#/shop">${t("shop")}</a> / ${esc(c.name)}</div><h1>${title}</h1><p>Made to order</p></div></div>${madeList}`;
  /* top-level category with subcategories: picture cards of the subcategories above the products */
- const subCards=c&&!par&&!raw&&subs.length?`<div class="shell"><nav class="subgrid" aria-label="${esc(c.name)}: subcategories">${subs.map(x=>{const n=catCount(x.id),art=artOfCat(x.id);return `<a class="cat subcard" href="${art?"#/"+ART_K[art].path:link({cat:x.id})}"><div class="ph"><img src="${esc(catImg(x))}" alt="" loading="lazy"></div><b>${esc(x.name)}</b><small>${art&&!n?"Made to order":nItems(n)}</small></a>`}).join("")}</nav></div>`:"";
+ const subImg=x=>x.image||(visible().some(p=>inCat(p,x.id))?catImg(x):catImg(c));
+ const subCards=c&&!par&&!raw&&subs.length?`<div class="shell"><nav class="subgrid" aria-label="${esc(c.name)}: subcategories">${subs.map(x=>{const n=catCount(x.id),art=artOfCat(x.id),soon=!n&&!art&&!visible().some(p=>inCat(p,x.id));return `<a class="cat subcard ${soon?"soon":""}" href="${art?"#/"+ART_K[art].path:link({cat:x.id})}"><div class="ph"><img src="${esc(subImg(x))}" alt="" loading="lazy">${soon?`<span class="soonl">Coming soon</span>`:""}</div><b>${esc(x.name)}</b><small>${art&&!n?"Made to order":soon?"New items on the way":nItems(n)}</small></a>`}).join("")}</nav></div>`:"";
  /* category landing: subcategory cards + a few popular items + "View all"; any filter, sort or ?all=1 opens the full list */
- const landing=subCards&&!q.get("all")&&!q.get("sort")&&active.length===1&&list.length>0;
+ const landing=subCards&&!q.get("all")&&!q.get("sort")&&active.length===1;
  if(landing){const pop=list.slice(0,8);
   return `<div class="page-head"><div class="shell"><div class="crumbs"><a href="#/">${t("home")}</a> / <a href="#/shop">${t("shop")}</a> / ${esc(c.name)}</div><h1>${title}</h1><p>${nItems(list.length)}</p></div></div>${subCards}
-  <section class="shell section catpop"><div class="section-head"><h2>Popular in ${esc(c.name)}</h2>${list.length>pop.length?`<a class="textlink" href="${link({all:"1"})}">View all ${list.length} →</a>`:""}</div>
+  ${pop.length?`<section class="shell section catpop"><div class="section-head"><h2>Popular in ${esc(c.name)}</h2>${list.length>pop.length?`<a class="textlink" href="${link({all:"1"})}">View all ${list.length} →</a>`:""}</div>
   <div class="grid">${pop.map(card).join("")}</div>
-  <div class="more"><a class="btn" href="${link({all:"1"})}">View all ${nItems(list.length)} in ${esc(c.name)}</a></div></section>`}
+  <div class="more"><a class="btn" href="${link({all:"1"})}">View all ${nItems(list.length)} in ${esc(c.name)}</a></div></section>`:`<div class="shell section"><div class="empty"><b>Coming soon</b>New items for ${esc(c.name)} are on the way.</div></div>`}`}
  return `<div class="page-head"><div class="shell"><div class="crumbs"><a href="#/">${t("home")}</a> / <a href="#/shop">${t("shop")}</a>${par?` / <a href="${link({cat:par.id})}">${esc(par.name)}</a>`:""}${c?" / "+esc(c.name):""}</div><h1>${title}</h1><p>${nItems(list.length)}${raw&&c?` ${t("inCat")} ${esc(c.name)}`:""}</p>
  ${subs.length&&!subCards?`<nav class="subchips" aria-label="${esc(topC.name)}: subcategories"><a class="subchip ${cat===topC.id?"on":""}" href="${link({cat:topC.id})}">All</a>${subs.map(x=>{const n=catCount(x.id);const art=artOfCat(x.id);return `<a class="subchip ${cat===x.id?"on":""} ${n||art?"":"dim"}" href="${art?"#/"+ART_K[art].path:link({cat:x.id})}">${esc(x.name)}${art&&!n?"":` <small>${n}</small>`}</a>`}).join("")}</nav>`:""}</div></div>${subCards}
  <div class="shell shoplayout"><aside class="filters" id="filters" aria-label="${t("filters")}"><div class="fhead"><h3>${t("filters")}</h3><button class="iconbtn mob" data-act="closeall" aria-label="${t("close")}">${X}</button></div>
@@ -443,7 +444,7 @@ function viewShop(q){
  <label class="sortsel"><span class="muted small">${t("sort")}:</span><select data-act="fsort" aria-label="${t("sort")}">${sorts.map(([v,k])=>`<option value="${v}" ${sort===v?"selected":""}>${t(k)}</option>`).join("")}</select></label></div>
  ${active.length?`<div class="achips">${active.map(([l,h])=>`<a class="achip" href="${h}">${l} <span aria-hidden="true">×</span></a>`).join("")}</div>`:""}
  ${list.length?`<div class="grid g3">${shown.map(card).join("")}</div>${list.length>shown.length?`<div class="more"><p class="muted small">${t("showing")} ${shown.length} ${t("of")} ${list.length}</p><button class="btn" data-act="more">${t("showMore")}</button></div>`:""}`
- :`<div class="empty"><b>${raw?t("noMatch")+" “"+esc(raw)+"”":t("noResults")}</b>${t("noResultsS")}<br><br><a class="btn" href="${raw?"#/shop?q="+encodeURIComponent(raw):"#/shop"}">${t("resetFilters")}</a></div>${popular.length?`<div class="section-head" style="margin-top:40px"><h2>${t("popularNow")}</h2></div><div class="grid g3">${popular.map(card).join("")}</div>`:""}`}</div></div>`}
+ :c&&!raw&&!visible().some(p=>inCat(p,c.id))?`<div class="empty"><b>Coming soon</b>New items for ${esc(c.name)} are on the way.<br><br><a class="btn" href="${par?link({cat:par.id,all:""}):"#/shop"}">${par?"Back to "+esc(par.name):t("continueShop")}</a></div>`:`<div class="empty"><b>${raw?t("noMatch")+" “"+esc(raw)+"”":t("noResults")}</b>${t("noResultsS")}<br><br><a class="btn" href="${raw?"#/shop?q="+encodeURIComponent(raw):"#/shop"}">${t("resetFilters")}</a></div>${popular.length?`<div class="section-head" style="margin-top:40px"><h2>${t("popularNow")}</h2></div><div class="grid g3">${popular.map(card).join("")}</div>`:""}`}</div></div>`}
 function setParams(o){const cur=new URLSearchParams(location.hash.split("?")[1]||"");Object.entries(o).forEach(([k,v])=>v!==""&&v!=null?cur.set(k,v):cur.delete(k));const s=cur.toString();location.hash="#/shop"+(s?"?"+s:"")}
 function viewProduct(id){
  const p=prod(id);if(!p||!p.active)return notFound();

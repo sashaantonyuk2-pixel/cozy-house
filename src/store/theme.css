@@ -236,3 +236,6 @@ body.art-mode #promo,body.art-mode #holbar{display:none!important}
 @media (max-width:600px){.subgrid{gap:10px;margin-top:18px}.subcard{flex:0 1 calc(50% - 5px)}.subcard b{font-size:13.5px;padding:10px 8px 2px}}
 .catpop{padding-top:34px}.catpop .section-head h2{font-size:26px}
 @media (max-width:600px){.catpop{padding-top:26px}.catpop .section-head .textlink{display:none}.catpop .section-head h2{font-size:22px}}
+.subcard{position:relative}.subcard.soon .ph img{filter:grayscale(.35) opacity(.7)}.subcard.soon small{color:var(--muted)}
+.soonl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(255,255,255,.92);color:#304b3d;font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;white-space:nowrap}
+.subcard .ph{position:relative}
