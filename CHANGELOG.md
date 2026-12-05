@@ -8,6 +8,13 @@
 
 <!-- NEW ENTRIES BELOW -->
 
+## 2026-12-05 — Чекаут: нова структура полів адреси
+- Порядок блоків: Contact details (email, телефон) → Shipping address → Delivery method → Payment method.
+- Shipping address окремим блоком: First name + Last name (поруч), Street address, Apartment/suite (optional), City, State + ZIP code (поруч), Country, «Save this address for future orders» (для покупців з акаунтом).
+- Ім'я тепер двома полями; у замовлення йде «Ім'я Прізвище» одним рядком, як і раніше. Збережена адреса підставляє ім'я та прізвище одержувача.
+- Підказки в полях: John, Smith, 123 Main Street, Apt 4B, Miami, 33101.
+- Файли: src/store/store.js, src/store/account.js, src/store/theme.css
+
 ## 2026-12-05 — Кнопка кошика на картці: у кожного кольору своє значення
 - Білий — звичайний стан; бежевий — наведення курсора; зелений з галочкою — товар уже в кошику.
 - Зелений стан тримається, поки товар у кошику (і після переходу між сторінками); якщо товар прибрати з кошика — кнопка знову біла.

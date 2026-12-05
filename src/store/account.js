@@ -123,7 +123,7 @@ const Addr={list:null,
  async remove(id){const a=(this.list||[]).find(x=>String(x.id)===String(id));if(!a||!confirm(`Remove this address?\n\n${this.line(a)}`))return;
   const{error}=await sb.from("customer_addresses").delete().eq("id",id);if(error)return toast("Couldn’t remove the address");toast("Address removed");this.fill()},
  /* checkout: the address fields filled from a saved address */
- toForm(f,a){if(!f||!a)return;const set=(k,v)=>{if(f[k])f[k].value=v||""};set("address",a.address);set("address2",a.address2);set("city",a.city);set("state",a.state);set("zip",a.zip);if(a.phone&&f.phone&&!f.phone.value)f.phone.value=a.phone;
+ toForm(f,a){if(!f||!a)return;const set=(k,v)=>{if(f[k])f[k].value=v||""};if(a.name&&f.first&&typeof splitName==="function"){const[n1,n2]=splitName(a.name);set("first",n1);set("last",n2)}set("address",a.address);set("address2",a.address2);set("city",a.city);set("state",a.state);set("zip",a.zip);if(a.phone&&f.phone&&!f.phone.value)f.phone.value=a.phone;
   f.state.dispatchEvent(new Event("change",{bubbles:true}));const sv=f.querySelector("[name=saveaddr]");if(sv){sv.checked=false;sv.closest("label").hidden=true}},
  same(a,fd){const n=s=>String(s||"").trim().toLowerCase();return n(a.address)===n(fd.address)&&n(a.address2)===n(fd.address2)&&n(a.city)===n(fd.city)&&a.state===fd.state&&n(a.zip)===n(fd.zip)},
  /* after checkout: save a new address to the account if the customer ticked the box */

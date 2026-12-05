@@ -303,3 +303,4 @@ footer .copy{border-top:0;background:linear-gradient(#ffffff17,#ffffff17) top/ca
 .addbtn.in:hover{background:#243b2f;border-color:#243b2f;color:#fff}
 .addbtn.pop{animation:addpop .32s ease}@keyframes addpop{0%{transform:scale(.86)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.addbtn.pop{animation:none}}
+.coname{margin-bottom:14px}
