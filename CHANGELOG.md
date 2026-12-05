@@ -8,6 +8,12 @@
 
 <!-- NEW ENTRIES BELOW -->
 
+## 2026-12-05 — Банери для підкатегорій і для Handmade (картини, ткацтво)
+- Seller Central → Категорії: «Фото банера» і «Підзаголовок» тепер є і в підкатегоріях (кнопка «Банер, опис, фільтри» для всіх). Для підкатегорій — необов'язково.
+- Підкатегорія товарів (напр. Organisation): якщо завантажено банер — над товарами банер-картка (як у категорій) з «хлібними крихтами» Home / Shop / Категорія / Підкатегорія; підзаголовок або опис праворуч від назви. Без банера — як раніше (назва й опис).
+- Handmade: банер підкатегорії «Custom Paintings» / «Handwoven Decor» показується в шапці сторінки напряму (#/paintings, #/handwoven) замість стіни робіт і в картці колекції на сторінці Handmade & Custom Art.
+- Файли: src/seller/admin/categories.js, src/store/store.js, src/store/paint.js, src/store/theme.css
+
 ## 2026-12-05 — Notifications у кабінеті покупця: «Waiting for you» і лічильник
 - Угорі розділу Notifications — блок «Waiting for you» (червоний): що чекає на відповідь чи дію покупця — «Approve the photos — request ART-1006», «Review the quote», «Pay the deposit / balance», «Add a delivery address», «Send your return — order …» (повернення схвалено, треба надіслати товар). Кнопка «Open →» веде одразу куди треба.
 - Під ним — «Updates» (оновлення замовлень, повернень, авторських робіт) як і раніше.

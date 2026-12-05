@@ -458,3 +458,5 @@ a.amhead b i{font-style:normal;color:var(--muted);font-weight:500;margin-left:2p
 .acnote.act{background:#fdf2f0}.acnote.act:hover{background:#fae6e2}.acnote.act+.acnote.act{border-top:1px solid #f3d6d0}
 .acnic.k-act{background:#f9dcd6;color:#b03a2e}
 .acgo{margin-left:auto;align-self:center;color:#b03a2e;font-weight:600;font-size:14px;white-space:nowrap}
+/* art pages (paintings / handwoven): banner photo from Seller Central → Категорії */
+.ptban{border-radius:16px;overflow:hidden;box-shadow:0 20px 44px rgba(36,49,36,.18);aspect-ratio:4/3;align-self:center}.ptban img{width:100%;height:100%;object-fit:cover;display:block}
