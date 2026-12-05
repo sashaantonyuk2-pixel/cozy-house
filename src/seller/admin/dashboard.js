@@ -25,6 +25,7 @@ dash(){const R=this.dRange(),h=new Date().getHours(),hi=h<5?"Доброї ноч
  <form class="dbrange" data-form="dashrange" ${R.p==="custom"?"":"hidden"}><label>З <input class="field" type="date" name="from" value="${this.dISO(R.from)}" max="${this.dISO(new Date())}" required></label><label>по <input class="field" type="date" name="to" value="${this.dISO(R.to)}" max="${this.dISO(new Date())}" required></label><button class="btn sm primary">Показати</button></form>
  <div class="dbgrid"><div class="dbside">
   <section class="dbcard"><h2>Дії <span class="dbn" id="dbActN">…</span></h2><div class="dbacts" id="dbActs"><p class="muted small">Завантаження…</p></div></section>
+  <section class="dbcard"><h2>Сповіщення <span class="dbn" id="dbNtN" hidden></span><a class="dblink" href="#/admin/updates">Усі →</a></h2><div class="dbnt" id="dbNt"><p class="muted small">Завантаження…</p></div></section>
   <section class="dbcard"><h2>Комунікації</h2><div class="dbcomm" id="dbComm"><p class="muted small">Завантаження…</p></div></section>
   <section class="dbcard"><h2>Відвідування <small>· ${esc(R.label)}</small></h2><div class="dbcomm" id="dbAn" style="padding-top:10px"><p class="muted small">Завантаження…</p></div></section>
  </div><div class="dbmain">
@@ -49,6 +50,7 @@ lineChart(B,bl,R,wk){const W=720,H=250,L=52,Rt=18,T=14,Bt=34,pw=W-L-Rt,ph=H-T-Bt
  ${B.map((b,i)=>`<g class="lcp"><title>${bl(b)}: ${money(b.v)} · ${b.n} замовл. · ${b.u} шт.</title><circle cx="${pts[i][0]}" cy="${pts[i][1]}" r="14" class="lch"/><circle cx="${pts[i][0]}" cy="${pts[i][1]}" r="${n>40?3:5}" class="lcd"/></g>`).join("")}
  ${B.map((b,i)=>i%every===0||i===n-1&&n<=12?`<text x="${pts[i][0]}" y="${H-10}" class="lcx">${lab(b)}</text>`:"").join("")}</svg>`},
 async fillDash(){const R=this.dRange(),pf=R.prevFrom.toISOString(),to=R.to.toISOString();
+ this.fillDashNt();const AN=this.canPage("art")?this.artNeed():Promise.resolve(null);
  const[O,RT,OP,UP,MN,ML,CT,RV,TG,RQ]=await Promise.all([
   sb.from("orders").select("created_at,total,status,items,payment_status,paid_amount").gte("created_at",pf).lte("created_at",to).order("created_at").limit(5000),
   sb.from("orders").select("returned_at,refunded_at,total,items,status,return_reason,refund_amount").or(`returned_at.gte.${pf},refunded_at.gte.${pf}`).limit(2000),
@@ -112,6 +114,8 @@ async fillDash(){const R=this.dRange(),pf=R.prevFrom.toISOString(),to=R.to.toISO
  if(ship)A.push(["hot","Відправити замовлення",`${ship} ${ship===1?"замовлення чекає":"замовлень чекають"} підтвердження або відправлення`,"#/admin/orders"]);
  if(unread.length)A.push(["hot","Відповісти в чаті",`${unread.length} ${unread.length===1?"розмова":"розмов"} без відповіді`,"#/admin/chat"]);
  const rq=(RQ&&RQ.count)||0;if(rq)A.push(["hot","Заявки на повернення",`${rq} ${rq===1?"нова заявка":"нових заявок"} — перегляньте фото й вирішіть`,"#/admin/returns"]);
+ {const L=await AN;if(L&&L.length){const C={};L.forEach(r=>C[r.stg]=(C[r.stg]||0)+1);const hot=C.toship||C.pay||C.ready;
+  A.push([hot?"hot":"","Авторські роботи",Object.entries(C).map(([k,c])=>`${c} — ${this.ART_NEED[k]}`).join(" · "),L.length===1?"#/admin/art?id="+L[0].id:"#/admin/art"])}}
  if(nm)A.push(["","Нові повідомлення",`${nm} з форми «Contact us»`,"#/admin/messages"]);
  if(pend)A.push(["","Відгуки на модерації",`${pend} ${pend===1?"новий відгук":"нових відгуків"}`,"#/admin/reviews"]);
  if(low+out)A.push(["warn","Поповнити склад",`${low} закінчуються · ${out} немає в наявності`,"#/admin/products?stock=low"]);
@@ -133,3 +137,10 @@ async fillDash(){const R=this.dRange(),pf=R.prevFrom.toISOString(),to=R.to.toISO
 dashRange(f){const a=f.from.value,b=f.to.value;if(!a||!b)return toast("Вкажіть обидві дати");const[x,y]=a<=b?[a,b]:[b,a];
  sessionStorage.setItem("dashP","custom");sessionStorage.setItem("dashFrom",x);sessionStorage.setItem("dashTo",y);render()},
 });
+
+/* dashboard: the 5 newest notifications (unread first) */
+Object.assign(Admin,{async fillDashNt(){const box=$("#dbNt");if(!box||!this.canPage("updates"))return;
+ const{data,error}=await sb.from("seller_notifications").select("id,kind,title,body,link,created_at,read_at").order("id",{ascending:false}).limit(30);if(!$("#dbNt"))return;
+ if(error){box.innerHTML=`<p class="muted small">Не вдалося завантажити</p>`;return}
+ const L=(data||[]).slice().sort((a,b)=>(!a.read_at===!b.read_at?b.id-a.id:a.read_at?1:-1)).slice(0,5),un=(data||[]).filter(x=>!x.read_at).length,n=$("#dbNtN");if(n){n.hidden=!un;n.textContent=un}
+ box.innerHTML=L.length?L.map(x=>`<a class="upd ${x.read_at?"":"new"}" href="${esc(x.link||"#/admin/updates")}" data-updid="${x.id}"><span class="updic k-${esc(x.kind)}">${aIcon(this.UPD_IC[x.kind]||"bell")}</span><span class="updtx"><b>${esc(x.title)}</b>${x.body?`<span>${esc(x.body)}</span>`:""}</span><small>${this.ago(x.created_at)}</small></a>`).join(""):`<div class="dbdone">Нових сповіщень немає</div>`}});
