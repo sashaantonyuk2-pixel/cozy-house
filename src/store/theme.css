@@ -372,3 +372,4 @@ button.ocmore{cursor:pointer;font-family:inherit}
 .ocli{display:flex;gap:12px;align-items:center;padding:8px 0}.ocli img{width:48px;height:48px;border-radius:10px;object-fit:cover;background:#efece4;display:block}
 .ocli .ocname{display:block;font-weight:500;color:var(--ink)}.ocli .muted{display:block}
 .ocbody{align-items:start}.ocacts{align-self:start;margin-top:38px}@media (max-width:860px){.ocacts{margin-top:0}}
+.namerow{display:grid;grid-template-columns:1fr 1fr;gap:12px}

@@ -32,7 +32,7 @@ function viewAuth(sub){
  if(sub==="reset")return authShell("Set a new password","Choose a new password for your account.",`<form class="stack" data-form="acReset" novalidate><div><label class="lbl">New password</label><input class="field" name="password" type="password" autocomplete="new-password" minlength="8" required></div><div id="acMsg"></div><button class="btn primary block">Save password</button></form>`);
  if(!user){
   if(sub==="register")return authShell("Create account","Save your details for faster checkout and see your orders in one place.",`${socialHtml("Sign up")}<form class="stack" data-form="acRegister" novalidate>
-   <div><label class="lbl">Full name</label><input class="field" name="full_name" autocomplete="name" maxlength="120" required></div>
+   <div class="namerow"><div><label class="lbl">First name</label><input class="field" name="first" autocomplete="given-name" maxlength="60" placeholder="John" required></div><div><label class="lbl">Last name</label><input class="field" name="last" autocomplete="family-name" maxlength="60" placeholder="Smith" required></div></div>
    <div><label class="lbl">Email</label><input class="field" name="email" type="email" autocomplete="email" required></div>
    <div><label class="lbl">Password</label><div class="pw"><input class="field" name="password" type="password" autocomplete="new-password" minlength="8" required><button type="button" class="pwtoggle" data-act="pw">Show</button></div><div class="help">At least 8 characters.</div></div>
    <div id="acMsg"></div><button class="btn primary block">Create account</button>
@@ -63,8 +63,8 @@ async function authSubmit(k,f){
  if(k==="acLogin"){if(!email||!fd.password)return acMsg("Enter your email and password.");busy(true);
   const{error}=await sb.auth.signInWithPassword({email,password:fd.password});busy(false);if(error)return acMsg(esc(authErr(error)));
   toast("Signed in");location.hash=LS.get("afterLogin","")||"#/account";LS.set("afterLogin","");return}
- if(k==="acRegister"){const name=String(fd.full_name||"").trim();
-  if(!name||!/^\S+@\S+\.\S+$/.test(email))return acMsg("Enter your name and a valid email.");if(String(fd.password).length<8)return acMsg("Password must be at least 8 characters.");
+ if(k==="acRegister"){const name=(String(fd.first||"").trim()+" "+String(fd.last||"").trim()).trim();
+  if(!String(fd.first||"").trim()||!String(fd.last||"").trim()||!/^\S+@\S+\.\S+$/.test(email))return acMsg("Enter your first name, last name and a valid email.");if(String(fd.password).length<8)return acMsg("Password must be at least 8 characters.");
   busy(true);const{data,error}=await sb.auth.signUp({email,password:fd.password,options:{data:{full_name:name},emailRedirectTo:SITE_URL}});busy(false);
   if(error)return acMsg(esc(authErr(error)));
   if(data.user&&Array.isArray(data.user.identities)&&!data.user.identities.length)return acMsg("An account with this email already exists. <a class='textlink' href='#/account'>Sign in</a>");
