@@ -397,3 +397,16 @@ button.ocmore{cursor:pointer;font-family:inherit}
 .acntx{min-width:0;flex:1}.acntx b{display:block;font-weight:600}.acntx span{display:block;color:#4f5a52;font-size:14.5px;margin-top:2px}.acntx small{display:block;color:var(--muted);font-size:13px;margin-top:4px}
 .acndot{width:9px;height:9px;border-radius:50%;background:var(--forest);flex:none;margin-top:8px}
 .acnotif h2+.acsw{margin-top:4px}
+/* account button counter + call to action (05.12): beige — new updates, red — something to do */
+#acctBtn .acnew{top:2px;right:auto;left:22px;width:auto;height:auto;min-width:18px;padding:1px 5px;border-radius:9px;background:var(--sand);color:var(--ink);font-size:11px;font-weight:800;line-height:15px;text-align:center;border:2px solid #fff}
+#acctBtn .acnew.act{background:#c0392b;color:#fff;animation:acpulse 2s ease-out 2}
+@keyframes acpulse{0%{box-shadow:0 0 0 0 rgba(192,57,43,.45)}100%{box-shadow:0 0 0 10px rgba(192,57,43,0)}}
+@media (prefers-reduced-motion:reduce){#acctBtn .acnew.act{animation:none}}
+@media (max-width:1100px){#acctBtn .acnew{left:auto;right:0}}
+.iconbtn.acctbtn.on.hasnew:after{display:none}
+#amAlerts:empty{display:none}#amAlerts{display:grid;gap:6px;margin:8px 0}
+.amcta{display:block;background:#fbeeee;border:1px solid #f0cfcb;border-radius:10px;padding:10px 12px;color:#8e2a20}
+.amcta b{display:block;font-size:14px}.amcta span{display:block;font-size:13px;margin-top:2px;color:#a2372f}
+.amcta:hover{background:#f8e3e1}
+.aminfo{display:block;background:#f6f2ea;border-radius:10px;padding:9px 12px;font-size:13.5px;color:#3d4740}.aminfo:hover{background:#efe8db}
+#acctBtn .acnew{left:15px;top:0}@media (max-width:1100px){#acctBtn .acnew{left:auto;right:0;top:2px}}
