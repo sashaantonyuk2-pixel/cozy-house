@@ -8,6 +8,16 @@
 
 <!-- NEW ENTRIES BELOW -->
 
+## 2026-12-05 — Кабінет покупця: нове меню і розділи
+- Меню «My account» з іконками: Profile · My orders · Returns & refunds · Shipping addresses · Custom art · Wishlist · Messages · Notifications; активний пункт підсвічено.
+- Returns & refunds (новий): усі запити на повернення зі статусом (requested / approved / received / refunded / declined) і посилання на замовлення; окремо — повернені кошти (повністю / частково). Підказка, як почати повернення.
+- Wishlist тепер усередині кабінету (сітка збережених товарів).
+- Messages (новий): усі розмови покупця в чаті (тема, останнє повідомлення, мітка «New reply», якщо магазин відповів); «Open» відкриває розмову в чаті навіть з іншого пристрою; кнопка «Start a new conversation».
+- Notifications (новий): листи про замовлення — завжди; «Offers and new arrivals» — згода на розсилку (зберігається в профілі з датою); звук відповідей у чаті на цьому пристрої.
+- База: функція my_chats(), поля profiles.marketing_opt_in / marketing_opt_at (міграція account_sections, supabase/schema/39_account_sections.sql).
+- Виправлено: червона крапка біля «Custom art» більше не з'являється без нових повідомлень.
+- Файли: src/store/account.js, src/store/theme.css, supabase/schema/39_account_sections.sql
+
 ## 2026-12-05 — Кабінет покупця: нове оформлення My orders
 - Пошук по замовленнях: поле «Search by product or order number» і зелена кнопка; шукає за номером замовлення, назвою товару або артикулом (у вибраному періоді).
 - Вкладки статусів: All orders · Active (отримано / готується / відправлено) · Delivered · Cancelled (скасовані й повернені).

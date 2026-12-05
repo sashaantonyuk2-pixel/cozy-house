@@ -5,9 +5,9 @@ function viewAccount(parts){
  const a=viewAuth(sub);if(a)return a;
  if(sub==="invoice"){setTimeout(()=>fillInvoice(parts[2]),0);return `<div class="shell section invpage"><div id="invBox"><p class="muted">Loading invoice…</p></div></div>`}
  const el=`<div class="shell section"><div class="acct"><div class="acctside"><div class="authicon">${ICON.user}</div><b id="acName">${esc((user.user_metadata&&user.user_metadata.full_name)||"")}</b><span class="muted small">${esc(user.email)}</span>
-  <nav><a href="#/account" class="${sub===""?"on":""}">Profile</a><a href="#/account/orders" class="${sub==="orders"?"on":""}">My orders</a><a href="#/account/addresses" class="${sub==="addresses"?"on":""}">Shipping addresses</a><a href="#/account/art" class="${sub==="art"?"on":""}">Custom art<span class="acdot" data-artun hidden></span></a><a href="#/favorites">Wishlist</a></nav><button class="btn block" data-act="signout">Sign out</button></div>
+  <h2 class="acnavh">My account</h2><nav class="acnav">${AC_NAV.map(([k,l,ic])=>`<a href="#/account${k?"/"+k:""}" class="${sub===k?"on":""}" ${sub===k?'aria-current="page"':""}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg><span>${l}</span>${k==="art"?`<span class="acdot" data-artun hidden></span>`:""}</a>`).join("")}</nav><button class="btn block" data-act="signout">Sign out</button></div>
   <div id="acMain"><p class="muted">Loading…</p></div></div></div>`;
- setTimeout(()=>{sub==="orders"?fillOrders():sub==="art"?fillMyArt():sub==="addresses"?Addr.fill():fillProfile();ArtUnread.check(true)},0);
+ setTimeout(()=>{({orders:fillOrders,art:fillMyArt,addresses:()=>Addr.fill(),returns:fillReturns,wishlist:fillWish,messages:fillMsgs,notifications:fillNotif}[sub]||fillProfile)();ArtUnread.check(true)},0);
  return el}
 /* signed in with email + password (not only Google / Facebook) */
 function hasPw(){const u=user||{};return (u.identities||[]).some(i=>i.provider==="email")||((u.app_metadata||{}).providers||[]).includes("email")}
@@ -57,6 +57,7 @@ async function deleteAccount(f){const msg=f.querySelector(".delmsg"),btn=f.query
  try{await sb.auth.signOut({scope:"local"})}catch(e){}
  user=null;profile=null;favs=[];LS.set("favs",favs);LS.set("buyer",{});badges();acctBadge();toast("Your account has been deleted");location.hash="#/"}
 async function acSubmit(k,f){
+ if(k==="acNotif")return saveNotif(f);
  if(k==="acOrdSearch"){location.hash=ordLink({s:f.s.value.trim().slice(0,80),page:""});return}
  if(k==="acPeriod"){const per=f.period.value;if(per==="custom"){if(!f.from.value&&!f.to.value){f.from.focus();return}if(f.from.value&&f.to.value&&f.from.value>f.to.value){const x=f.from.value;f.from.value=f.to.value;f.to.value=x}location.hash=ordLink({period:"custom",from:f.from.value,to:f.to.value,page:""});return}location.hash=ordLink({period:per,page:"",from:"",to:""});return}
  if(k==="acPassword")return changePassword(f);
@@ -130,3 +131,51 @@ const Addr={list:null,
  /* after checkout: save a new address to the account if the customer ticked the box */
  async saveFromCheckout(fd){if(!sb||!user||!fd.saveaddr)return;try{const L=await this.load(true);if(L.some(a=>this.same(a,fd))||L.length>=10)return;
   await sb.from("customer_addresses").insert({name:fd.name,address:fd.address,address2:fd.address2||null,city:fd.city,state:fd.state,zip:fd.zip,phone:fd.phone||null,...(L.length?{}:{is_default:true})});this.list=null}catch(e){}}};
+
+/* ===== My account: menu and the sections Returns & refunds, Wishlist, Messages, Notifications ===== */
+const AC_NAV=[["","Profile",'<circle cx="12" cy="8" r="3.6"/><path d="M5 20c.9-3.6 3.7-5.5 7-5.5s6.1 1.9 7 5.5"/>'],
+ ["orders","My orders",'<path d="M12 3 4 7.5v9L12 21l8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/>'],
+ ["returns","Returns & refunds",'<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>'],
+ ["addresses","Shipping addresses",'<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'],
+ ["art","Custom art",'<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.7 1.7-1.7H16a5 5 0 0 0 5-5C21 6.4 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="14.5" cy="7" r="1"/>'],
+ ["wishlist","Wishlist",'<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.5 2.4C19.5 15.4 12 20 12 20z"/>'],
+ ["messages","Messages",'<path d="M20 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 20 12z"/>'],
+ ["notifications","Notifications",'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>']];
+const acHead=(h,sub)=>`<h1 style="margin-top:0">${h}</h1>${sub?`<p class="muted" style="margin-top:-6px">${sub}</p>`:""}`;
+/* Returns & refunds: the customer's return requests (with status) and orders that were refunded */
+async function fillReturns(){const box=$("#acMain");if(!box)return;
+ const[R,F]=await Promise.all([sb.from("return_requests").select("id,order_id,status,reason,free_return,created_at,seller_note,items").order("created_at",{ascending:false}).limit(100),
+  sb.from("orders").select("id,order_no,created_at,total,payment_status,status").in("payment_status",["refunded","partially_refunded"]).order("created_at",{ascending:false}).limit(100)]);
+ if(!$("#acMain"))return;if(R.error||F.error){box.innerHTML=`<div class="note">Couldn’t load your returns. Please refresh the page.</div>`;return}
+ const L=R.data||[],ids=[...new Set(L.map(r=>r.order_id))],ON={};
+ if(ids.length){const{data}=await sb.from("orders").select("id,order_no").in("id",ids);(data||[]).forEach(o=>ON[o.id]=o.order_no)}if(!$("#acMain"))return;
+ const days=+((S.settings||{}).returnDays)||14,RF=F.data||[];
+ box.innerHTML=acHead("Returns &amp; refunds",`You can return items within ${days} days of delivery. To start a return, open the order in <a class="textlink" href="#/account/orders?st=delivered">My orders</a> and choose “Return items”.`)+
+ `<div class="panel"><h2>Return requests</h2>${L.length?L.map(r=>{const no=ON[r.order_id],n=(r.items||[]).reduce((s,i)=>s+(+i.qty||1),0);return `<div class="acrow"><div><b>${no?`Order # ${esc(no)}`:"Order"}</b><span class="muted small"> · requested ${fmtDate(r.created_at)}${n?` · ${n} item${n===1?"":"s"}`:""}${r.reason?` · ${esc(r.reason)}`:""}</span>${retStatus(r)}</div>${no?`<a class="btn sm" href="#/account/orders/${encodeURIComponent(no)}">View order</a>`:""}</div>`}).join(""):`<p class="muted" style="margin:0">You haven’t requested any returns.</p>`}</div>
+ <div class="panel"><h2>Refunds</h2>${RF.length?RF.map(o=>`<div class="acrow"><div><b>Order # ${esc(o.order_no)}</b><span class="muted small"> · placed ${fmtDate(o.created_at)} · order total ${money(o.total)}</span><div class="small" style="margin-top:4px">${o.payment_status==="refunded"?"Refunded in full":"Partially refunded"} to your original payment method. Refunds can take 5–10 business days to appear.</div></div><a class="btn sm" href="#/account/orders/${encodeURIComponent(o.order_no)}">View order</a></div>`).join(""):`<p class="muted" style="margin:0">No refunds yet.</p>`}</div>`}
+/* Wishlist inside the account */
+function fillWish(){const box=$("#acMain");if(!box)return;const L=favs.map(prod).filter(p=>p&&p.active);
+ box.innerHTML=acHead("Wishlist",L.length?`${L.length} saved item${L.length===1?"":"s"}. Tap the heart on any product to add or remove it.`:"")+(L.length?`<div class="grid acwish">${L.map(card).join("")}</div>`:`<div class="panel"><div class="empty" style="border:0;padding:30px 0"><b>${t("favEmpty")}</b>${t("favEmptyS")}<br><br><a class="btn primary" href="#/shop">${t("shopNow")} →</a></div></div>`)}
+/* Messages: the customer's chat conversations; «Open» continues one in the chat window */
+async function fillMsgs(){const box=$("#acMain");if(!box)return;
+ const{data,error}=await sb.rpc("my_chats");if(!$("#acMain"))return;
+ if(error){box.innerHTML=`<div class="note">Couldn’t load your messages. Please refresh the page.</div>`;return}
+ const L=Array.isArray(data)?data:[];
+ box.innerHTML=acHead("Messages","Your conversations with our team. We usually reply within one business day.")+
+ `<div class="panel">${L.length?L.map(c=>`<div class="acrow"><div><b>${esc(c.topic||(c.order_no?"About order # "+c.order_no:"Conversation"))}</b>${c.replied?' <span class="acnewtag">New reply</span>':""}<span class="muted small"> · ${fmtDate(c.last_at||c.created_at)}${c.status==="closed"?" · closed":""}</span>${c.preview?`<div class="small acprev">${esc(c.preview)}</div>`:""}</div><button class="btn sm" data-acchat="${esc(c.key)}">Open</button></div>`).join(""):`<p class="muted" style="margin:0 0 4px">No messages yet.</p>`}
+ <div style="margin-top:14px"><button class="btn primary" data-acchat="new">Start a new conversation</button> <a class="btn" href="#/contacts">Contact form</a></div></div>`}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-acchat]");if(!b||typeof Chat==="undefined")return;const k=b.dataset.acchat;
+ if(k==="new"||k!==Chat.key){Chat.key=k==="new"?null:k;Chat.msgs=[];Chat.last=0;LS.set("chatKey",Chat.key);LS.set("chatMsgs",[]);Chat.badge&&Chat.badge()}
+ if(!$("#chatBtn")&&Chat.init)Chat.init();if($("#chatPanel"))Chat.toggle(true)});
+/* Notifications: order emails are always sent; offers by email (saved to the profile); chat sound on this device */
+async function fillNotif(){const box=$("#acMain");if(!box)return;
+ const{data}=await sb.from("profiles").select("marketing_opt_in").eq("id",user.id).maybeSingle();if(!$("#acMain"))return;
+ const on=!!(data&&data.marketing_opt_in),snd=typeof Beep!=="undefined"&&Beep.on();
+ box.innerHTML=acHead("Notifications","Choose what we send you.")+`<form class="panel acnotif" data-form="acNotif">
+ <label class="acsw"><input type="checkbox" checked disabled><span><b>Order and delivery updates</b><small>Order confirmation, shipping and tracking details by email to ${esc(user.email)}. These are always on so you never miss your order.</small></span></label>
+ <label class="acsw"><input type="checkbox" name="promo" ${on?"checked":""}><span><b>Offers and new arrivals</b><small>Occasional emails about new collections and special offers. Unsubscribe any time.</small></span></label>
+ <label class="acsw"><input type="checkbox" name="snd" ${snd?"checked":""}><span><b>Sound for chat replies</b><small>Play a soft sound when we reply in the chat (on this device).</small></span></label>
+ <div><button class="btn primary">Save preferences</button></div></form>`}
+async function saveNotif(f){const b=f.querySelector("button.primary");b.disabled=true;LS.set("sndOn",!!f.snd.checked);
+ const on=!!f.promo.checked,{error}=await sb.from("profiles").upsert({id:user.id,marketing_opt_in:on,marketing_opt_at:on?new Date().toISOString():null});b.disabled=false;
+ toast(error?"Couldn’t save. Please try again.":"Preferences saved ✓")}
