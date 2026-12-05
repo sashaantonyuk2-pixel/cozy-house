@@ -30,7 +30,26 @@ function retStatus(r){const free=r.free_return,note=r.seller_note?`<br><span cla
  const M={requested:`↩ Return requested on ${fmtDate(r.created_at)}. We’ll review it and reply by email within 48 hours.`,
   approved:`✓ Return approved. ${free?"We’ll email you a prepaid return label — return shipping is free.":"Please ship the item(s) to the address in our email. Return shipping is paid by you."} Pack the items in their original packaging.`,
   rejected:`Your return request was declined.`,received:`We’ve received your return. Your refund is being processed.`,refunded:`Your refund has been issued. It can take 5–10 business days to appear.`};
- return `<div class="retstat r-${r.status}">${M[r.status]||esc(r.status)}${note}</div>`}
+ const shipped=r.return_shipped_at?`<div class="retshipped">📦 You sent the return on ${fmtDate(r.return_shipped_at)}${r.return_tracking?` · ${esc(r.return_carrier||"")} <b>${esc(r.return_tracking)}</b>`:""}${r.return_label?" · label photo added":""}. ${r.status==="approved"?"We’ll let you know as soon as it arrives.":""}</div>`:"";
+ return `<div class="retstat r-${r.status}">${M[r.status]||esc(r.status)}${note}${shipped}</div>${r.status==="approved"&&!r.return_shipped_at&&typeof user!=="undefined"&&user&&r.user_id!==null?retShipForm(r):""}`}
+/* approved return: the customer adds the tracking number and/or a photo of the label */
+const RET_CARRIERS=["USPS","UPS","FedEx","DHL","Other"];
+function retShipForm(r){return `<form class="retship" data-form="acRetShip" data-id="${r.id}" novalidate><b>Ship your return <span class="retreq">Required</span></b><p class="small muted">After you drop off the parcel, add the tracking number or a photo of the shipping label. We can only accept and refund your return once we have it.</p>
+ <div class="retshiprow"><select class="field" name="carrier" aria-label="Carrier"><option value="">Carrier</option>${RET_CARRIERS.map(c=>`<option>${c}</option>`).join("")}</select><input class="field" name="tracking" maxlength="60" placeholder="Tracking number" autocomplete="off" aria-label="Tracking number"></div>
+ <div class="retshipor"><span>or</span></div>
+ <label class="retlabel"><input type="file" name="label" accept="image/*" hidden><span class="btn sm">📷 Add a photo of the label</span><span class="retlabeln muted small"></span></label>
+ <p class="err small" data-err></p><button class="btn primary sm">Confirm return shipment</button></form>`}
+document.addEventListener("change",e=>{const i=e.target;if(i.name==="label"&&i.closest&&i.closest(".retship")){const n=i.closest(".retlabel").querySelector(".retlabeln");n.textContent=i.files[0]?i.files[0].name:""}});
+async function retShip(f){const err=f.querySelector("[data-err]"),btn=f.querySelector("button.primary"),c=f.carrier.value,t=f.tracking.value.replace(/\s+/g,"").toUpperCase(),file=f.label.files[0];err.textContent="";
+ if(!t&&!file)return err.textContent="Add the tracking number or a photo of the label.";
+ if(t&&!c)return err.textContent="Choose the carrier.";if(t&&!/^[A-Z0-9-]{6,40}$/.test(t))return err.textContent="Please check the tracking number.";
+ if(file&&(!/^image\//.test(file.type||"")&&!/\.(heic|heif)$/i.test(file.name)))return err.textContent="Please add a photo (JPG, PNG or HEIC).";
+ if(file&&file.size>RET_MAX_MB*1048576)return err.textContent=`The photo must be under ${RET_MAX_MB} MB.`;
+ btn.disabled=true;btn.textContent="Sending…";
+ try{let path=null;if(file){const ext=((file.name.match(/\.([a-z0-9]{2,5})$/i)||[])[1]||"jpg").toLowerCase();path=`${user.id}/label-${f.dataset.id}-${Date.now()}.${ext}`;const{error}=await sb.storage.from("return-media").upload(path,file,{contentType:file.type||undefined,upsert:false});if(error)throw error}
+  const{error}=await sb.rpc("return_ship",{p_id:+f.dataset.id,p_carrier:t?c:null,p_tracking:t||null,p_label:path});if(error)throw error;
+  toast("Thanks! We’ll confirm when your return arrives ✓");if(typeof NotifUnread!=="undefined"){NotifUnread.retWait=Math.max(0,(NotifUnread.retWait||1)-1);NotifUnread.show()}render()}
+ catch(e){btn.disabled=false;btn.textContent="Confirm return shipment";err.textContent=/NOT_APPROVED/.test(e.message||"")?"This return isn’t approved yet.":/BAD_TRACKING/.test(e.message||"")?"Please check the tracking number.":"Couldn’t send. Please try again."}}
 function retForm(o,guestEmail){const w=retWindow(o);return `<form class="retform" data-form="retreq" data-id="${o.id}" data-no="${esc(o.order_no)}" ${guestEmail?`data-email="${esc(guestEmail)}"`:""} hidden novalidate>
  <h4>Return items <span class="muted small">· within ${w.days} days of delivery (until ${fmtDate(w.until)})</span></h4>
  <fieldset><legend>Which items?</legend>${o.items.some(i=>liveQty(i)&&i.lead)?`<p class="small muted" style="margin:0 0 8px">Made-to-order items can’t be returned. If one arrived damaged, please message us within 48 hours of delivery with photos.</p>`:""}${o.items.map((i,k)=>liveQty(i)&&!i.lead?`<label class="retitem"><input type="checkbox" name="ri" value="${k}" ${o.items.filter(x=>liveQty(x)&&!x.lead).length===1?"checked":""}><span>${esc(i.name)}${i.opt?` <span class="muted">(${esc(optStr(i.opt,prod(i.id)))})</span>`:""}</span>${liveQty(i)>1?`<select class="field" name="rq${k}" aria-label="Quantity">${Array.from({length:liveQty(i)},(_,n)=>`<option value="${n+1}" ${n+1===liveQty(i)?"selected":""}>${n+1}</option>`).join("")}</select>`:`<input type="hidden" name="rq${k}" value="1">`}</label>`:"").join("")}</fieldset>
@@ -104,7 +123,7 @@ function ordPeriod(q){const per=q.get("period")||"3m",now=new Date(),ago=d=>new 
   return[ok(f)?new Date(f+"T00:00:00").toISOString():null,ok(t)?new Date(new Date(t+"T00:00:00").getTime()+864e5).toISOString():null,ok(f)||ok(t)?`${ok(f)?fmtDate(f+"T12:00:00"):"…"} – ${ok(t)?fmtDate(t+"T12:00:00"):"today"}`:"all time"]}
  return[ago(91),null,"the last 3 months"]}
 const ordLink=o=>{const q=new URLSearchParams((location.hash.split("?")[1])||"");Object.entries(o).forEach(([k,v])=>v===""||v==null?q.delete(k):q.set(k,v));const s=q.toString();return "#/account/orders"+(s?"?"+s:"")};
-async function loadReturns(ids){MY_RETURNS={};if(!ids.length)return;const{data}=await sb.from("return_requests").select("id,order_id,status,reason,free_return,created_at,seller_note").in("order_id",ids).order("created_at",{ascending:false});
+async function loadReturns(ids){MY_RETURNS={};if(!ids.length)return;const{data}=await sb.from("return_requests").select("id,order_id,user_id,status,reason,free_return,created_at,seller_note,return_carrier,return_tracking,return_label,return_shipped_at").in("order_id",ids).order("created_at",{ascending:false});
  (data||[]).forEach(r=>{if(!MY_RETURNS[r.order_id]||MY_RETURNS[r.order_id].status==="rejected")MY_RETURNS[r.order_id]=r})}
 async function fillOrders(){const box=$("#acMain");if(!box)return;
  const h=location.hash.slice(1).split("?"),no=decodeURIComponent((h[0].split("/")[3])||""),q=new URLSearchParams(h[1]||""),act=q.get("act");
