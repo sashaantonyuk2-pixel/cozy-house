@@ -8,6 +8,13 @@
 
 <!-- NEW ENTRIES BELOW -->
 
+## 2026-12-05 — Чекаут: новий блок Order summary
+- Заголовок «Order summary» і посилання «Edit cart» (повертає в кошик; у режимі «Buy now» посилання немає).
+- Кожен товар з маленьким фото, назвою, варіантом, «Qty» і артикулом; ціна праворуч.
+- Total виділено: більший шрифт, сума зеленим; під ним «USD · Tax calculated based on shipping address».
+- Кнопка «Place order» (або «Continue to payment», коли ввімкнена онлайн-оплата) з іконкою замка — і в блоці замовлення, і під формою; на телефоні лишається лише кнопка під формою. Під час оформлення обидві кнопки блокуються від повторного натискання.
+- Файли: src/store/store.js, src/store/theme.css
+
 ## 2026-12-05 — Чекаут: нова структура полів адреси
 - Порядок блоків: Contact details (email, телефон) → Shipping address → Delivery method → Payment method.
 - Shipping address окремим блоком: First name + Last name (поруч), Street address, Apartment/suite (optional), City, State + ZIP code (поруч), Country, «Save this address for future orders» (для покупців з акаунтом).
