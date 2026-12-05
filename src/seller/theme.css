@@ -365,3 +365,12 @@ a.monrow:hover .monn b{text-decoration:underline}
 tr.artrnew td{background:#fff9f7}
 /* «Авторські роботи»: counter of requests that need your action — red so it stands out */
 #artBadge.act{background:#c0392b;color:#fff;font-weight:700;border-radius:999px;min-width:20px;text-align:center}
+/* bell: count + list of what waits for you */
+.ntcount.act{background:#c0392b}
+.ntm{min-width:340px;max-width:380px}
+.ntlist{display:grid;gap:2px;margin:-2px -4px 8px;max-height:52vh;overflow:auto}
+.ntsec{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:6px 8px 2px}
+.ntit{display:block;padding:8px 10px;border-radius:8px;color:inherit;line-height:1.35}.ntit:hover{background:#f4f5f1}
+.ntit b{display:block;font-size:13.5px;font-weight:600}.ntit span{display:block;font-size:12.5px;color:var(--muted)}.ntit em{display:block;font-style:normal;font-size:11.5px;color:var(--muted);margin-top:2px}
+.ntit.act{background:#fbeeee}.ntit.act:hover{background:#f8e3e1}.ntit.act span{color:#a2372f}
+.ntsetl{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:4px 0 6px}
