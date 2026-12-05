@@ -8,6 +8,12 @@
 
 <!-- NEW ENTRIES BELOW -->
 
+## 2026-12-05 — Кабінет покупця: новий Profile
+- Personal information: First name / Last name, «Phone number (optional)» з автоформатом +1 (555) 123-4567, email з позначкою «Verified» і посиланням «Change email» (надсилає лист-підтвердження на нову адресу; email змінюється після переходу за посиланням).
+- Login & security: Password (••• + «Change password» — та сама перевірка поточного пароля); для входу через Google/Facebook — підказка, що пароль не потрібен. «Active sessions» → «Sign out others» — вихід з акаунта на всіх інших пристроях (тут лишаєтесь у системі).
+- Delete account — без змін, окремим блоком унизу.
+- Файли: src/store/account.js, src/store/theme.css
+
 ## 2026-12-05 — Кабінет покупця: ім'я двома полями (First name / Last name)
 - Profile: замість «Full name» — «First name» і «Last name» поруч, як у Checkout; наявне ім'я розбивається автоматично (перше слово — ім'я, решта — прізвище).
 - Shipping addresses (додати / редагувати адресу): одержувач теж двома полями, обидва обов'язкові.
