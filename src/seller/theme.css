@@ -332,3 +332,11 @@ a.monrow:hover .monn b{text-decoration:underline}
 .monaxis{display:flex;justify-content:space-between;margin-top:6px}
 .monurl{word-break:break-all}.monstack{white-space:pre-wrap;font-size:11px;max-height:200px;overflow:auto;background:#f6f7f8;padding:8px;border-radius:4px}
 @media (max-width:860px){.monstats{grid-template-columns:1fr 1fr}}
+/* Категорії → «Банер і опис» */
+.catmeta td{background:#f7f8f5}
+.catmetaform{display:grid;gap:12px;max-width:640px;padding:6px 0}
+.cmrow label{display:block;font-weight:600;font-size:13px;margin-bottom:5px}
+.cmrow .help{margin-top:4px}
+.cmban{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.cmban img{width:200px;height:90px;object-fit:cover;border-radius:10px;display:block}
+.catmetaform textarea{width:100%;resize:vertical}

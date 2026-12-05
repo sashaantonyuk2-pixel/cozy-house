@@ -82,7 +82,7 @@ async signOut(msg){
  try{await sb.auth.signOut()}catch(e){}S=normalize(demoState());this.state="login";Admin.ntStop();Admin.gsCust=null;Admin.custData=[];this.msg=typeof msg==="string"?msg:"";this.synced=null;location.hash="#/";this.render0()},
 /* ---- sync S → database ---- */
 snapshot(){this.synced=this.snapOf()},
-snapOf(){return{sp:Object.fromEntries(S.products.map(p=>[p.id,JSON.stringify(supRow(p))])),p:Object.fromEntries(S.products.map(p=>[p.id,JSON.stringify(toRow(p))])),c:Object.fromEntries(S.categories.map((c,i)=>[c.id,JSON.stringify({id:c.id,name:c.name,image:c.image||null,position:i,parent_id:c.parent||null})])),s:JSON.stringify(S.settings)}},
+snapOf(){return{sp:Object.fromEntries(S.products.map(p=>[p.id,JSON.stringify(supRow(p))])),p:Object.fromEntries(S.products.map(p=>[p.id,JSON.stringify(toRow(p))])),c:Object.fromEntries(S.categories.map((c,i)=>[c.id,JSON.stringify({id:c.id,name:c.name,image:c.image||null,position:i,parent_id:c.parent||null,banner:c.banner||null,subtitle:c.subtitle||null,description:c.desc||null})])),s:JSON.stringify(S.settings)}},
 pill(t,cls){const p=$("#syncPill");if(p){p.textContent=t;p.className="syncpill "+(cls||"")}},
 /* supplier data lives in its own admin-only table (product_suppliers) and is merged into S.products here */
 async loadSup(st){let m={};st.suppliers=[];try{const[a,b]=await Promise.all([sb.from("product_suppliers").select("product_id,supplier_id,supplier_sku,cost_price,supplier_url,links,brand"),sb.from("suppliers").select("*").order("name")]);if(a.error)throw a.error;if(b.error)throw b.error;(a.data||[]).forEach(r=>m[r.product_id]=r);st.suppliers=b.data||[]}catch(e){console.warn("suppliers load failed",e&&e.message)}
@@ -111,10 +111,11 @@ async flush(){
  try{
   for(const p of S.products)for(let i=0;i<(p.images||[]).length;i++)if(String(p.images[i]).startsWith("data:"))p.images[i]=await this.upload(p.images[i],"products/"+p.id);
   for(const c of S.categories)if(String(c.image||"").startsWith("data:"))c.image=await this.upload(c.image,"categories");
+  for(const c of S.categories)if(String(c.banner||"").startsWith("data:"))c.banner=await this.upload(c.banner,"categories");
   if(String(S.settings.heroImage||"").startsWith("data:"))S.settings.heroImage=await this.upload(S.settings.heroImage,"site");
   if(String(S.settings.heroImageMobile||"").startsWith("data:"))S.settings.heroImageMobile=await this.upload(S.settings.heroImageMobile,"site");
   /* everything is taken before the first request: edits made while saving are sent by the next flush */
-  const snap=this.snapOf(),was=this.synced,cats=S.categories.map((c,i)=>({id:c.id,name:c.name,image:c.image||null,position:i,parent_id:c.parent||null})),rows=S.products.map(toRow),sups=S.products.map(supRow),sets=JSON.parse(snap.s);
+  const snap=this.snapOf(),was=this.synced,cats=S.categories.map((c,i)=>({id:c.id,name:c.name,image:c.image||null,position:i,parent_id:c.parent||null,banner:c.banner||null,subtitle:c.subtitle||null,description:c.desc||null})),rows=S.products.map(toRow),sups=S.products.map(supRow),sets=JSON.parse(snap.s);
   /* only changed fields are sent, so an old tab does not bring back the other ones */
   const diff=(r,prev)=>{const w=JSON.parse(prev),ch={};for(const k in r)if(JSON.stringify(r[k])!==JSON.stringify(w[k]))ch[k]=r[k];return ch};
   const cNew=cats.filter(c=>!was.c[c.id]);

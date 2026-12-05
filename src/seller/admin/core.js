@@ -47,7 +47,7 @@ view(parts,q){const k=parts[1]||"";
 after(parts){
  {const pf=document.querySelector('[data-form="product"]');this.edDirty=false;if(pf){pf.addEventListener("input",()=>this.edDirty=true);pf.addEventListener("change",()=>this.edDirty=true);const u=()=>this.marginInfo();pf.cost&&pf.cost.addEventListener("input",u);pf.price&&pf.price.addEventListener("input",u);u()}}
  const dz=$("#drop");if(dz){const fi=$("#imgFile");dz.addEventListener("dragover",e=>{e.preventDefault();dz.classList.add("over")});dz.addEventListener("dragleave",()=>dz.classList.remove("over"));dz.addEventListener("drop",e=>{e.preventDefault();dz.classList.remove("over");this.addFiles(e.dataTransfer.files)});fi.addEventListener("change",()=>{this.addFiles(fi.files);fi.value=""})}
- document.querySelectorAll("input[type=file][data-up]").forEach(inp=>inp.addEventListener("change",async()=>{const f=inp.files[0];if(!f)return;const up=inp.dataset.up,url=await toDataURL(f,up==="hero"?2400:up==="heroMobile"?1200:900);if(up==="hero")S.settings.heroImage=url;else if(up==="heroMobile")S.settings.heroImageMobile=url;else{const c=catOf(inp.dataset.up);if(c)c.image=url}save();render();toast("Фото оновлено")}));
+ document.querySelectorAll("input[type=file][data-up]").forEach(inp=>inp.addEventListener("change",async()=>{const f=inp.files[0];if(!f)return;const up=inp.dataset.up,url=await toDataURL(f,up==="hero"?2400:up==="heroMobile"?1200:up.startsWith("ban:")?1800:900);if(up==="hero")S.settings.heroImage=url;else if(up==="heroMobile")S.settings.heroImageMobile=url;else if(up.startsWith("ban:")){const c=catOf(up.slice(4));if(c)c.banner=url}else{const c=catOf(inp.dataset.up);if(c)c.image=url}save();render();toast("Фото оновлено")}));
  {const sf=document.querySelector('form[data-form="settings"]');if(sf)sf._was=Object.fromEntries(Object.entries(S.settings).map(([k,v])=>[k,JSON.stringify(v)]))}
  const imp=$("#importFile");if(imp)imp.addEventListener("change",()=>this.importFile(imp.files[0]));
 },
@@ -124,6 +124,8 @@ click(a,el,e){const id=el.dataset.id;const need=()=>{if(!this.sel.size){toast("�
   const a=C.indexOf(c),b=C.indexOf(o);[C[a],C[b]]=[C[b],C[a]];save();chrome();render()},
  catsub:()=>{const r=$(`tr.catnew[data-p="${id}"]`);if(!r)return;r.hidden=!r.hidden;if(!r.hidden)r.querySelector("input[name=name]").focus()},
  catimgdel:()=>{catOf(id).image="";save();render()},
+ catmeta:()=>{const r=$(`tr.catmeta[data-id="${id}"]`);if(!r)return;r.hidden=!r.hidden;this.catMetaOpen[r.hidden?"delete":"add"](id);el.setAttribute("aria-expanded",!r.hidden);if(!r.hidden){const i=r.querySelector("input[name=subtitle],textarea");i&&i.focus()}},
+ catbandel:()=>{const c=catOf(id);if(!c)return;c.banner="";save();render()},
  catsave:()=>{const c=catOf(id),i=el.parentNode.querySelector(".catnm"),v=(i&&i.value||"").trim().slice(0,80);if(!c||!v)return;c.name=v;i.dataset.orig=v;el.disabled=true;el.classList.remove("primary");save();chrome();toast("Назву збережено ✓")},
  herodel:()=>{S.settings.heroImage="";save();render()},
  heromdel:()=>{S.settings.heroImageMobile="";save();render()},
@@ -204,6 +206,7 @@ submit(k,f){
  if(k==="ordbar"){const fr=f.from.value,to=f.to.value;if(!fr&&!to)return toast("Вкажіть дати");location.hash=this.ordHref({period:"custom",from:fr&&to&&fr>to?to:fr,to:fr&&to&&fr>to?fr:to,page:""});return}
  if(k==="attrsave")return this.attrSubmit(f);
  if(k==="teaminv")return this.teamInvite(f);
+ if(k==="catmeta"){const c=catOf(f.id.value);if(!c)return;if(f.subtitle)c.subtitle=f.subtitle.value.trim().slice(0,160);c.desc=f.desc.value.trim().slice(0,700);this.catMetaOpen.delete(c.id);save();render();toast("Збережено ✓");return}
  if(k==="catadd"){const n=f.name.value.trim().slice(0,80);if(!n)return;const par=f.parent&&catOf(f.parent.value)&&!catParent(catOf(f.parent.value))?f.parent.value:"";let id=translit(n)||uid();if(catOf(id))id+="-"+uid().slice(0,3);S.categories.push({id,name:n,image:"",parent:par});save();chrome();render();toast(par?"Підкатегорію додано":"Категорію додано");return}
  if(k==="settings"){const fd=new FormData(f),NUM={shipStandard:15,shipExpress:25,returnDays:14},R={};let bad="";
   String(fd.get("taxRatesText")||"").split(/[\n;]+/).map(x=>x.trim()).filter(Boolean).forEach(x=>{const m=x.toUpperCase().match(/^([A-Z]{2})\s*[=:\s]\s*(\d+(?:[.,]\d+)?)\s*%?$/);const r=m&&+m[2].replace(",",".");if(!m||r>20)bad=bad||x;else R[m[1]]=r});

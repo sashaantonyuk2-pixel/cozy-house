@@ -239,3 +239,12 @@ body.art-mode #promo,body.art-mode #holbar{display:none!important}
 .subcard{position:relative}.subcard.soon .ph img{filter:grayscale(.35) opacity(.7)}.subcard.soon small{color:var(--muted)}
 .soonl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(255,255,255,.92);color:#304b3d;font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;white-space:nowrap}
 .subcard .ph{position:relative}
+/* category banner (top-level category pages): text card on the left, wide photo on the right */
+.catban{display:grid;grid-template-columns:1fr 1.1fr;background:#eef1ea;border-radius:18px;overflow:hidden;margin-top:18px;min-height:230px}
+.catban .tx{padding:30px 36px;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.catban h1{font-size:38px;margin:6px 0;line-height:1.1}.catban p{margin:0;color:var(--muted);font-size:16px;max-width:520px}
+.catban .im{position:relative;min-height:200px}.catban .im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.page-head.pagesub{padding:0}
+.catdesc{color:#3d4a42!important;font-size:16px;margin:2px 0 6px!important;max-width:640px}
+.catabout{padding-top:10px;padding-bottom:44px}.catabout>div{max-width:760px;border-top:1px solid var(--line,#e5e7e1);padding-top:22px}.catabout h2{font-size:20px;margin:0 0 6px}.catabout p{color:var(--muted);margin:0;line-height:1.6}
+@media (max-width:600px){.catban{grid-template-columns:1fr;min-height:0;margin-top:12px}.catban .im{order:-1;min-height:0;height:130px}.catban .tx{padding:18px 20px}.catban h1{font-size:27px}.catban p{font-size:14px}.catdesc{font-size:14.5px}}
