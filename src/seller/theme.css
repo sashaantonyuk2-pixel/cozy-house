@@ -363,3 +363,5 @@ a.monrow:hover .monn b{text-decoration:underline}
 .artev.one{background:#eef4ec;border-color:#cfe0cb}
 .artnew{color:#b03a2e;font-size:12px;font-weight:700;margin-top:2px;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 tr.artrnew td{background:#fff9f7}
+/* «Авторські роботи»: counter of requests that need your action — red so it stands out */
+#artBadge.act{background:#c0392b;color:#fff;font-weight:700;border-radius:999px;min-width:20px;text-align:center}
