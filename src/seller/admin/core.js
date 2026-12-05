@@ -149,7 +149,7 @@ click(a,el,e){const id=el.dataset.id;const need=()=>{if(!this.sel.size){toast("�
  supNewInline:()=>{e.preventDefault();Admin.supNewInline()},
  supDel:()=>Admin.supplierDelete(id),
  retSet:()=>Admin.retSet(id,el.dataset.v,el),
- reloadReturns:()=>Admin.fillReturns(new URLSearchParams(location.hash.split("?")[1]||"").get("status")||"requested"),
+ reloadReturns:()=>Admin.fillReturns(...(q=>[q.get("status")||"all",Math.max(1,parseInt(q.get("page"))||1)])(new URLSearchParams(location.hash.split("?")[1]||""))),
  custExport:()=>Admin.custExport(),
  dashP:()=>{const p=el.dataset.p;sessionStorage.setItem("dashP",p);if(p==="custom"&&!sessionStorage.getItem("dashFrom")){const d=new Date();sessionStorage.setItem("dashTo",Admin.dISO(d));d.setDate(d.getDate()-29);sessionStorage.setItem("dashFrom",Admin.dISO(d))}render()},
  msgStatus:()=>{const v=el.dataset.v;Admin.msSet(id,v).then(ok=>ok&&toast(v==="archived"?"Перенесено в архів":v==="replied"?"Позначено: відповіли":"Повернено в «Потрібна відповідь»"))},

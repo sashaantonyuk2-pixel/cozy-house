@@ -113,7 +113,7 @@ async fillDash(){const R=this.dRange(),pf=R.prevFrom.toISOString(),to=R.to.toISO
  const ship=cnt("new")+cnt("confirmed"),A=[];
  if(ship)A.push(["hot","Відправити замовлення",`${ship} ${ship===1?"замовлення чекає":"замовлень чекають"} підтвердження або відправлення`,"#/admin/orders"]);
  if(unread.length)A.push(["hot","Відповісти в чаті",`${unread.length} ${unread.length===1?"розмова":"розмов"} без відповіді`,"#/admin/chat"]);
- const rq=(RQ&&RQ.count)||0;if(rq)A.push(["hot","Заявки на повернення",`${rq} ${rq===1?"нова заявка":"нових заявок"} — перегляньте фото й вирішіть`,"#/admin/returns"]);
+ const rq=(RQ&&RQ.count)||0;if(rq)A.push(["hot","Заявки на повернення",`${rq} ${rq===1?"нова заявка":"нових заявок"} — перегляньте фото й вирішіть`,"#/admin/returns?status=requested"]);
  {const L=await AN;if(L&&L.length){const C={};L.forEach(r=>C[r.stg]=(C[r.stg]||0)+1);const hot=C.toship||C.pay||C.ready;
   A.push([hot?"hot":"","Авторські роботи",Object.entries(C).map(([k,c])=>`${c} — ${this.ART_NEED[k]}`).join(" · "),L.length===1?"#/admin/art?id="+L[0].id:"#/admin/art"])}}
  if(nm)A.push(["","Нові повідомлення",`${nm} з форми «Contact us»`,"#/admin/messages"]);

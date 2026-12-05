@@ -5,21 +5,22 @@ RR:{better_price:"Краща ціна",poor_condition:"Товар у поган�
 RST:{requested:"Нова заявка",approved:"Схвалено",rejected:"Відхилено",received:"Товар отримано",refunded:"Кошти повернено"},
 retData:[],
 async retBadge(){const{count}=await sb.from("return_requests").select("id",{count:"exact",head:true}).eq("status","requested");const b=$("#retBadge");if(b){b.textContent=count||"";b.title=count?`Нових заявок на повернення: ${count}`:""}},
-returns(q){const st=q.get("status")||"requested";setTimeout(()=>this.fillReturns(st),0);
- const chips=[["requested","Нові"],["approved","✓ Схвалені"],["received","Отримані"],["refunded","Кошти повернено"],["rejected","Відхилені"],["all","Усі"]];
+returns(q){const st=q.get("status")||"all",page=Math.max(1,parseInt(q.get("page"))||1);setTimeout(()=>this.fillReturns(st,page),0);
+ const chips=[["all","Усі"],["requested","Нові"],["approved","✓ Схвалені"],["received","Отримані"],["refunded","Кошти повернено"],["rejected","Відхилені"]];
  return `<div class="ahead"><h1>Повернення</h1><button class="btn sm" data-act="a:reloadReturns">↻ Оновити</button></div>
- <div class="chips">${chips.map(([k,v])=>`<a class="chip ${st===k?"on":""}" href="#/admin/returns${k==="requested"?"":"?status="+k}">${v}</a>`).join("")}</div>
+ <div class="chips">${chips.map(([k,v])=>`<a class="chip ${st===k?"on":""}" href="#/admin/returns${k==="all"?"":"?status="+k}">${v}</a>`).join("")}</div>
  <div class="note" style="margin-bottom:14px">Брак або товар у поганому стані — повернення безкоштовне (ви надсилаєте покупцю оплачену етикетку). Краща ціна або «не як на фото» — доставку повернення оплачує покупець. Строк — ${parseInt(S.settings.returnDays)||14} днів від доставки.</div>
  <div id="retList"><p class="muted">Завантаження…</p></div>`},
-async fillReturns(st){const box=$("#retList");if(!box)return;
- let qq=sb.from("return_requests").select("*,orders(id,order_no,customer,items,subtotal,shipping,tax,total,status,payment_status,paid_amount,refund_amount)").order("created_at",{ascending:false}).limit(200);
+async fillReturns(st,page){const box=$("#retList");if(!box)return;st=st||"all";page=page||1;const PG=10;
+ let qq=sb.from("return_requests").select("*,orders(id,order_no,customer,items,subtotal,shipping,tax,total,status,payment_status,paid_amount,refund_amount)",{count:"exact"}).order("created_at",{ascending:false}).range((page-1)*PG,page*PG-1);
  if(st!=="all")qq=qq.eq("status",st);
- const{data,error}=await qq;if(!$("#retList"))return;if(error){box.innerHTML=`<div class="note">Не вдалося завантажити: ${esc(error.message)}</div>`;return}
+ const{data,error,count}=await qq;this.retPg={st,page,pages:Math.max(1,Math.ceil((count||0)/PG)),count:count||0,PG};if(!$("#retList"))return;if(error){box.innerHTML=`<div class="note">Не вдалося завантажити: ${esc(error.message)}</div>`;return}
  this.retData=data||[];this.retBadge();
  if(!this.retData.length){box.innerHTML=`<div class="empty"><b>Тут порожньо</b>${st==="requested"?"Нових заявок на повернення немає.":"Немає заявок з цим статусом."}</div>`;return}
  const paths=[...new Set(this.retData.flatMap(r=>r.media||[]))],U={};
  if(paths.length){const{data:sg}=await sb.storage.from("return-media").createSignedUrls(paths,3600);(sg||[]).forEach(x=>{if(x.signedUrl)U[x.path]=x.signedUrl})}
- box.innerHTML=this.retData.map(r=>this.retCard(r,U)).join("")},
+ const P=this.retPg,rl=n=>"#/admin/returns?"+new URLSearchParams({...(st!=="all"?{status:st}:{}),...(n>1?{page:n}:{})}).toString();
+ box.innerHTML=this.retData.map(r=>this.retCard(r,U)).join("")+(P.pages>1?`<div class="updpager"><a class="btn sm" ${P.page>1?`href="${rl(P.page-1)}"`:'aria-disabled="true"'}>← Новіші</a><span class="muted small">Сторінка ${P.page} з ${P.pages} · ${P.count} заявок</span><a class="btn sm" ${P.page<P.pages?`href="${rl(P.page+1)}"`:'aria-disabled="true"'}>Старіші →</a></div>`:"")},
 retRefund(r){const o=r.orders||{},items=r.items||[],its=items.reduce((s,i)=>s+(+i.price||0)*(+i.qty||0),0),sub=+o.subtotal||its||1;
  const full=this.retFull(r),tax=Math.round((+o.tax||0)*Math.min(1,its/sub)*100)/100,ship=r.free_return&&full?+o.shipping||0:0;
  return{its,tax,ship,total:Math.round((its+tax+ship)*100)/100}},
@@ -53,5 +54,5 @@ async retSet(id,v,el){const r=this.retData.find(x=>x.id===+id);if(!r)return;cons
   if(this.retFull(r)){const{error:e2}=await sb.from("orders").update({status:"returned",return_reason:(this.RR[r.reason]||"Інше")+(r.details?": "+r.details.slice(0,200):"")}).eq("id",o.id);toast(e2?"⚠︎ Статус замовлення не змінено: "+e2.message:"Отримано ✓ · замовлення «Повернене», товар повернувся на склад");if(!e2&&Seller.refresh)Seller.refresh()}
   else{(r.items||[]).forEach(i=>{const p=prod(i.id),oi=(o.items||[])[+i.i]||(o.items||[]).find(x=>x.id===i.id&&(!i.name||x.name===i.name))||{};if(p)stockAdd(p,i.opt||oi.opt,+i.qty||0)});save();toast("Отримано ✓ · повернені товари додано на склад")}}
  else toast(v==="approved"?"Схвалено ✓ — надішліть покупцю лист з інструкцією":v==="rejected"?"Заявку відхилено":"Збережено ✓");
- this.fillReturns(new URLSearchParams(location.hash.split("?")[1]||"").get("status")||"requested")},
+ this.fillReturns(...(q=>[q.get("status")||"all",Math.max(1,parseInt(q.get("page"))||1)])(new URLSearchParams(location.hash.split("?")[1]||"")))},
 });
