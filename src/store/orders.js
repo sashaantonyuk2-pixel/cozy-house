@@ -114,7 +114,7 @@ async function fillOrders(){const box=$("#acMain");if(!box)return;
   if(error){box.innerHTML=`<div class="note">${esc(authErr(error))}</div>`;return}
   const o=(data||[])[0];
   if(!o){box.innerHTML=`<div class="panel"><div class="empty" style="border:0;padding:30px 0"><b>Order not found</b>We couldn’t find order ${esc(no)} in your account.<br><br><a class="btn" href="#/account/orders">← My orders</a></div></div>`;return}
-  MY_ORDERS[o.id]=o;await loadReturns([o.id]);if(!$("#acMain"))return;
+  MY_ORDERS[o.id]=o;if(typeof NotifUnread!=="undefined"&&NotifUnread.ord)sb.rpc("notif_mark_read_by",{p_link:"#/account/orders/"+o.order_no}).then(()=>NotifUnread.check(true));MY_ORDERS[o.id]=o;await loadReturns([o.id]);if(!$("#acMain"))return;
   box.innerHTML=oDetail(o);
   if(act==="return"||act==="cancel"){const f=act==="return"?$(`[data-form="retreq"][data-id="${o.id}"]`):$(`[data-form="cancelord"][data-no="${o.order_no}"]`);if(f){f.hidden=false;setTimeout(()=>{f.scrollIntoView({block:"center"});const x=f.querySelector("input,select");x&&x.focus({preventScroll:true})},60)}}
   else if(act==="review"){const it=$(".oditems");it&&setTimeout(()=>it.scrollIntoView({block:"start"}),60)}

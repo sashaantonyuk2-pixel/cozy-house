@@ -130,3 +130,14 @@ begin
 end $$;
 drop trigger if exists art_update_notify on public.art_updates;
 create trigger art_update_notify after insert on public.art_updates for each row execute function private.art_update_notify();
+
+-- mark read everything about one order (link) or of one kind (e.g. 'return') — used when the customer opens that page
+create or replace function public.notif_mark_read_by(p_link text default null, p_kind text default null)
+ returns void language sql security definer set search_path to '' as $$
+  update public.customer_notifications set read_at = now()
+   where user_id = auth.uid() and read_at is null
+     and (p_link is not null or p_kind is not null)
+     and (p_link is null or link = p_link) and (p_kind is null or kind = p_kind);
+$$;
+revoke all on function public.notif_mark_read_by(text, text) from public, anon;
+grant execute on function public.notif_mark_read_by(text, text) to authenticated;
