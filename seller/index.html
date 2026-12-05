@@ -3579,8 +3579,8 @@ marketing(){const M=mktCfg(),h=M.holiday,f=M.fbt,date=h.date||this.mktNext("xmas
   <div class="mktcalc" id="mktCalc"></div>
   <div class="mktprev"><span class="muted small">Так виглядатиме на сайті сьогодні:</span><div id="mktPrev"></div></div>
  </section>
- <section class="panel mktp"><div class="mkth"><div><h2>Frequently bought together</h2><p class="help">Блок «Часто купують разом» на сторінці товару: спершу товари, які справді купували в одному замовленні, а якщо таких мало — схожі з тієї ж категорії. Лише товари в наявності; вироби на замовлення не пропонуються. Товари з варіантами — з посиланням «Choose options».</p></div><label class="switch" title="Показувати на сайті"><input type="checkbox" name="fOn" ${f.on?"checked":""}><span></span></label></div>
-  <div class="form mktgrid"><div><label>Скільки товарів пропонувати</label><select class="field" name="fMax">${[1,2,3].map(n=>`<option value="${n}" ${+f.max===n?"selected":""}>${n}</option>`).join("")}</select></div></div>
+ <section class="panel mktp"><div class="mkth"><div><h2>Frequently bought together</h2><p class="help">Блок «Часто купують разом» на сторінці товару: спершу товари, які справді купували в одному замовленні, а якщо таких мало — схожі з тієї ж категорії. Лише товари в наявності; вироби на замовлення не пропонуються. Показується каруселлю карток товарів — кожен покупець додає в кошик окремо, без загальної суми.</p></div><label class="switch" title="Показувати на сайті"><input type="checkbox" name="fOn" ${f.on?"checked":""}><span></span></label></div>
+  <div class="form mktgrid"><div><label>Скільки товарів у каруселі</label><select class="field" name="fMax">${[4,8,12].map(n=>`<option value="${n}" ${(+f.max>=4?+f.max:12)===n?"selected":""}>до ${n}</option>`).join("")}</select></div></div>
  </section>
  <div class="acts"><button class="btn primary">Зберегти</button><span class="help" style="margin:0">Зміни з'являються на сайті одразу після збереження.</span></div>
  </form>`},

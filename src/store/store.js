@@ -199,12 +199,14 @@ const FBT={data:null,async load(){if(this.data)return this.data;try{const{data,e
 async function fbtFill(id){const box=$("#fbt"),cfg=mktCfg().fbt,p=prod(id);if(!box||!cfg.on||!p||p.stock<=0)return;
  const ok=x=>x&&x.active&&x.id!==p.id&&x.stock>0&&!leadOf(x),co=(((sb?await FBT.load():{})||{})[id]||[]).map(prod).filter(ok),c=catOf(p.cat),par=c&&catParent(c),rk=x=>(x.featured?2:0)+((rating(x.id)||{}).avg||0)/5;
  const sim=visible().filter(x=>ok(x)&&x.cat===p.cat).sort((a,b)=>rk(b)-rk(a)).concat(visible().filter(x=>ok(x)&&par&&catParent(catOf(x.cat))===par&&x.cat!==p.cat).sort((a,b)=>rk(b)-rk(a)));
- const L=[...new Set([...co,...sim])].slice(0,Math.max(1,Math.min(3,+cfg.max||2)));if(!L.length||!$("#fbt"))return;
- const all=[p,...L],opt=x=>optList(x).length>0;
- box.innerHTML=`<h2 id="fbtH">Frequently bought together</h2><div class="fbtrow"><div class="fbtimgs">${all.map((x,i)=>`${i?'<span class="fbtplus" aria-hidden="true">+</span>':""}<a href="#/product/${x.id}" class="fbtimg" data-fimg="${x.id}" tabindex="-1"><img src="${esc(img0(x))}" alt="" loading="lazy"></a>`).join("")}</div>
- <div class="fbtbuy"><div class="fbttot">Total price: <b id="fbtTot"></b></div><button type="button" class="btn primary" data-act="fbtadd" id="fbtBtn"></button></div></div>
- <ul class="fbtlist">${all.map((x,i)=>`<li><label><input type="checkbox" data-fbt="${x.id}" ${i===0?"checked disabled":opt(x)?"disabled":"checked"}><span>${i===0?"<b>This item:</b> ":""}${i?`<a href="#/product/${x.id}">${esc(x.name)}</a>`:esc(x.name)}</span></label><span class="fbtpr">${i&&opt(x)?`<a class="textlink" href="#/product/${x.id}">Choose options</a>`:money(x.price)}</span></li>`).join("")}</ul>`;
- box.hidden=false;fbtTotal()}
+ /* carousel of products that go with this one: each card has its own add-to-cart, nothing is summed */
+ const L=[...new Set([...co,...sim])].slice(0,+cfg.max>=4?Math.min(12,+cfg.max):12);if(!L.length||!$("#fbt"))return;
+ box.innerHTML=`<div class="fbthead"><h2 id="fbtH">Frequently bought together</h2>${L.length>2?`<div class="fbtnav"><button type="button" class="iconbtn" data-fbtgo="-1" aria-label="Previous products">‹</button><button type="button" class="iconbtn" data-fbtgo="1" aria-label="Next products">›</button></div>`:""}</div>
+ <div class="fbtrail" id="fbtRail" tabindex="0" aria-label="Products that go well with ${esc(p.name)}">${L.map(card).join("")}</div>`;
+ box.hidden=false;fbtNav()}
+function fbtNav(){const r=$("#fbtRail");if(!r)return;const a=r.scrollLeft<=4,b=r.scrollLeft+r.clientWidth>=r.scrollWidth-4;document.querySelectorAll("[data-fbtgo]").forEach(x=>{x.disabled=x.dataset.fbtgo==="-1"?a:b});if(a&&b)document.querySelectorAll(".fbtnav").forEach(n=>n.hidden=true)}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-fbtgo]");if(!b)return;const r=$("#fbtRail");if(r)r.scrollBy({left:(+b.dataset.fbtgo)*r.clientWidth*.9,behavior:"smooth"})});
+document.addEventListener("scroll",e=>{if(e.target&&e.target.id==="fbtRail")fbtNav()},true);
 function fbtTotal(){const box=$("#fbt");if(!box)return;const ids=[...box.querySelectorAll("[data-fbt]:checked")].map(i=>i.dataset.fbt),tot=ids.reduce((s,id,i)=>{const x=prod(id);if(!x)return s;if(i===0&&hasVar(x)){const r=document.querySelector('.opts[data-scope="pdp"]'),pk={};r&&r.querySelectorAll("input:checked").forEach(c=>pk[c.dataset.oname]=c.value);return s+vPrice(x,pk)}return s+(+x.price||0)},0);
  box.querySelectorAll("[data-fimg]").forEach(i=>i.classList.toggle("off",!ids.includes(i.dataset.fimg)));$("#fbtTot").textContent=money(tot);const b=$("#fbtBtn");b.textContent=ids.length===1?"Add to cart":ids.length===box.querySelectorAll("[data-fbt]").length?`Add all ${ids.length} to cart`:`Add ${ids.length} items to cart`}
 function fbtAdd(){const box=$("#fbt");if(!box)return;const ids=[...box.querySelectorAll("[data-fbt]:checked")].map(i=>i.dataset.fbt),main=prod(ids[0]);if(!main)return;
