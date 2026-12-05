@@ -355,3 +355,11 @@ a.monrow:hover .monn b{text-decoration:underline}
 .ntall{display:block;padding:8px 10px;margin:-4px -4px 8px;border-bottom:1px solid var(--line);font-weight:600;color:var(--forest)}
 .dbcard h2 .dblink{margin-left:auto;font-size:13px;font-weight:600;color:var(--forest)}.dbcard h2:has(.dblink){display:flex;align-items:center;gap:8px}
 .dbnt .upd{padding:9px 8px}.dbnt .updic{width:30px;height:30px}.dbnt .updtx b{font-size:13.5px}.dbnt .updtx span{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Авторські роботи: нові дії покупців */
+.artev{background:#fff7f5;border:1px solid #f0d3cd;border-radius:12px;padding:12px 14px;margin-bottom:14px;display:grid;gap:4px}
+.artevh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:4px}
+.artev a{display:flex;gap:10px;align-items:baseline;padding:6px 8px;border-radius:8px;color:inherit}.artev a:hover{background:#fdeae6}
+.artev a span{font-weight:600}.artev a small{color:var(--muted)}.artev a em{margin-left:auto;font-style:normal;color:var(--muted);font-size:12px;white-space:nowrap}
+.artev.one{background:#eef4ec;border-color:#cfe0cb}
+.artnew{color:#b03a2e;font-size:12px;font-weight:700;margin-top:2px;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+tr.artrnew td{background:#fff9f7}
