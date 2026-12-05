@@ -8,6 +8,14 @@
 
 <!-- NEW ENTRIES BELOW -->
 
+## 2026-12-05 — Нова сторінка «Handmade & Custom Art»
+- Під банером: «Explore our collections» — дві великі картки (Custom Paintings, Traditional Weaving / Handwoven Decor) з фото, назвою зі стрілкою, коротким описом і «Explore collection».
+- Смуга переваг: Made by hand · Unique artwork · Custom orders · Creation updates.
+- «Meet the artists»: картки художниць (фото, ім’я, «Painting artist» / «Weaving artist», «Discover the story» → сторінка напряму). Блок з’являється, коли в Seller Central → Авторські роботи → Сторінка і ціни заповнено «Підпис (ім’я художника)» або фото історії.
+- «About Handmade & Custom Art» (опис категорії) і зелений блок-заклик «Have something special in mind?» з кнопками «Request a painting» / «Request a woven piece».
+- Фото колекцій: фото підкатегорії (Seller Central → Категорії) → інакше перша робота з портфоліо цього напряму.
+- Файли: src/store/store.js, src/store/theme.css
+
 ## 2026-12-05 — Чат для покупців: кнопка «збільшити вікно»
 - У шапці чату — кнопка ⤢: вікно чату розширюється приблизно вдвічі (720 px завширшки, майже на всю висоту екрана); повторне натискання ⤡ — повертає звичайний розмір. Вибір запам'ятовується на пристрої.
 - На телефоні чат і так на весь екран — кнопки там немає.
