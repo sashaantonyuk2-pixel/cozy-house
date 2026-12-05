@@ -255,3 +255,8 @@ body.art-mode #promo,body.art-mode #holbar{display:none!important}
 .hsearch input{background:transparent}.hsearch input::placeholder{color:#8f948d}
 .hsearch .hs-go{border-radius:0 7px 7px 0;border-left:1px solid #d8d0bf;width:56px}
 .hsearch:focus-within{border-color:#9aa596;box-shadow:0 0 0 3px #e4d8c573}
+/* service facts: no outer frame, soft warm panel, tighter vertical spacing (05.12) */
+.perks{border:0;border-radius:10px;background:#f6f5f0}
+.perk{padding:12px 12px;gap:2px}.perk i{margin-bottom:2px}
+.perk b{font-size:16px;font-weight:500;color:#2b332d}.perk>span{font-size:14.5px;color:#737a72}
+@media (max-width:860px){.perk{padding:11px 8px}.perk b{font-size:15px}.perk>span{font-size:13.5px}}
