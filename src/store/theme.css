@@ -422,3 +422,4 @@ button.ocmore{cursor:pointer;font-family:inherit}
 a.amhead{display:flex;flex-direction:column;color:inherit;border-radius:10px;margin:-6px -6px 0;padding:6px 10px 10px}
 a.amhead:hover{background:#f4f5f1}a.amhead:hover b{text-decoration:underline;text-underline-offset:3px}
 a.amhead b i{font-style:normal;color:var(--muted);font-weight:500;margin-left:2px}
+.acordno{color:var(--forest);text-decoration:underline;text-underline-offset:3px}.acordno:hover{text-decoration-thickness:2px}
