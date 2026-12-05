@@ -349,3 +349,15 @@ footer .copy{border-top:0;background:linear-gradient(#ffffff17,#ffffff17) top/ca
 .acctside nav.acnav a{font-weight:500;font-size:15.5px}.acctside nav.acnav a.on{font-weight:600;color:#22302a}
 .acnavh{font-family:"Source Sans 3","Segoe UI",Roboto,Arial,sans-serif;font-weight:600}
 .acdot[hidden]{display:none!important}.acnav .acdot{margin-left:auto}
+/* order cards in My orders: compact strip of thumbnails + "+N" + item count (05.12) */
+.octhumbs{display:flex;align-items:center;gap:10px;margin-top:12px;min-width:0}
+.octhumbs>a,.octhumbs>span{flex:none;display:block}
+.octhumbs img{width:64px;height:64px;border-radius:10px;object-fit:cover;background:#efece4;display:block;border:1px solid #ebe7df}
+.octhumbs>a:hover img{border-color:#b9c3ba}
+.ocmore{width:64px;height:64px;border-radius:10px;background:#f3f2ee;border:1px solid #ebe7df;display:flex!important;align-items:center;justify-content:center;font-size:18px;font-weight:600;color:#3d4740}
+.ocmore:hover{background:#eceae4}
+.ocsum{min-width:0;margin-left:6px}.ocsum b{display:block;font-weight:600;font-size:16px;line-height:1.3;overflow:hidden;text-overflow:ellipsis}
+.ocsum span{display:block;color:var(--muted);font-size:14.5px;margin-top:2px}
+.ocsum .ocname{color:inherit}
+.ocbody{align-items:center}.ocacts{align-self:center}
+@media (max-width:600px){.octhumbs{gap:8px;flex-wrap:wrap}.octhumbs img,.ocmore{width:54px;height:54px}.ocsum{flex-basis:100%;margin:4px 0 0}}
