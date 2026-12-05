@@ -46,17 +46,19 @@ const Chat={key:null,msgs:[],last:0,seen:0,isOpen:false,timer:null,busy:false,pe
   const r=await fetch(SB_URL+"/functions/v1/chat-files",{method:"POST",headers:{"Content-Type":"application/json",apikey:SB_KEY},body:JSON.stringify({action:"upload",key:this.key,type,size:blob.size})});const d=await r.json();
   if(!r.ok||!d.path)throw new Error(d.error||"UPLOAD");const{error}=await sb.storage.from("chat-media").uploadToSignedUrl(d.path,d.token,blob,{contentType:type});if(error)throw error;
   return{path:d.path,name:x.file.name.replace(/\.(heic|heif)$/i,type==="image/jpeg"?".jpg":"$&").slice(0,120),type,size:blob.size}},
- email(){return LS.get("chatEmail","")},
+ email(){const me=this.me();return me?me.email:LS.get("chatEmail","")},
+ /* signed-in customer: name and email come from the account — no need to type them */
+ me(){if(typeof user==="undefined"||!user||!user.email)return null;const m=user.user_metadata||{};return{email:user.email,name:String((typeof profile!=="undefined"&&profile&&profile.full_name)||m.full_name||m.name||"").trim().slice(0,80)}},
  welcome(){return `<div class="cmsg them"><div class="cb">Hi there! Questions about a product, shipping or your order? Send us a message and we’ll get back to you.</div></div>`},
  render(){const p=$("#chatPanel");if(!p)return;const st=S.settings,first=!this.msgs.length,logo=($(".brand img")||{}).src||"";
   const nm=LS.get("chatName","")||(typeof profile!=="undefined"&&profile&&profile.full_name)||"",em=this.email()||(typeof user!=="undefined"&&user&&user.email)||"";
   p.innerHTML=`<header class="chead">${logo?`<img src="${esc(logo)}" alt="">`:""}<div><b>${esc(st.name)}</b><small>${st.hours?"We reply "+esc(st.hours):"We usually reply within a few hours"}</small></div>${this.soundBtn()}<button type="button" class="iconbtn" data-chatclose aria-label="Close chat">${X}</button></header>
   <div class="clist" id="chatList" aria-live="polite"></div>
-  <form class="cform" novalidate>${first?`<div class="cfields"><input class="field" name="name" maxlength="80" placeholder="Your name" autocomplete="name" value="${esc(nm)}"><input class="field" name="email" type="email" maxlength="200" placeholder="Email (so we can reply if you leave)" autocomplete="email" value="${esc(em)}"></div>`:""}
+  <form class="cform" novalidate>${first&&!this.me()?`<div class="cfields"><input class="field" name="name" maxlength="80" placeholder="Your name" autocomplete="name" value="${esc(nm)}"><input class="field" name="email" type="email" maxlength="200" placeholder="Email (so we can reply if you leave)" autocomplete="email" value="${esc(em)}"></div>`:""}
   <div class="cpends" id="chatPend" ${this.pend.length?"":"hidden"}>${this.pendHtml()}</div><div class="crow"><label class="cattach" title="Attach photos or PDF"><input type="file" accept="image/*,application/pdf" multiple hidden data-chatfile><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 11-8.5 8.5a5 5 0 0 1-7-7L14 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 7"/></svg><span class="sr-only">Attach photos</span></label><textarea class="field" name="body" rows="1" maxlength="2000" placeholder="Type your message…" aria-label="Message"></textarea><button class="btn primary" aria-label="Send">Send</button></div><div class="cerr" id="chatErr"></div></form>`;
   this.drawList()},
  async send(f){if(this.busy)return;const fd=Object.fromEntries(new FormData(f)),body=String(fd.body||"").trim(),err=$("#chatErr");err.textContent="";
-  if(!body&&!this.pend.length)return;const email=String(fd.email||"").trim(),name=String(fd.name||"").trim();
+  if(!body&&!this.pend.length)return;const me=this.me(),email=me?me.email:String(fd.email||"").trim(),name=me?me.name:String(fd.name||"").trim();
   if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){err.textContent="Please check your email address.";return}
   if(!this.key){this.key=(crypto.randomUUID?crypto.randomUUID():"10000000-1000-4000-8000-100000000000".replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16)));LS.set("chatKey",this.key)}
   this.busy=true;const btn=f.querySelector("button.primary");btn.disabled=true;let files=[];
