@@ -92,6 +92,7 @@ function oDetail(o){const r=MY_RETURNS[o.id],c=o.customer||{},canRet=canReturn(o
  ${canRet||canCancel(o)||again?`<div class="panel odacts">${canRet?`<button class="btn block" data-act="retopen" data-id="${o.id}">↩ Return items</button>`:""}${canCancel(o)?`<button class="btn block" data-act="cancelopen" data-no="${esc(o.order_no)}">✕ Cancel order</button>`:""}${again?`<button class="btn block" data-act="buyagain" data-id="${o.id}">Buy whole order again</button>`:""}
  ${["new","confirmed","shipped"].includes(o.status)?`<p class="small muted" style="margin:0">↩ Returns open once your order is delivered — within ${shipCfg().days} days of delivery.</p>`:""}</div>`:""}</aside></div>
  ${canRet?retForm(o):""}${canCancel(o)?cancelForm(o):""}`}
+const ORD_TABS=[["","All orders",null],["active","Active",["new","confirmed","shipped"]],["delivered","Delivered",["completed"]],["cancelled","Cancelled",["cancelled","returned"]]];
 const ORDER_COLS="id,order_no,status,items,total,subtotal,shipping,tax,tax_rate,created_at,carrier,tracking_number,shipped_at,customer,delivery_eta,delivered_at,payment_status,delay_reason,delayed_at,shipments",ORD_PAGE=10;
 /* period for «My orders»: 30d / 3m (default) / 6m / a year / all / custom (from–to) → [from ISO or null, to ISO or null, label] */
 function ordPeriod(q){const per=q.get("period")||"3m",now=new Date(),ago=d=>new Date(now.getTime()-d*864e5).toISOString();
@@ -118,23 +119,29 @@ async function fillOrders(){const box=$("#acMain");if(!box)return;
   return}
  /* list: one page (10) of the chosen period */
  const[from,to,label]=ordPeriod(q),page=Math.max(1,parseInt(q.get("page"))||1);
- let qq=sb.from("orders").select(ORDER_COLS,{count:"exact"}).order("created_at",{ascending:false}).range((page-1)*ORD_PAGE,page*ORD_PAGE-1);
- if(from)qq=qq.gte("created_at",from);if(to)qq=qq.lt("created_at",to);
- const[{data,error,count},first]=await Promise.all([qq,sb.from("orders").select("created_at").order("created_at",{ascending:true}).limit(1)]);
+ /* status tab (all / active / delivered / cancelled) is filtered in the database; the search (order # or product name) — here, over up to 500 orders of the period */
+ const stf=ORD_TABS.some(x=>x[0]===q.get("st"))?q.get("st")||"":"",srch=(q.get("s")||"").trim().slice(0,80),sl=srch.toLowerCase();
+ let qq=sb.from("orders").select(ORDER_COLS,{count:"exact"}).order("created_at",{ascending:false});qq=srch?qq.limit(500):qq.range((page-1)*ORD_PAGE,page*ORD_PAGE-1);
+ if(from)qq=qq.gte("created_at",from);if(to)qq=qq.lt("created_at",to);if(stf)qq=qq.in("status",ORD_TABS.find(x=>x[0]===stf)[2]);
+ let[{data,error,count},first]=await Promise.all([qq,sb.from("orders").select("created_at").order("created_at",{ascending:true}).limit(1)]);
+ if(!error&&srch){const hit=(data||[]).filter(o=>String(o.order_no||"").toLowerCase().includes(sl.replace(/^#/,""))||(o.items||[]).some(i=>String(i.name||"").toLowerCase().includes(sl)||String(i.sku||"").toLowerCase().includes(sl)));count=hit.length;data=hit.slice((page-1)*ORD_PAGE,page*ORD_PAGE)}
  if(!$("#acMain"))return;
  if(error){box.innerHTML=`<div class="note">${esc(authErr(error))}</div>`;return}
  (data||[]).forEach(o=>MY_ORDERS[o.id]=o);await loadReturns((data||[]).map(o=>o.id));if(!$("#acMain"))return;
- const key=(q.get("period")||"")+"|"+page+"|"+(q.get("from")||"")+"|"+(q.get("to")||""),moved=fillOrders.last!=null&&fillOrders.last!==key;fillOrders.last=key;
+ const key=(q.get("period")||"")+"|"+page+"|"+(q.get("from")||"")+"|"+(q.get("to")||"")+"|"+stf+"|"+srch,moved=fillOrders.last!=null&&fillOrders.last!==key;fillOrders.last=key;
  const total=count||0,pages=Math.max(1,Math.ceil(total/ORD_PAGE)),per=q.get("period")||"3m",y0=new Date().getFullYear(),y1=first.data&&first.data[0]?new Date(first.data[0].created_at).getFullYear():y0;
  const years=[];for(let y=y0;y>=Math.min(y1,y0);y--)years.push(String(y));
  const opts=[["30d","Last 30 days"],["3m","Last 3 months"],["6m","Last 6 months"],...years.map(y=>[y,y]),["all","All time"],["custom","Custom dates…"]];
  const pager=pages>1?`<nav class="opager" aria-label="Order pages">${page>1?`<a class="btn sm" href="${ordLink({page:page-1})}">← Previous</a>`:`<span class="btn sm" aria-disabled="true">← Previous</span>`}
   <span class="opnums">${Array.from({length:pages},(_,i)=>i+1).filter(n=>pages<=7||n===1||n===pages||Math.abs(n-page)<=1).map((n,i,a)=>(i&&n-a[i-1]>1?'<span class="muted">…</span>':"")+(n===page?`<b aria-current="page">${n}</b>`:`<a href="${ordLink({page:n})}">${n}</a>`)).join("")}</span>
   ${page<pages?`<a class="btn sm" href="${ordLink({page:page+1})}">Next →</a>`:`<span class="btn sm" aria-disabled="true">Next →</span>`}</nav>`:"";
- box.innerHTML=`<div class="odhead" style="margin-bottom:6px"><h2 style="margin:0">My orders</h2></div>
- <form class="operiod" data-form="acPeriod"><span><b>${total}</b> order${total===1?"":"s"} placed in</span><select class="field" name="period" aria-label="Period">${opts.map(([v,l])=>`<option value="${v}" ${per===v?"selected":""}>${l}</option>`).join("")}</select>
+ box.innerHTML=`<div class="odhead" style="margin-bottom:14px"><h1 style="margin:0">My orders</h1></div>
+ <form class="osearch" data-form="acOrdSearch" role="search"><input class="field" name="s" type="search" value="${esc(srch)}" placeholder="Search by product or order number" aria-label="Search your orders" maxlength="80"><button class="btn primary" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button></form>
+ <nav class="otabs" aria-label="Order status">${ORD_TABS.map(([v,l])=>`<a class="${stf===v?"on":""}" href="${ordLink({st:v,page:""})}" ${stf===v?'aria-current="page"':""}>${l}</a>`).join("")}</nav>
+ ${srch?`<p class="osfound">Results for “${esc(srch)}” · <a class="textlink" href="${ordLink({s:"",page:""})}">Clear search</a></p>`:""}
+ <form class="operiod" data-form="acPeriod"><span><b>${total}</b> order${total===1?"":"s"}</span><select class="field" name="period" aria-label="Period">${opts.map(([v,l])=>`<option value="${v}" ${per===v?"selected":""}>${l}</option>`).join("")}</select>
   <span class="ocustom" ${per==="custom"?"":"hidden"}><input class="field" type="date" name="from" value="${esc(q.get("from")||"")}" aria-label="From"><span>–</span><input class="field" type="date" name="to" value="${esc(q.get("to")||"")}" aria-label="To"><button class="btn sm primary">Show</button></span></form>
- ${data.length?data.map(oCard).join("")+pager:`<div class="panel"><div class="empty" style="border:0;padding:30px 0"><b>No orders in ${esc(label)}</b>${per==="all"?"Your orders will show up here.":"Try a longer period — older orders are kept in your archive."}<br><br>${per==="all"?`<a class="btn primary" href="#/shop">${t("shopNow")} →</a>`:`<a class="btn" href="${ordLink({period:"all",page:"",from:"",to:""})}">Show all orders</a>`}</div></div>`}`;
+ ${data.length?data.map(oCard).join("")+pager:srch||stf?`<div class="panel"><div class="empty" style="border:0;padding:30px 0"><b>No ${stf&&stf!=="all"?ORD_TABS.find(x=>x[0]===stf)[1].toLowerCase()+" ":""}orders${srch?` matching “${esc(srch)}”`:""} in ${esc(label)}</b>Try another search or a longer period.<br><br><a class="btn" href="${ordLink({s:"",st:"",period:"all",page:"",from:"",to:""})}">Show all orders</a></div></div>`:`<div class="panel"><div class="empty" style="border:0;padding:30px 0"><b>No orders in ${esc(label)}</b>${per==="all"?"Your orders will show up here.":"Try a longer period — older orders are kept in your archive."}<br><br>${per==="all"?`<a class="btn primary" href="#/shop">${t("shopNow")} →</a>`:`<a class="btn" href="${ordLink({period:"all",page:"",from:"",to:""})}">Show all orders</a>`}</div></div>`}`;
  if(moved){const hb=(document.querySelector(".header")||{offsetHeight:0}).offsetHeight;window.scrollTo({top:Math.max(0,box.getBoundingClientRect().top+scrollY-hb-12),behavior:"smooth"})}}
 async function submitReturn(f){const msg=f.querySelector(".retmsg"),err=h=>{msg.innerHTML=`<div class="note">${h}</div>`};msg.innerHTML="";
  const idx=[...f.querySelectorAll("[name=ri]:checked")].map(x=>+x.value);if(!idx.length)return err("Please choose the item(s) you’d like to return.");

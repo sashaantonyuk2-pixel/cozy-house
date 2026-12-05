@@ -57,6 +57,7 @@ async function deleteAccount(f){const msg=f.querySelector(".delmsg"),btn=f.query
  try{await sb.auth.signOut({scope:"local"})}catch(e){}
  user=null;profile=null;favs=[];LS.set("favs",favs);LS.set("buyer",{});badges();acctBadge();toast("Your account has been deleted");location.hash="#/"}
 async function acSubmit(k,f){
+ if(k==="acOrdSearch"){location.hash=ordLink({s:f.s.value.trim().slice(0,80),page:""});return}
  if(k==="acPeriod"){const per=f.period.value;if(per==="custom"){if(!f.from.value&&!f.to.value){f.from.focus();return}if(f.from.value&&f.to.value&&f.from.value>f.to.value){const x=f.from.value;f.from.value=f.to.value;f.to.value=x}location.hash=ordLink({period:"custom",from:f.from.value,to:f.to.value,page:""});return}location.hash=ordLink({period:per,page:"",from:"",to:""});return}
  if(k==="acPassword")return changePassword(f);
  if(k==="acAddr")return Addr.save(f);
