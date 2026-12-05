@@ -295,3 +295,11 @@ footer .copy{color:#93a58f;font-size:13px;padding-top:18px}
  footer .copy{padding-top:20px;gap:14px}}
 footer .copy{border-top:0;background:linear-gradient(#ffffff17,#ffffff17) top/calc(100% - 48px) 1px no-repeat}
 @media (max-width:600px){footer .copy{background-size:calc(100% - 32px) 1px}}
+/* card cart button states (05.12): white — normal, beige — hover, green with a check — in the cart */
+.addbtn .addok{display:none}
+.addbtn:hover:not(:disabled),.addbtn:focus-visible{background:var(--sand);border-color:var(--sand2);color:var(--forest)}
+.addbtn.in{background:var(--forest);border-color:var(--forest);color:#fff}
+.addbtn.in svg:not(.addok){display:none}.addbtn.in .addok{display:block}
+.addbtn.in:hover{background:#243b2f;border-color:#243b2f;color:#fff}
+.addbtn.pop{animation:addpop .32s ease}@keyframes addpop{0%{transform:scale(.86)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.addbtn.pop{animation:none}}

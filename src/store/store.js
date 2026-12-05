@@ -29,7 +29,10 @@ const coTotal=()=>coLines().reduce((s,l)=>s+l.pr*l.qty,0);
 function startBuyNow(id,q,opt){const p=prod(id),sk=vStock(p,opt);if(!p||sk<=0)return toast("No more in stock");Trk.cart(id,q);buyNow={id,qty:Math.max(1,Math.min(sk,q||1)),...(opt?{opt}:{})};LS.set("buynow",buyNow);closeLayers(true);location.hash="#/checkout?buy=1"}
 const lImg=l=>{const i=vImg(l.p,l.opt);return i!=null?l.p.images[i]:img0(l.p)};
 function cartTotal(){return cartLines().reduce((s,l)=>s+l.pr*l.qty,0)}
-function setCart(c){cart=c;LS.set("cart",cart);badges()}
+function setCart(c){cart=c;LS.set("cart",cart);badges();addSync()}
+/* card cart buttons: white = normal, beige = hover, green with a check = this product is in the cart */
+const inCart=id=>cart.some(l=>l.id===id&&l.qty>0);
+function addSync(){document.querySelectorAll(".addbtn[data-id]").forEach(b=>{const on=inCart(b.dataset.id);if(on&&!b.classList.contains("in")){b.classList.add("pop");setTimeout(()=>b.classList.remove("pop"),400)}b.classList.toggle("in",on);b.setAttribute("aria-label",on?"In cart — add one more":t("addToCart"));b.title=on?"In cart":t("addToCart")})}
 function addToCart(id,q=1,opt=null){const p=prod(id);if(!p||p.stock<=0)return;
  if(optList(p).length&&!opt){closeLayers(true);location.hash="#/product/"+id;toast("Please choose "+optList(p).map(o=>o.name.toLowerCase()).join(" and "));return}
  Trk.cart(id,q);
@@ -366,7 +369,7 @@ function card(p){
  <div class="phw"><a class="ph" href="#/product/${p.id}"><img src="${esc(img0(p))}" alt="${esc(p.name)}" loading="lazy">${p.images&&p.images[1]?`<img class="alt" src="${esc(p.images[1])}" alt="" loading="lazy" aria-hidden="true">`:""}${p.images&&p.images.length>1?`<span class="nphotos" aria-label="${p.images.length} photos">${p.images.length} photos</span>`:""}</a><button class="qvbtn" data-act="qv" data-id="${p.id}">${t("quickView")}</button></div>
  <div class="body"><span class="catname">${esc(c?c.name:"")}</span><h3><a href="#/product/${p.id}">${esc(p.name)}</a></h3>${(()=>{const r=rating(p.id);return r?`<div class="crate">${stars(r.avg)}<span>(${r.n})</span></div>`:""})()}
  ${leadOf(p)?`<div class="cmto">Made to order · ${leadTxt(leadOf(p))}</div>`:""}<div class="bottom"><div><span class="price ${p.oldPrice>p.price?"sale":""}">${money(p.price)}</span>${p.oldPrice>p.price?`<span class="old">${money(p.oldPrice)}</span>`:""}</div>
- <button class="addbtn" data-act="add" data-id="${p.id}" ${st==="out"?"disabled":""} aria-label="${t("addToCart")}">${ICON.bag}</button></div></div></article>`}
+ <button class="addbtn ${inCart(p.id)?"in":""}" data-act="add" data-id="${p.id}" ${st==="out"?"disabled":""} aria-label="${inCart(p.id)?"In cart — add one more":t("addToCart")}" title="${inCart(p.id)?"In cart":t("addToCart")}">${ICON.bag}<svg class="addok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button></div></div></article>`}
 function viewHome(){
  const st=S.settings,vis=visible();
  let feat=vis.filter(p=>p.featured);if(feat.length<4)feat=feat.concat(vis.filter(p=>!p.featured)).slice(0,4);
