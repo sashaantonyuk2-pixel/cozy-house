@@ -5,7 +5,7 @@ function viewAccount(parts){
  const a=viewAuth(sub);if(a)return a;
  if(sub==="invoice"){setTimeout(()=>fillInvoice(parts[2]),0);return `<div class="shell section invpage"><div id="invBox"><p class="muted">Loading invoice…</p></div></div>`}
  const el=`<div class="shell section"><div class="acct"><div class="acctside"><div class="authicon">${ICON.user}</div><b id="acName">${esc((user.user_metadata&&user.user_metadata.full_name)||"")}</b><span class="muted small">${esc(user.email)}</span>
-  <h2 class="acnavh">My account</h2><nav class="acnav">${AC_NAV.map(([k,l,ic])=>`<a href="#/account${k?"/"+k:""}" class="${sub===k?"on":""}" ${sub===k?'aria-current="page"':""}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg><span>${l}</span>${k==="art"?`<span class="acdot" data-artun hidden></span>`:""}</a>`).join("")}</nav><button class="btn block" data-act="signout">Sign out</button></div>
+  <h2 class="acnavh">My account</h2><nav class="acnav">${AC_NAV.map(([k,l,ic])=>`<a href="#/account${k?"/"+k:""}" class="${sub===k?"on":""}" ${sub===k?'aria-current="page"':""}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg><span>${l}</span>${k==="art"?`<span class="acdot" data-artun hidden></span>`:k==="notifications"?`<span class="acbadge" data-notun hidden></span>`:""}</a>`).join("")}</nav><button class="btn block" data-act="signout">Sign out</button></div>
   <div id="acMain"><p class="muted">Loading…</p></div></div></div>`;
  setTimeout(()=>{({orders:fillOrders,art:fillMyArt,addresses:()=>Addr.fill(),returns:fillReturns,wishlist:fillWish,messages:fillMsgs,notifications:fillNotif}[sub]||fillProfile)();ArtUnread.check(true)},0);
  return el}
@@ -93,7 +93,7 @@ async function fillMyArt(){const box=$("#acMain");if(!box)return;
 /* a dot on the account button when the shop has written about a custom request */
 const ArtUnread={at:0,n:0,async check(force){if(!sb||typeof user==="undefined"||!user){this.show(0);return}if(!force&&Date.now()-this.at<120000)return this.show(this.n);this.at=Date.now();
   try{const{data}=await sb.rpc("my_art_requests");this.n=(Array.isArray(data)?data:[]).reduce((a,r)=>a+(+r.unread||0),0)}catch(e){}this.show(this.n)},
- show(n){document.querySelectorAll("[data-artun]").forEach(x=>{x.hidden=!n;x.textContent=n||""});const b=$("#acctBtn");if(b){let d=b.querySelector(".acnew");if(n&&!d){d=document.createElement("span");d.className="acnew";d.setAttribute("aria-hidden","true");b.appendChild(d)}if(!n&&d)d.remove();b.title=n?`${n} new ${n===1?"message":"messages"} about your custom art`:""}}};
+ show(n){document.querySelectorAll("[data-artun]").forEach(x=>{x.hidden=!n;x.textContent=n||""});const art=n;n=n+(typeof NotifUnread!=="undefined"?NotifUnread.n:0);const b=$("#acctBtn");if(b){let d=b.querySelector(".acnew");if(n&&!d){d=document.createElement("span");d.className="acnew";d.setAttribute("aria-hidden","true");b.appendChild(d)}if(!n&&d)d.remove();b.title=n?(art?`${art} new ${art===1?"message":"messages"} about your custom art`:`${n} new ${n===1?"update":"updates"}`):""}}};
 /* the account menu / button also shows new messages about custom requests */
 {const f=acctBadge;acctBadge=function(){f();ArtUnread.check()}}
 
@@ -179,7 +179,11 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 async function fillNotif(){const box=$("#acMain");if(!box)return;
  const{data}=await sb.from("profiles").select("marketing_opt_in").eq("id",user.id).maybeSingle();if(!$("#acMain"))return;
  const on=!!(data&&data.marketing_opt_in),snd=typeof Beep!=="undefined"&&Beep.on();
- box.innerHTML=acHead("Notifications","Choose what we send you.")+`<form class="panel acnotif" data-form="acNotif">
+ const N=await sb.from("customer_notifications").select("id,kind,title,body,link,created_at,read_at").order("created_at",{ascending:false}).limit(50);if(!$("#acMain"))return;
+ const L=N.data||[],un=L.filter(x=>!x.read_at).length;
+ box.innerHTML=acHead("Notifications","Updates about your orders, returns and custom art.")+`<div class="panel acfeed"><div class="acfeedhead"><h2>Updates${un?` <span class="acbadge">${un}</span>`:""}</h2>${un?`<button type="button" class="linkbtn textlink" data-notall>Mark all as read</button>`:""}</div>
+ ${L.length?L.map(x=>`<a class="acnote ${x.read_at?"":"unread"}" href="${esc(x.link||"#/account")}" data-notid="${x.id}"><span class="acnic k-${esc(x.kind)}" aria-hidden="true">${NOTIF_IC[x.kind]||NOTIF_IC.order}</span><span class="acntx"><b>${esc(x.title)}</b>${x.body?`<span>${esc(x.body)}</span>`:""}<small>${notifAgo(x.created_at)}</small></span>${x.read_at?"":`<i class="acndot" aria-label="Unread"></i>`}</a>`).join(""):`<p class="muted" style="margin:0">No updates yet. We’ll let you know here when your order status changes or there’s news about your custom art.</p>`}</div>
+ <form class="panel acnotif" data-form="acNotif"><h2 style="margin:0">Email preferences</h2>
  <label class="acsw"><input type="checkbox" checked disabled><span><b>Order and delivery updates</b><small>Order confirmation, shipping and tracking details by email to ${esc(user.email)}. These are always on so you never miss your order.</small></span></label>
  <label class="acsw"><input type="checkbox" name="promo" ${on?"checked":""}><span><b>Offers and new arrivals</b><small>Occasional emails about new collections and special offers. Unsubscribe any time.</small></span></label>
  <label class="acsw"><input type="checkbox" name="snd" ${snd?"checked":""}><span><b>Sound for chat replies</b><small>Play a soft sound when we reply in the chat (on this device).</small></span></label>
@@ -203,3 +207,18 @@ async function changeEmail(f){const em=String(f.email.value||"").trim().toLowerC
  if(em===String(user.email||"").toLowerCase()){box.innerHTML=`<div class="note">That’s already your email.</div>`;return}
  btn.disabled=true;const{error}=await sb.auth.updateUser({email:em},{emailRedirectTo:SITE_URL+"#/account"});btn.disabled=false;
  box.innerHTML=error?`<div class="note">${esc(authErr(error))}</div>`:`<div class="note ok">Check ${esc(em)} — we’ve sent a link to confirm your new email. Until then, keep using ${esc(user.email)}.</div>`}
+
+/* ===== in-site notifications for customers: order status, returns, custom art (written by database triggers) ===== */
+const NOTIF_IC={order:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg>',
+ refund:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>',
+ return:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>',
+ art:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="m3.5 16 5-5 4 4 3-3 5 5"/><circle cx="15.5" cy="9" r="1.5"/></svg>'};
+function notifAgo(t){const m=Math.round((Date.now()-Date.parse(t))/60000);if(m<1)return"Just now";if(m<60)return m+" min ago";const h=Math.round(m/60);if(h<24)return h+" h ago";const d=Math.round(h/24);return d<7?d+(d===1?" day ago":" days ago"):fmtDate(t)}
+const NotifUnread={n:0,at:0,async check(force){if(!sb||typeof user==="undefined"||!user){this.n=0;this.show();return}if(!force&&Date.now()-this.at<60000)return this.show();this.at=Date.now();
+  try{const{count,error}=await sb.from("customer_notifications").select("id",{count:"exact",head:true}).is("read_at",null);if(!error)this.n=count||0}catch(e){}this.show()},
+ show(){document.querySelectorAll("[data-notun]").forEach(x=>{x.hidden=!this.n;x.textContent=this.n>99?"99+":this.n||""});if(typeof ArtUnread!=="undefined")ArtUnread.show(ArtUnread.n)}};
+{const f=acctBadge;acctBadge=function(){f();NotifUnread.check()}}
+setInterval(()=>{if(!document.hidden)NotifUnread.check()},90000);
+document.addEventListener("click",async e=>{const a=e.target.closest&&e.target.closest("[data-notid],[data-notall]");if(!a||!sb)return;
+ if(a.hasAttribute("data-notall")){a.disabled=true;await sb.rpc("notif_mark_read",{p_id:null});NotifUnread.n=0;NotifUnread.show();if(location.hash.startsWith("#/account/notifications"))fillNotif();return}
+ if(a.classList.contains("unread")){a.classList.remove("unread");const d=a.querySelector(".acndot");d&&d.remove();NotifUnread.n=Math.max(0,NotifUnread.n-1);NotifUnread.show();sb.rpc("notif_mark_read",{p_id:+a.dataset.notid}).then(()=>{})}});

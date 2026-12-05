@@ -384,3 +384,16 @@ button.ocmore{cursor:pointer;font-family:inherit}
 .acsrow b{display:block;font-size:16px;font-weight:600}.acsrow .muted{display:block;font-size:14.5px;margin-top:2px}
 .acsec .pwpanel{border:0;padding:0;margin:0;background:none}
 .acsec #pwForm{padding-bottom:16px}
+/* customer notifications feed (05.12) */
+.acbadge{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--forest);color:#fff;font-size:12px;font-weight:700;vertical-align:2px}
+.acbadge[hidden]{display:none!important}.acnav .acbadge{margin-left:auto}
+.acfeedhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px}.acfeedhead h2{margin:0}
+.acnote{display:flex;gap:14px;align-items:flex-start;padding:14px 10px;border-radius:12px;color:inherit;position:relative}
+.acnote+.acnote{border-top:1px solid var(--line);border-radius:0}
+.acnote:hover{background:#f7f7f3}
+.acnote.unread{background:#f2f5ef}.acnote.unread b{font-weight:700}
+.acnic{width:38px;height:38px;border-radius:50%;background:#eef1ea;color:var(--forest);display:flex;align-items:center;justify-content:center;flex:none}.acnic svg{width:19px;height:19px}
+.acnic.k-art{background:#f5ede3;color:#8a5a2b}.acnic.k-refund,.acnic.k-return{background:#eef0f5;color:#3d4f73}
+.acntx{min-width:0;flex:1}.acntx b{display:block;font-weight:600}.acntx span{display:block;color:#4f5a52;font-size:14.5px;margin-top:2px}.acntx small{display:block;color:var(--muted);font-size:13px;margin-top:4px}
+.acndot{width:9px;height:9px;border-radius:50%;background:var(--forest);flex:none;margin-top:8px}
+.acnotif h2+.acsw{margin-top:4px}
