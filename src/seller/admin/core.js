@@ -208,7 +208,7 @@ submit(k,f){
  if(k==="ordbar"){const fr=f.from.value,to=f.to.value;if(!fr&&!to)return toast("Вкажіть дати");location.hash=this.ordHref({period:"custom",from:fr&&to&&fr>to?to:fr,to:fr&&to&&fr>to?fr:to,page:""});return}
  if(k==="attrsave")return this.attrSubmit(f);
  if(k==="teaminv")return this.teamInvite(f);
- if(k==="catmeta"){const c=catOf(f.id.value);if(!c)return;if(f.subtitle)c.subtitle=f.subtitle.value.trim().slice(0,160);c.desc=f.desc.value.trim().slice(0,700);this.catMetaOpen.delete(c.id);save();render();toast("Збережено ✓");return}
+ if(k==="catmeta"){const c=catOf(f.id.value);if(!c)return;if(f.subtitle)c.subtitle=f.subtitle.value.trim().slice(0,160);c.desc=f.desc.value.trim().slice(0,700);if(FILTERS().length)this.catFiltSave(c,[...f.querySelectorAll("[name=flt]:checked")].map(x=>x.value));this.catMetaOpen.delete(c.id);save();render();toast("Збережено ✓");return}
  if(k==="catadd"){const n=f.name.value.trim().slice(0,80);if(!n)return;const par=f.parent&&catOf(f.parent.value)&&!catParent(catOf(f.parent.value))?f.parent.value:"";let id=translit(n)||uid();if(catOf(id))id+="-"+uid().slice(0,3);S.categories.push({id,name:n,image:"",parent:par});save();chrome();render();toast(par?"Підкатегорію додано":"Категорію додано");return}
  if(k==="settings"){const fd=new FormData(f),NUM={shipStandard:15,shipExpress:25,returnDays:14},R={};let bad="";
   String(fd.get("taxRatesText")||"").split(/[\n;]+/).map(x=>x.trim()).filter(Boolean).forEach(x=>{const m=x.toUpperCase().match(/^([A-Z]{2})\s*[=:\s]\s*(\d+(?:[.,]\d+)?)\s*%?$/);const r=m&&+m[2].replace(",",".");if(!m||r>20)bad=bad||x;else R[m[1]]=r});

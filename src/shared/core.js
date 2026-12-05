@@ -36,7 +36,8 @@ const inCat=(p,id)=>!id||p.cat===id||((catOf(p.cat)||{}).parent===id&&!!id);
 /* product characteristics (S.settings.filters): {id,name,values:[{v,c?}],cats:[category ids, empty = all],filter:false to hide from the shop filters}
    product.attrs = {filterId:[values]} */
 const FILTERS=()=>Array.isArray(S.settings.filters)?S.settings.filters:[];
-const filtFor=catId=>{const c=catOf(catId),ids=c?[c.id,c.parent].filter(Boolean):[];return FILTERS().filter(f=>!f.cats||!f.cats.length||f.cats.some(x=>ids.includes(x)))};
+/* characteristics (filters) of a category: assigned to all categories, to it or to its parent — minus the ones switched off for it (f.off) */
+const filtFor=catId=>{const c=catOf(catId),ids=c?[c.id,c.parent].filter(Boolean):[];return FILTERS().filter(f=>(!f.cats||!f.cats.length||f.cats.some(x=>ids.includes(x)))&&!(f.off||[]).includes(catId))};
 const pAttr=(p,fid)=>p&&p.attrs&&Array.isArray(p.attrs[fid])?p.attrs[fid]:[];
 const swColor=c=>/^#[0-9a-f]{3,8}$/i.test(c||"")||/^conic-gradient\([#0-9a-f,\s]+\)$/i.test(c||"")?c:"";
 const swatch=(f,v)=>{const x=(f.values||[]).find(o=>o.v===v),c=x&&swColor(x.c);return c?`<span class="swatch" style="background:${c}"></span>`:""};

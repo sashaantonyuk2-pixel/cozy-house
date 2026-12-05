@@ -374,3 +374,4 @@ tr.artrnew td{background:#fff9f7}
 .ntit b{display:block;font-size:13.5px;font-weight:600}.ntit span{display:block;font-size:12.5px;color:var(--muted)}.ntit em{display:block;font-style:normal;font-size:11.5px;color:var(--muted);margin-top:2px}
 .ntit.act{background:#fbeeee}.ntit.act:hover{background:#f8e3e1}.ntit.act span{color:#a2372f}
 .ntsetl{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:4px 0 6px}
+.cmflt{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 14px;margin-bottom:4px}
