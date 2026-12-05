@@ -423,3 +423,9 @@ a.amhead{display:flex;flex-direction:column;color:inherit;border-radius:10px;mar
 a.amhead:hover{background:#f4f5f1}a.amhead:hover b{text-decoration:underline;text-underline-offset:3px}
 a.amhead b i{font-style:normal;color:var(--muted);font-weight:500;margin-left:2px}
 .acordno{color:var(--forest);text-decoration:underline;text-underline-offset:3px}.acordno:hover{text-decoration-thickness:2px}
+/* chat: bigger window */
+@media (min-width:601px){.chatpanel.big{width:min(720px,calc(100vw - 40px));height:min(860px,calc(100vh - 150px))}
+ .chatpanel.big .cmsg .cb{max-width:520px}}
+.chatpanel{transition:width .2s ease,height .2s ease}
+@media (max-width:600px){.cbig{display:none}}
+@media (prefers-reduced-motion:reduce){.chatpanel{transition:none}}
