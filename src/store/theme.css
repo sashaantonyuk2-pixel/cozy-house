@@ -418,3 +418,7 @@ button.ocmore{cursor:pointer;font-family:inherit}
 .fbtrail::-webkit-scrollbar{display:none}.fbtrail>*{scroll-snap-align:start;min-width:0}
 @media (max-width:860px){.fbtrail{grid-auto-columns:calc((100% - 2*14px)/3);gap:14px}}
 @media (max-width:600px){.fbtrail{grid-auto-columns:46%;gap:12px}.fbtnav{display:none}}
+/* account menu: the name opens the account */
+a.amhead{display:flex;flex-direction:column;color:inherit;border-radius:10px;margin:-6px -6px 0;padding:6px 10px 10px}
+a.amhead:hover{background:#f4f5f1}a.amhead:hover b{text-decoration:underline;text-underline-offset:3px}
+a.amhead b i{font-style:normal;color:var(--muted);font-weight:500;margin-left:2px}
