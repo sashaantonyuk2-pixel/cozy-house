@@ -234,3 +234,5 @@ body.art-mode #promo,body.art-mode #holbar{display:none!important}
 .subcard{flex:0 1 190px;min-width:0}
 .subcard b{font-size:14.5px;padding:12px 10px 2px}.subcard small{padding-bottom:13px}
 @media (max-width:600px){.subgrid{gap:10px;margin-top:18px}.subcard{flex:0 1 calc(50% - 5px)}.subcard b{font-size:13.5px;padding:10px 8px 2px}}
+.catpop{padding-top:34px}.catpop .section-head h2{font-size:26px}
+@media (max-width:600px){.catpop{padding-top:26px}.catpop .section-head .textlink{display:none}.catpop .section-head h2{font-size:22px}}

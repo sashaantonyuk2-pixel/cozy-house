@@ -422,6 +422,13 @@ function viewShop(q){
  if(madeList)return `<div class="page-head"><div class="shell"><div class="crumbs"><a href="#/">${t("home")}</a> / <a href="#/shop">${t("shop")}</a> / ${esc(c.name)}</div><h1>${title}</h1><p>Made to order</p></div></div>${madeList}`;
  /* top-level category with subcategories: picture cards of the subcategories above the products */
  const subCards=c&&!par&&!raw&&subs.length?`<div class="shell"><nav class="subgrid" aria-label="${esc(c.name)}: subcategories">${subs.map(x=>{const n=catCount(x.id),art=artOfCat(x.id);return `<a class="cat subcard" href="${art?"#/"+ART_K[art].path:link({cat:x.id})}"><div class="ph"><img src="${esc(catImg(x))}" alt="" loading="lazy"></div><b>${esc(x.name)}</b><small>${art&&!n?"Made to order":nItems(n)}</small></a>`}).join("")}</nav></div>`:"";
+ /* category landing: subcategory cards + a few popular items + "View all"; any filter, sort or ?all=1 opens the full list */
+ const landing=subCards&&!q.get("all")&&!q.get("sort")&&active.length===1&&list.length>0;
+ if(landing){const pop=list.slice(0,8);
+  return `<div class="page-head"><div class="shell"><div class="crumbs"><a href="#/">${t("home")}</a> / <a href="#/shop">${t("shop")}</a> / ${esc(c.name)}</div><h1>${title}</h1><p>${nItems(list.length)}</p></div></div>${subCards}
+  <section class="shell section catpop"><div class="section-head"><h2>Popular in ${esc(c.name)}</h2>${list.length>pop.length?`<a class="textlink" href="${link({all:"1"})}">View all ${list.length} →</a>`:""}</div>
+  <div class="grid">${pop.map(card).join("")}</div>
+  <div class="more"><a class="btn" href="${link({all:"1"})}">View all ${nItems(list.length)} in ${esc(c.name)}</a></div></section>`}
  return `<div class="page-head"><div class="shell"><div class="crumbs"><a href="#/">${t("home")}</a> / <a href="#/shop">${t("shop")}</a>${par?` / <a href="${link({cat:par.id})}">${esc(par.name)}</a>`:""}${c?" / "+esc(c.name):""}</div><h1>${title}</h1><p>${nItems(list.length)}${raw&&c?` ${t("inCat")} ${esc(c.name)}`:""}</p>
  ${subs.length&&!subCards?`<nav class="subchips" aria-label="${esc(topC.name)}: subcategories"><a class="subchip ${cat===topC.id?"on":""}" href="${link({cat:topC.id})}">All</a>${subs.map(x=>{const n=catCount(x.id);const art=artOfCat(x.id);return `<a class="subchip ${cat===x.id?"on":""} ${n||art?"":"dim"}" href="${art?"#/"+ART_K[art].path:link({cat:x.id})}">${esc(x.name)}${art&&!n?"":` <small>${n}</small>`}</a>`}).join("")}</nav>`:""}</div></div>${subCards}
  <div class="shell shoplayout"><aside class="filters" id="filters" aria-label="${t("filters")}"><div class="fhead"><h3>${t("filters")}</h3><button class="iconbtn mob" data-act="closeall" aria-label="${t("close")}">${X}</button></div>
