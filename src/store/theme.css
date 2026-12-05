@@ -260,3 +260,6 @@ body.art-mode #promo,body.art-mode #holbar{display:none!important}
 .perk{padding:12px 12px;gap:2px}.perk i{margin-bottom:2px}
 .perk b{font-size:16px;font-weight:500;color:#2b332d}.perk>span{font-size:14.5px;color:#737a72}
 @media (max-width:860px){.perk{padding:11px 8px}.perk b{font-size:15px}.perk>span{font-size:13.5px}}
+/* subcategory dropdowns in the top menu: light transparency (96%) with a soft blur behind (05.12) */
+.navdrop{background:rgba(255,255,255,.96);-webkit-backdrop-filter:blur(10px) saturate(1.1);backdrop-filter:blur(10px) saturate(1.1)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.navdrop{background:#fff}}
