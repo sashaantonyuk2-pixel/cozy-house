@@ -273,7 +273,7 @@ const PZoom={Z:2.3,lens:null,pane:null,img:null,
  start(img){const pdp=img.closest(".pdp"),car=img.closest(".car");if(!pdp||!car)return false;this.img=img;
   if(!this.lens){this.lens=document.createElement("div");this.lens.className="zlens";this.pane=document.createElement("div");this.pane.className="zpane";this.pane.setAttribute("aria-hidden","true")}
   car.appendChild(this.lens);pdp.appendChild(this.pane);
-  const ir=img.getBoundingClientRect(),pr=pdp.getBoundingClientRect(),gr=img.closest(".gallery").getBoundingClientRect(),left=gr.right-pr.left+24,bb=pdp.querySelector(".buybox"),br=bb&&bb.getBoundingClientRect(),lim=br&&br.left>gr.right+260?br.left-14:pr.right,w=Math.min(lim-pr.left-left,ir.width*1.15),h=ir.height;
+  const ir=img.getBoundingClientRect(),pr=pdp.getBoundingClientRect(),gr=img.closest(".gallery").getBoundingClientRect(),left=gr.right-pr.left+20,/* the zoom window may cover the buy box (like Amazon) — bigger view */w=Math.min(pr.right-pr.left-left,ir.width*1.45),h=Math.min(ir.height*1.45,w*ir.height/ir.width,innerHeight-Math.max(ir.top,90)-16);
   if(w<240)return false;
   Object.assign(this.pane.style,{left:left+"px",top:(ir.top-pr.top)+"px",width:w+"px",height:h+"px",backgroundImage:`url("${String(img.currentSrc||img.src).replace(/"/g,"%22")}")`,backgroundSize:`${ir.width*this.Z}px ${ir.height*this.Z}px`});
   Object.assign(this.lens.style,{width:Math.min(ir.width,w/this.Z)+"px",height:Math.min(ir.height,h/this.Z)+"px"});
