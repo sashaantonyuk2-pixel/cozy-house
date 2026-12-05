@@ -194,7 +194,9 @@ async function fillNotif(){const box=$("#acMain");if(!box)return;
  <label class="acsw"><input type="checkbox" checked disabled><span><b>Order and delivery updates</b><small>Order confirmation, shipping and tracking details by email to ${esc(user.email)}. These are always on so you never miss your order.</small></span></label>
  <label class="acsw"><input type="checkbox" name="promo" ${on?"checked":""}><span><b>Offers and new arrivals</b><small>Occasional emails about new collections and special offers. Unsubscribe any time.</small></span></label>
  <label class="acsw"><input type="checkbox" name="snd" ${snd?"checked":""}><span><b>Sound for chat replies</b><small>Play a soft sound when we reply in the chat (on this device).</small></span></label>
- <div><button class="btn primary">Save preferences</button></div></form>`}
+ <div><button class="btn primary">Save preferences</button></div></form>`;
+ /* everything listed here is now seen: counters go away (the highlight stays on this visit) */
+ if(un){NotifUnread.n=0;NotifUnread.ord=0;NotifUnread.ret=0;NotifUnread.art=0;NotifUnread.show();sb.rpc("notif_mark_read",{p_id:null}).then(()=>{})}}
 async function saveNotif(f){const b=f.querySelector("button.primary");b.disabled=true;LS.set("sndOn",!!f.snd.checked);
  const on=!!f.promo.checked,{error}=await sb.from("profiles").upsert({id:user.id,marketing_opt_in:on,marketing_opt_at:on?new Date().toISOString():null});b.disabled=false;
  toast(error?"Couldn’t save. Please try again.":"Preferences saved ✓")}

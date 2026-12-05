@@ -119,6 +119,8 @@ async function fillOrders(){const box=$("#acMain");if(!box)return;
   if(act==="return"||act==="cancel"){const f=act==="return"?$(`[data-form="retreq"][data-id="${o.id}"]`):$(`[data-form="cancelord"][data-no="${o.order_no}"]`);if(f){f.hidden=false;setTimeout(()=>{f.scrollIntoView({block:"center"});const x=f.querySelector("input,select");x&&x.focus({preventScroll:true})},60)}}
   else if(act==="review"){const it=$(".oditems");it&&setTimeout(()=>it.scrollIntoView({block:"start"}),60)}
   return}
+ /* the customer is looking at their orders: order and refund updates are seen */
+ if(typeof NotifUnread!=="undefined"&&NotifUnread.ord){NotifUnread.n=Math.max(0,NotifUnread.n-NotifUnread.ord);NotifUnread.ord=0;NotifUnread.show();Promise.all(["order","refund"].map(k=>sb.rpc("notif_mark_read_by",{p_kind:k}))).then(()=>NotifUnread.check(true))}
  /* list: one page (10) of the chosen period */
  const[from,to,label]=ordPeriod(q),page=Math.max(1,parseInt(q.get("page"))||1);
  /* status tab (all / active / delivered / cancelled) is filtered in the database; the search (order # or product name) — here, over up to 500 orders of the period */
