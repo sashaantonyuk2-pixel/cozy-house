@@ -5,9 +5,9 @@ function viewAccount(parts){
  const a=viewAuth(sub);if(a)return a;
  if(sub==="invoice"){setTimeout(()=>fillInvoice(parts[2]),0);return `<div class="shell section invpage"><div id="invBox"><p class="muted">Loading invoice…</p></div></div>`}
  const el=`<div class="shell section"><div class="acct"><div class="acctside"><div class="authicon">${ICON.user}</div><b id="acName">${esc((user.user_metadata&&user.user_metadata.full_name)||"")}</b><span class="muted small">${esc(user.email)}</span>
-  <h2 class="acnavh">My account</h2><nav class="acnav">${AC_NAV.map(([k,l,ic])=>`<a href="#/account${k?"/"+k:""}" class="${sub===k?"on":""}" ${sub===k?'aria-current="page"':""}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg><span>${l}</span>${k==="art"?`<span class="acbadge" data-artneed hidden></span>`:k==="orders"?`<span class="acbadge" data-ordun hidden></span>`:k==="returns"?`<span class="acbadge" data-retun hidden></span>`:k==="notifications"?`<span class="acbadge" data-notun hidden></span>`:""}</a>`).join("")}</nav><button class="btn block" data-act="signout">Sign out</button></div>
+  <h2 class="acnavh">My account</h2><nav class="acnav">${AC_NAV.map(([k,l,ic])=>`<a href="#/account${k?"/"+k:""}" class="${(sub||"orders")===k?"on":""}" ${(sub||"orders")===k?'aria-current="page"':""}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg><span>${l}</span>${k==="art"?`<span class="acbadge" data-artneed hidden></span>`:k==="orders"?`<span class="acbadge" data-ordun hidden></span>`:k==="returns"?`<span class="acbadge" data-retun hidden></span>`:k==="notifications"?`<span class="acbadge" data-notun hidden></span>`:""}</a>`).join("")}</nav><button class="btn block" data-act="signout">Sign out</button></div>
   <div id="acMain"><p class="muted">Loading…</p></div></div></div>`;
- setTimeout(()=>{({orders:fillOrders,art:fillMyArt,addresses:()=>Addr.fill(),returns:fillReturns,wishlist:fillWish,messages:fillMsgs,notifications:fillNotif}[sub]||fillProfile)();ArtUnread.check(true)},0);
+ setTimeout(()=>{({"":fillOrders,profile:fillProfile,orders:fillOrders,art:fillMyArt,addresses:()=>Addr.fill(),returns:fillReturns,wishlist:fillWish,messages:fillMsgs,notifications:fillNotif}[sub]||fillProfile)();ArtUnread.check(true)},0);
  return el}
 /* signed in with email + password (not only Google / Facebook) */
 function hasPw(){const u=user||{};return (u.identities||[]).some(i=>i.provider==="email")||((u.app_metadata||{}).providers||[]).includes("email")}
@@ -141,14 +141,14 @@ const Addr={list:null,
   await sb.from("customer_addresses").insert({name:fd.name,address:fd.address,address2:fd.address2||null,city:fd.city,state:fd.state,zip:fd.zip,phone:fd.phone||null,...(L.length?{}:{is_default:true})});this.list=null}catch(e){}}};
 
 /* ===== My account: menu and the sections Returns & refunds, Wishlist, Messages, Notifications ===== */
-const AC_NAV=[["","Profile",'<circle cx="12" cy="8" r="3.6"/><path d="M5 20c.9-3.6 3.7-5.5 7-5.5s6.1 1.9 7 5.5"/>'],
- ["orders","My orders",'<path d="M12 3 4 7.5v9L12 21l8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/>'],
+const AC_NAV=[ ["orders","My orders",'<path d="M12 3 4 7.5v9L12 21l8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/>'],
  ["returns","Returns & refunds",'<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>'],
  ["addresses","Shipping addresses",'<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'],
  ["art","Custom art",'<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.7 1.7-1.7H16a5 5 0 0 0 5-5C21 6.4 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="14.5" cy="7" r="1"/>'],
  ["wishlist","Wishlist",'<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.5 2.4C19.5 15.4 12 20 12 20z"/>'],
  ["messages","Messages",'<path d="M20 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 20 12z"/>'],
- ["notifications","Notifications",'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>']];
+ ["notifications","Notifications",'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>'],
+ ["profile","Profile",'<circle cx="12" cy="8" r="3.6"/><path d="M5 20c.9-3.6 3.7-5.5 7-5.5s6.1 1.9 7 5.5"/>']];
 const acHead=(h,sub)=>`<h1 style="margin-top:0">${h}</h1>${sub?`<p class="muted" style="margin-top:-6px">${sub}</p>`:""}`;
 /* Returns & refunds: the customer's return requests (with status) and orders that were refunded */
 async function fillReturns(){const box=$("#acMain");if(!box)return;if(NotifUnread.ret){NotifUnread.n-=NotifUnread.ret;NotifUnread.ret=0;NotifUnread.show();sb.rpc("notif_mark_read_by",{p_kind:"return"}).then(()=>{})}
@@ -205,7 +205,7 @@ document.addEventListener("click",async e=>{const t=e.target.closest&&e.target.c
 async function changeEmail(f){const em=String(f.email.value||"").trim().toLowerCase(),box=f.querySelector(".emmsg"),btn=f.querySelector("button.primary");
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){box.innerHTML=`<div class="note">Please enter a valid email, e.g. name@example.com</div>`;f.email.focus();return}
  if(em===String(user.email||"").toLowerCase()){box.innerHTML=`<div class="note">That’s already your email.</div>`;return}
- btn.disabled=true;const{error}=await sb.auth.updateUser({email:em},{emailRedirectTo:SITE_URL+"#/account"});btn.disabled=false;
+ btn.disabled=true;const{error}=await sb.auth.updateUser({email:em},{emailRedirectTo:SITE_URL+"#/account/profile"});btn.disabled=false;
  box.innerHTML=error?`<div class="note">${esc(authErr(error))}</div>`:`<div class="note ok">Check ${esc(em)} — we’ve sent a link to confirm your new email. Until then, keep using ${esc(user.email)}.</div>`}
 
 /* ===== in-site notifications for customers: order status, returns, custom art (written by database triggers) ===== */
