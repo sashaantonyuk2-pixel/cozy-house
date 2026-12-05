@@ -361,3 +361,14 @@ footer .copy{border-top:0;background:linear-gradient(#ffffff17,#ffffff17) top/ca
 .ocsum .ocname{color:inherit}
 .ocbody{align-items:center}.ocacts{align-self:center}
 @media (max-width:600px){.octhumbs{gap:8px;flex-wrap:wrap}.octhumbs img,.ocmore{width:54px;height:54px}.ocsum{flex-basis:100%;margin:4px 0 0}}
+/* «Show products» in order cards (05.12) */
+.ocshow{background:none;border:0;padding:0;margin-top:4px;color:var(--forest);font:inherit;font-size:15px;display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.ocshow:hover span{text-decoration:underline;text-underline-offset:3px}
+.ocshow i{width:7px;height:7px;border-right:1.6px solid;border-bottom:1.6px solid;transform:translateY(-2px) rotate(45deg);transition:transform .15s}
+.ocshow[aria-expanded="true"] i{transform:translateY(1px) rotate(-135deg)}
+button.ocmore{cursor:pointer;font-family:inherit}
+.octhumbs img{border-radius:14px}
+.oclist{margin-top:14px;border-top:1px solid var(--line);padding-top:6px;display:grid;gap:2px}
+.ocli{display:flex;gap:12px;align-items:center;padding:8px 0}.ocli img{width:48px;height:48px;border-radius:10px;object-fit:cover;background:#efece4;display:block}
+.ocli .ocname{display:block;font-weight:500;color:var(--ink)}.ocli .muted{display:block}
+.ocbody{align-items:start}.ocacts{align-self:start;margin-top:38px}@media (max-width:860px){.ocacts{margin-top:0}}
