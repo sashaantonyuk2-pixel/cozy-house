@@ -263,3 +263,10 @@ body.art-mode #promo,body.art-mode #holbar{display:none!important}
 /* subcategory dropdowns in the top menu: light transparency (96%) with a soft blur behind (05.12) */
 .navdrop{background:rgba(255,255,255,.96);-webkit-backdrop-filter:blur(10px) saturate(1.1);backdrop-filter:blur(10px) saturate(1.1)}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.navdrop{background:#fff}}
+/* logo: line-drawn house (inline SVG, forest lines + warm window) and a clean sans-serif name (05.12) */
+.brand{gap:14px}.brand .logo{width:48px;height:48px;color:#2f4a3c;flex:none;display:block}
+.brand strong{font-family:inherit;font-weight:600;font-size:22px;letter-spacing:-.01em;color:#22302a;line-height:1.15}
+.brand small{font-size:14px;color:#6c736b;margin-top:2px}
+.footlogo .logo{width:46px;height:46px;color:#fff;flex:none}.footlogo,.footlogo span{font-family:"Source Sans 3","Segoe UI",Roboto,Arial,sans-serif!important;font-weight:600;letter-spacing:-.01em}
+@media (max-width:860px){.brand .logo{width:40px;height:40px}.brand strong{font-size:19px}}
+@media (max-width:480px){.brand .logo{width:36px;height:36px}.brand strong{font-size:18px}}
