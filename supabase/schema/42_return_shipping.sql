@@ -38,3 +38,16 @@ begin
 end $$;
 drop trigger if exists return_needs_shipment on public.return_requests;
 create trigger return_needs_shipment before update of status on public.return_requests for each row execute function private.return_needs_shipment();
+
+-- Refund without sending the item back (lost parcel, item not received, not worth shipping back): the seller sets
+-- no_return = true; then the customer needs no tracking / label and the return can go straight to «refunded».
+alter table public.return_requests add column if not exists no_return boolean default false not null;
+create or replace function private.return_needs_shipment() returns trigger
+ language plpgsql security definer set search_path to '' as $$
+begin
+  if new.status in ('received', 'refunded') and old.status = 'approved' and new.user_id is not null
+     and new.return_shipped_at is null and not coalesce(new.no_return, false) then
+    raise exception 'RETURN_NOT_SHIPPED' using hint = 'The customer has to add the tracking number or a photo of the label first.';
+  end if;
+  return new;
+end $$;

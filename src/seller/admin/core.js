@@ -148,6 +148,7 @@ click(a,el,e){const id=el.dataset.id;const need=()=>{if(!this.sel.size){toast("�
  moveStorage:()=>Admin.moveToStorage(el),
  supNewInline:()=>{e.preventDefault();Admin.supNewInline()},
  supDel:()=>Admin.supplierDelete(id),
+ retNoRet:async()=>{if(!confirm("Повернути кошти без повернення товару?\n\nНапр., посилку втрачено, покупець не отримав товар або товар не варто відправляти назад. Покупцю не потрібно буде вказувати трек-номер."))return;el.disabled=true;const{error}=await sb.from("return_requests").update({no_return:true}).eq("id",+id);if(error){el.disabled=false;return toast("⚠︎ "+error.message)}toast("Готово ✓ — можна повертати кошти без повернення товару");Admin.retRefresh?Admin.retRefresh():render()},
  retSet:()=>Admin.retSet(id,el.dataset.v,el),
  reloadReturns:()=>Admin.fillReturns(...(q=>[q.get("status")||"all",Math.max(1,parseInt(q.get("page"))||1)])(new URLSearchParams(location.hash.split("?")[1]||""))),
  custExport:()=>Admin.custExport(),

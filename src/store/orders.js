@@ -30,6 +30,7 @@ function retStatus(r){const free=r.free_return,note=r.seller_note?`<br><span cla
  const M={requested:`↩ Return requested on ${fmtDate(r.created_at)}. We’ll review it and reply by email within 48 hours.`,
   approved:`✓ Return approved. ${free?"We’ll email you a prepaid return label — return shipping is free.":"Please ship the item(s) to the address in our email. Return shipping is paid by you."} Pack the items in their original packaging.`,
   rejected:`Your return request was declined.`,received:`We’ve received your return. Your refund is being processed.`,refunded:`Your refund has been issued. It can take 5–10 business days to appear.`};
+ if(r.status==="approved"&&r.no_return)return `<div class="retstat r-approved">✓ Return approved — you don’t need to send anything back. Your refund is being processed and you’ll see it here once it’s issued.${note}</div>`;
  const shipped=r.return_shipped_at?`<div class="retshipped">📦 You sent the return on ${fmtDate(r.return_shipped_at)}${r.return_tracking?` · ${esc(r.return_carrier||"")} <b>${esc(r.return_tracking)}</b>`:""}${r.return_label?" · label photo added":""}. ${r.status==="approved"?"We’ll let you know as soon as it arrives.":""}</div>`:"";
  return `<div class="retstat r-${r.status}">${M[r.status]||esc(r.status)}${note}${shipped}</div>${r.status==="approved"&&!r.return_shipped_at&&typeof user!=="undefined"&&user&&r.user_id!==null?retShipForm(r):""}`}
 /* approved return: the customer adds the tracking number and/or a photo of the label */
@@ -123,7 +124,7 @@ function ordPeriod(q){const per=q.get("period")||"3m",now=new Date(),ago=d=>new 
   return[ok(f)?new Date(f+"T00:00:00").toISOString():null,ok(t)?new Date(new Date(t+"T00:00:00").getTime()+864e5).toISOString():null,ok(f)||ok(t)?`${ok(f)?fmtDate(f+"T12:00:00"):"…"} – ${ok(t)?fmtDate(t+"T12:00:00"):"today"}`:"all time"]}
  return[ago(91),null,"the last 3 months"]}
 const ordLink=o=>{const q=new URLSearchParams((location.hash.split("?")[1])||"");Object.entries(o).forEach(([k,v])=>v===""||v==null?q.delete(k):q.set(k,v));const s=q.toString();return "#/account/orders"+(s?"?"+s:"")};
-async function loadReturns(ids){MY_RETURNS={};if(!ids.length)return;const{data}=await sb.from("return_requests").select("id,order_id,user_id,status,reason,free_return,created_at,seller_note,return_carrier,return_tracking,return_label,return_shipped_at").in("order_id",ids).order("created_at",{ascending:false});
+async function loadReturns(ids){MY_RETURNS={};if(!ids.length)return;const{data}=await sb.from("return_requests").select("id,order_id,user_id,status,reason,free_return,created_at,seller_note,return_carrier,return_tracking,return_label,return_shipped_at,no_return").in("order_id",ids).order("created_at",{ascending:false});
  (data||[]).forEach(r=>{if(!MY_RETURNS[r.order_id]||MY_RETURNS[r.order_id].status==="rejected")MY_RETURNS[r.order_id]=r})}
 async function fillOrders(){const box=$("#acMain");if(!box)return;
  const h=location.hash.slice(1).split("?"),no=decodeURIComponent((h[0].split("/")[3])||""),q=new URLSearchParams(h[1]||""),act=q.get("act");
