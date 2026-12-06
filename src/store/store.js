@@ -760,6 +760,7 @@ async function sendContact(f){
 /* ===== router ===== */
 let lastPath="";
 function render(){
+ if(location.hash&&!location.hash.startsWith("#/")){/* Facebook login appends #_=_ — not a route */history.replaceState(null,"",location.pathname+location.search+(LS.get("afterLogin","")||"#/"))}
  const h=location.hash.slice(1)||"/";const[path,qs]=h.split("?");const q=new URLSearchParams(qs||"");const parts=path.split("/").filter(Boolean);
  if(parts[0]==="shop"&&!q.get("q")&&!q.get("all")){const ak=Object.keys(ART_K).find(k=>ART_K[k].cat===q.get("cat"));if(ak&&Paint.on(ak)){location.replace("#/"+ART_K[ak].path);return}}
  document.body.classList.toggle("invoice-mode",path.startsWith("/account/invoice"));document.body.classList.toggle("art-mode",Object.values(ART_K).some(k=>k.path===parts[0]));/* custom art ships from abroad: no shop-wide shipping bars there */markNav(path);hsClose();hsSync(path,q);let html;
