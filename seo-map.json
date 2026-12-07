@@ -1,5 +1,6 @@
 {
  "c": {
+  "12": "12",
   "decor": "garden-and-outdoor",
   "handmade-custom-art": "handmade-and-custom-art",
   "lighting": "home-and-kitchen",
@@ -7,6 +8,7 @@
  },
  "files": [
   "about/index.html",
+  "c/12/index.html",
   "c/garden-and-outdoor/index.html",
   "c/handmade-and-custom-art/index.html",
   "c/home-and-kitchen/index.html",
@@ -15,6 +17,7 @@
   "delivery/index.html",
   "faq/index.html",
   "handwoven/index.html",
+  "p/12/index.html",
   "p/amber-table-lamp/index.html",
   "p/boucle-throw-pillow-18x18/index.html",
   "p/ceramic-planter-with-plant/index.html",
@@ -30,6 +33,7 @@
  ],
  "old": {},
  "p": {
+  "2bw4gax": "12",
   "p1": "terra-ceramic-vase",
   "p2": "amber-table-lamp",
   "p3": "sage-cotton-throw-50x67",
