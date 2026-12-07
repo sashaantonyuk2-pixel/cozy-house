@@ -4322,9 +4322,9 @@ settings(tab){tab=tab||"content";const s=S.settings;const f=(k,l,o={})=>`<div cl
  <div style="margin-top:10px"><input type="hidden" name="paymentsOn" value=""><label class="check"><input type="checkbox" name="paymentsOn" value="1" id="payOn" ${s.paymentsOn===true||s.paymentsOn==="1"||s.paymentsOn==="true"?"checked":""} disabled> Приймати оплату карткою на сайті — замовлення створюється лише після оплати</label></div>
  <details class="small" style="margin-top:10px"><summary>Як підключити</summary><ol style="margin:8px 0 0;padding-left:18px;line-height:1.7">
  <li>Створіть акаунт на <a class="textlink" href="https://dashboard.stripe.com/register" target="_blank" rel="noopener">stripe.com</a> (на бізнес, США).</li>
- <li>Stripe → Developers → API keys → скопіюйте <b>Secret key</b> (спершу тестовий <code>sk_test_…</code>).</li>
+ <li>Stripe → Developers → API keys → <b>Create secret key</b> → «Building your own integration» → «Full access — except sensitive operations». Ключ починається з <code>rk_test_…</code> (або <code>sk_test_…</code>).</li>
  <li>Stripe → Developers → Webhooks → Add endpoint: <code>${esc(SB_URL)}/functions/v1/payments-webhook</code>, події: <i>checkout.session.completed, checkout.session.async_payment_succeeded, checkout.session.expired, charge.refunded</i>. Скопіюйте <b>Signing secret</b> (<code>whsec_…</code>).</li>
- <li>Supabase → Edge Functions → Secrets: додайте <code>STRIPE_SECRET_KEY</code> і <code>STRIPE_WEBHOOK_SECRET</code>. Ключі ніде більше не вводьте й нікому не надсилайте.</li>
+ <li>Supabase → Edge Functions → Secrets: <code>STRIPE_SECRET_KEY</code> = ключ <code>rk_…</code>/<code>sk_…</code>, <code>STRIPE_WEBHOOK_SECRET</code> = <code>whsec_…</code>. Ключі ніде більше не вводьте й нікому не надсилайте.</li>
  <li>Оновіть цю сторінку, увімкніть галочку вище й натисніть «Зберегти налаштування». Спершу перевірте тестовою карткою 4242 4242 4242 4242.</li></ol></details></details>
  <details class="panel setsec" id="set-shop"><summary><span class="setttl">Магазин</span><span class="setsum">${esc([s.name,s.tagline].filter(Boolean).join(" · "))}</span></summary><div class="form">${f("name","Назва магазину")}${f("tagline","Підзаголовок")}${f("currency","Символ валюти",{ph:"₴ або $"})}
  <div><label>Позиція валюти</label><select class="field" name="currencyPos"><option value="after" ${s.currencyPos!=="before"?"selected":""}>Після суми: 890 ₴</option><option value="before" ${s.currencyPos==="before"?"selected":""}>Перед сумою: $890</option></select></div>
@@ -4414,8 +4414,9 @@ async payStatus(){const el=$("#payState"),cb=$("#payOn");if(!el)return;let d={};
  try{const r=await fetch(SB_URL+"/functions/v1/payments-status?ping=1",{headers:{apikey:SB_KEY}});d=await r.json()}catch(e){}
  if(!$("#payState"))return;
  const sm=$("#paySum");if(sm)sm.textContent=!d.configured?"не підключено":d.on?"● увімкнено":"ключі додано, вимкнено";
- if(!d.configured){el.innerHTML="○ Не підключено: ключі Stripe ще не додано (інструкція нижче). Поки що покупці оформлюють замовлення без оплати, як зараз.";if(cb){cb.disabled=!cb.checked}return}
- if(cb)cb.disabled=false;el.innerHTML=d.on?"● Увімкнено: покупці оплачують карткою на сторінці Stripe, замовлення створюється після оплати.":"● Ключі додано, але оплату вимкнено — увімкніть галочку й збережіть."},
+ const whk=d.webhook===false?" <b>Також бракує</b> <code>STRIPE_WEBHOOK_SECRET</code> (<code>whsec_…</code>) — без нього оплачені замовлення не з’являтимуться.":"";
+ if(!d.configured){el.innerHTML=(d.key&&d.key!=="missing"?`⚠︎ У секреті <code>STRIPE_SECRET_KEY</code> не той ключ: ${/whs/.test(d.key)?"там <code>whsec_…</code> — це секрет webhook, він має бути в <code>STRIPE_WEBHOOK_SECRET</code>":"формат не схожий на ключ Stripe"}. Потрібен ключ <code>sk_test_…</code> або <code>rk_test_…</code> (Stripe → Developers → API keys).`:"○ Не підключено: ключі Stripe ще не додано (інструкція нижче). Поки що покупці оформлюють замовлення без оплати, як зараз.")+whk;if(cb){cb.disabled=!cb.checked}return}
+ if(cb)cb.disabled=false;el.innerHTML=(d.on?"● Увімкнено: покупці оплачують карткою на сторінці Stripe, замовлення створюється після оплати.":"● Ключі додано, але оплату вимкнено — увімкніть галочку й збережіть.")+(String(d.key||"").includes("_test_")?" <b>Тестовий режим</b> — гроші не списуються, оплачуйте карткою 4242 4242 4242 4242.":"")+whk},
 });
 /* settings: quick links open a section; «Розгорнути все / Згорнути все»; a field with an error opens its section */
 document.addEventListener("click",e=>{const g=e.target.closest&&e.target.closest("[data-setgo]");if(g){e.preventDefault();const d=document.getElementById(g.dataset.setgo);if(d){d.open=true;d.scrollIntoView({behavior:"smooth",block:"start"})}return}

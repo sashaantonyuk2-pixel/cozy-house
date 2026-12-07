@@ -11,8 +11,9 @@ export const CORS = {
 export const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 
-export const env = (k: string) => Deno.env.get(k) ?? "";
-export const stripeReady = () => env("STRIPE_SECRET_KEY").startsWith("sk_");
+export const env = (k: string) => (Deno.env.get(k) ?? "").trim();
+// sk_… = standard secret key, rk_… = restricted key (e.g. «Full access — except sensitive operations»); both work
+export const stripeReady = () => /^(sk|rk)_(test|live)_/.test(env("STRIPE_SECRET_KEY"));
 export const admin = (): SupabaseClient =>
   createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"), { auth: { persistSession: false } });
 
