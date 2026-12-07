@@ -6,6 +6,7 @@ This script reads the live catalog from Supabase (public data only, publishable 
   c/<slug>/index.html   — one page per category that has products
   paintings/, handwoven/, about/, contacts/, delivery/, returns/, faq/, privacy/, terms/  — fixed pages
   sitemap.xml           — every page above (submit it in Google Search Console)
+  feed.xml              — product catalog for Instagram/Facebook (Meta Commerce Manager) and TikTok
   seo-map.json          — product/category id → slug; a renamed product keeps its old address as a redirect
 Each page carries its own content for search engines and social previews; for visitors the app opens straight away on the
 same item (the address becomes the usual …/#/product/<id>). Asset files no longer referenced by index.html are removed.
@@ -277,6 +278,47 @@ sm = ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemap
       ''.join('  <url><loc>%s</loc>%s</url>\n' % (esc(u), '<lastmod>%s</lastmod>' % d if d else '') for u, d in sitemap) + '</urlset>\n')
 if not os.path.exists('sitemap.xml') or open('sitemap.xml', encoding='utf-8').read() != sm:
     open('sitemap.xml', 'w', encoding='utf-8').write(sm); changed += 1
+# product catalog for Instagram / Facebook (Meta Commerce Manager) and TikTok catalogs — Google Merchant RSS format,
+# id = product id (the same id the Meta / TikTok pixels send), link = the product's own page
+def cat_path(p):
+    c = C.get(p.get('category_id'))
+    if not c:
+        return ''
+    par = C.get(c.get('parent_id'))
+    return ' > '.join(x['name'] for x in ([par] if par else []) + [c])
+_twin = {}
+def feed_img(u):
+    """Meta catalogs reject WebP: use the JPEG twin Seller Central stores next to each WebP photo, when it exists."""
+    if not re.search(r'\.webp(\?.*)?$', u):
+        return u
+    j = re.sub(r'\.webp(\?.*)?$', '.jpg', u)
+    if j not in _twin:
+        try:
+            with urllib.request.urlopen(urllib.request.Request(j, method='HEAD'), timeout=20) as r:
+                _twin[j] = r.status == 200
+        except Exception:
+            _twin[j] = False
+    return j if _twin[j] else u
+items = []
+for p in prods:
+    imgs = [feed_img(u) for u in (p.get('images') or []) if str(u).startswith('http')]
+    if not imgs:
+        continue   # catalogs reject items without a photo
+    price, old = float(p['price']), float(p['old_price']) if p.get('old_price') else 0
+    desc = clip(plain(p.get('description') or p.get('short_description') or p['name']), 4900)
+    tag = lambda k, v: '<g:%s>%s</g:%s>' % (k, esc(v), k)
+    items.append('<item>' + ''.join([
+        tag('id', p['id']), tag('title', clip(p['name'], 150)), tag('description', desc), tag('link', url_p(p)),
+        tag('image_link', imgs[0]), ''.join(tag('additional_image_link', u) for u in imgs[1:10]),
+        tag('availability', 'in stock' if (p.get('stock') or 0) > 0 else 'out of stock'), tag('condition', 'new'),
+        tag('price', '%.2f USD' % (old if old > price else price)), tag('sale_price', '%.2f USD' % price) if old > price else '',
+        tag('brand', p.get('brand') or NAME), tag('mpn', p['sku']) if p.get('sku') else '', tag('identifier_exists', 'no'),
+        tag('product_type', cat_path(p)) if cat_path(p) else '']) + '</item>')
+feed = ('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0"><channel>'
+        '<title>%s</title><link>%s</link><description>%s product catalog</description>\n%s\n</channel></rss>\n'
+        % (esc(NAME), esc(SITE), esc(NAME), '\n'.join(items)))
+if not os.path.exists('feed.xml') or open('feed.xml', encoding='utf-8').read() != feed:
+    open('feed.xml', 'w', encoding='utf-8').write(feed); changed += 1
 M['files'] = sorted(files)
 open('seo-map.json', 'w', encoding='utf-8').write(json.dumps(M, ensure_ascii=False, indent=1, sort_keys=True) + '\n')
 # assets of older builds: removed a day after a newer build replaced them (a browser may still hold an old index.html

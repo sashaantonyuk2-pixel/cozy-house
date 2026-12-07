@@ -92,7 +92,10 @@ async upload(dataUrl,prefix){
  const blob=await (await fetch(dataUrl)).blob();const ext=blob.type==="image/png"?"png":blob.type==="image/webp"?"webp":"jpg";
  const path=`${prefix}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.${ext}`;
  const{error}=await sb.storage.from("product-images").upload(path,blob,{contentType:blob.type||"image/jpeg",cacheControl:"31536000",upsert:false});
- if(error)throw error;return sb.storage.from("product-images").getPublicUrl(path).data.publicUrl},
+ if(error)throw error;
+ /* product photos are WebP; Instagram/Facebook (Meta) catalogs take only JPEG/PNG → a JPEG twin next to it (feed.xml uses it) */
+ if(ext==="webp"&&/^products\//.test(prefix))try{const j=await jpegOf(blob);if(j)await sb.storage.from("product-images").upload(path.replace(/\.webp$/,".jpg"),j,{contentType:"image/jpeg",cacheControl:"31536000",upsert:true})}catch(e){}
+ return sb.storage.from("product-images").getPublicUrl(path).data.publicUrl},
 setName(k){const e=document.querySelector(`form[data-form="settings"] [name="${CSS.escape(k)}"]`),l=e&&e.closest("div")&&e.closest("div").querySelector("label");return l?l.textContent.trim():{filters:"характеристики товарів",heroImage:"фото банера",heroImageMobile:"фото банера для телефону",seoTitle:"SEO-заголовок головної",seoDescription:"SEO-опис головної"}[k]||k},
 /* only the changed keys go to the server; a key changed elsewhere meanwhile comes back in «conflicts» and the person decides */
 async saveSettings(now,was,snap){const ch={};new Set([...Object.keys(now),...Object.keys(was)]).forEach(k=>{if(JSON.stringify(now[k])!==JSON.stringify(was[k]))ch[k]=now[k]===undefined?null:now[k]});

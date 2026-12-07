@@ -79,6 +79,7 @@ Google не бачить адрес з `#` як окремих сторінок.
 | Аналітика, фінанси | `#/admin/analytics` | `analytics.js`, `finance.js` |
 | Маркетинг та SEO | `#/admin/marketing` | `marketing.js`, `seo.js`, `search.js` |
 | Налаштування (у т.ч. «Режим розробки»), шаблони листів, команда | `#/admin/settings` | `settings.js`, `templates.js`, `team.js` |
+| Інтеграції: Telegram, Stripe, Instagram, Threads, Facebook, TikTok… | `#/admin/settings/integrations`, `…/integrations/<назва>` | `settings.js` (пікселі на сайті — `store/track.js` → `Px`) |
 | Моніторинг системи | `#/admin/monitor` | `monitor.js`, `system.js` |
 | Журнал дій | `#/admin/settings/log` | `settings.js` |
 
@@ -90,6 +91,7 @@ Google не бачить адрес з `#` як окремих сторінок.
 | `seller/index.html` | Seller Central (зібраний) | `src/build.py` |
 | `p/`, `c/`, `paintings/`, `handwoven/`, `about/`, `contacts/`, `delivery/`, `returns/`, `faq/`, `privacy/`, `terms/` | окремі сторінки для Google | бот (`seo.py`) |
 | `sitemap.xml` | список усіх сторінок для Google Search Console | бот (`seo.py`) |
+| `feed.xml` | каталог товарів для Instagram/Facebook (Meta Commerce Manager) і TikTok | бот (`seo.py`) |
 | `seo-map.json` | товар/категорія → адреса; старі адреси перейменованих товарів | бот (`seo.py`) |
 | `404.html` | сторінка «не знайдено» → переадресація в магазин | вручну |
 | `images/`, `art/` | демо-фото і зразки робіт | вручну |

@@ -31,6 +31,14 @@ const catOf=id=>S.categories.find(c=>c.id===id);
 /* «Сайт у розробці» (Seller Central → Налаштування): banner + no orders / art requests, except test e-mails (devTesters) */
 const devOn=()=>{const v=S.settings&&S.settings.devMode;return v===true||v==="1"||v==="true"};
 const devTester=e=>!!e&&String((S.settings||{}).devTesters||"").toLowerCase().split(/[\s,;]+/).filter(Boolean).includes(String(e).trim().toLowerCase());
+/* social profiles (Seller Central → Інтеграції): a handle (@shop) or a full link → a safe https link, or "" */
+const SOC=[["instagram","Instagram"],["threads","Threads"],["facebook","Facebook"],["tiktok","TikTok"]];
+const SOC_HOST={instagram:/(^|\.)instagram\.com$/,threads:/(^|\.)threads\.(net|com)$/,facebook:/(^|\.)(facebook|fb)\.com$/,tiktok:/(^|\.)tiktok\.com$/};
+function socialUrl(k,v){v=String(v||"").trim();if(!v)return "";
+ if(/^https?:\/\//i.test(v)){try{const u=new URL(v);return u.protocol==="https:"&&SOC_HOST[k]&&SOC_HOST[k].test(u.hostname)?u.href:""}catch(e){return ""}}
+ const h=v.replace(/^@/,"").replace(/^(www\.)?[a-z.]+\.(com|net)\//i,"").replace(/^@/,"").split(/[/?#\s]/)[0];if(!/^[\w.\-]{1,60}$/.test(h))return "";
+ return {instagram:"https://www.instagram.com/"+h+"/",threads:"https://www.threads.net/@"+h,facebook:"https://www.facebook.com/"+h,tiktok:"https://www.tiktok.com/@"+h}[k]||""}
+const pixelId=k=>{const v=String((S.settings||{})[k]||"").trim();return k==="metaPixel"?(/^\d{8,20}$/.test(v)?v:""):(/^[A-Z0-9]{8,30}$/i.test(v)?v.toUpperCase():"")};
 const DEV_MSG="We’re still setting up our store, so orders aren’t open yet. Feel free to look around — we’ll be launching soon!";
 /* subcategories: two levels only. A category's "parent" is "" for top-level ones */
 const catParent=c=>c&&c.parent&&catOf(c.parent)?catOf(c.parent):null;
