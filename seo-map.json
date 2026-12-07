@@ -1,0 +1,42 @@
+{
+ "c": {
+  "decor": "garden-and-outdoor",
+  "handmade-custom-art": "handmade-and-custom-art",
+  "lighting": "home-and-kitchen",
+  "organisation": "organisation"
+ },
+ "files": [
+  "about/index.html",
+  "c/garden-and-outdoor/index.html",
+  "c/handmade-and-custom-art/index.html",
+  "c/home-and-kitchen/index.html",
+  "c/organisation/index.html",
+  "contacts/index.html",
+  "delivery/index.html",
+  "faq/index.html",
+  "handwoven/index.html",
+  "p/amber-table-lamp/index.html",
+  "p/boucle-throw-pillow-18x18/index.html",
+  "p/ceramic-planter-with-plant/index.html",
+  "p/linen-and-cedar-scented-candle/index.html",
+  "p/morning-handmade-mug-12-oz/index.html",
+  "p/sage-cotton-throw-50x67/index.html",
+  "p/terra-ceramic-vase/index.html",
+  "p/woven-storage-basket/index.html",
+  "paintings/index.html",
+  "privacy/index.html",
+  "returns/index.html",
+  "terms/index.html"
+ ],
+ "old": {},
+ "p": {
+  "p1": "terra-ceramic-vase",
+  "p2": "amber-table-lamp",
+  "p3": "sage-cotton-throw-50x67",
+  "p4": "morning-handmade-mug-12-oz",
+  "p5": "linen-and-cedar-scented-candle",
+  "p6": "ceramic-planter-with-plant",
+  "p7": "boucle-throw-pillow-18x18",
+  "p8": "woven-storage-basket"
+ }
+}
