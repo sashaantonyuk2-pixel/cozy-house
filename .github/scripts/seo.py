@@ -279,8 +279,16 @@ if not os.path.exists('sitemap.xml') or open('sitemap.xml', encoding='utf-8').re
     open('sitemap.xml', 'w', encoding='utf-8').write(sm); changed += 1
 M['files'] = sorted(files)
 open('seo-map.json', 'w', encoding='utf-8').write(json.dumps(M, ensure_ascii=False, indent=1, sort_keys=True) + '\n')
-# assets of older builds: nothing references them any more
+# assets of older builds: removed a day after a newer build replaced them (a browser may still hold an old index.html
+# for a few minutes after an update, and it must still find the files that page asks for)
+import subprocess, time
 for f in os.listdir('assets') if os.path.isdir('assets') else []:
     if f.startswith('store.') and f not in ASSETS:
-        os.remove(os.path.join('assets', f)); changed += 1
+        try:
+            added = int(subprocess.run(['git', 'log', '-1', '--format=%ct', '--', 'assets/' + f], capture_output=True, text=True).stdout.strip() or 0)
+        except Exception:
+            added = 0
+        newest = max([int(subprocess.run(['git', 'log', '-1', '--format=%ct', '--', 'assets/' + a], capture_output=True, text=True).stdout.strip() or 0) for a in ASSETS] or [0])
+        if newest and time.time() - newest > 86400:
+            os.remove(os.path.join('assets', f)); changed += 1
 print('SEO pages: %d products, %d categories, %d fixed; %d files changed' % (len(prods), len(show_cats), len(FIXED) + 2, changed))
