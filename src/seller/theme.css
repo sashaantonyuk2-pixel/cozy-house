@@ -391,3 +391,4 @@ tr.artrnew td{background:#fff9f7}
 
 /* Налаштування → Пошта */
 .mailev{display:grid;gap:10px}.mailev .check{align-items:flex-start;line-height:1.4}
+.anpager{justify-content:space-between;margin:10px 16px 14px;gap:10px 18px}
