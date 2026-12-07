@@ -117,11 +117,11 @@ click(a,el,e){const id=el.dataset.id;const need=()=>{if(!this.sel.size){toast("�
  revset:()=>{const v=el.dataset.v;el.disabled=true;sb.from("reviews").update({status:v}).eq("id",+id).then(({error})=>{if(error){el.disabled=false;return toast("⚠︎ "+error.message)}toast(v==="approved"?"Відгук опубліковано ✓":v==="rejected"?"Відгук відхилено":"Відгук знято з публікації");const st=new URLSearchParams(location.hash.split("?")[1]||"").get("status")||"pending";this.fillRevs(st);this.revBadge()})},
  revdel:()=>{if(!confirm("Видалити відгук назавжди? Це не можна скасувати."))return;sb.from("reviews").delete().eq("id",+id).then(({error})=>{if(error)return toast("⚠︎ "+error.message);toast("Відгук видалено");const st=new URLSearchParams(location.hash.split("?")[1]||"").get("status")||"pending";this.fillRevs(st);this.revBadge()})},
  specdel:()=>{const r=el.closest(".specrow");if($("#specs").children.length>1)r.remove();else r.querySelectorAll("input").forEach(i=>i.value="")},
- catdel:()=>{const c=catOf(id);if(!c)return;const subs=subCats(id),par=catParent(c),n=S.products.filter(p=>p.cat===id).length;
+ catdel:()=>{const c=catOf(id);if(!c)return;const subs=ownSubs(id),par=catParent(c),n=S.products.filter(p=>p.cat===id).length;
   if(subs.length)return alert(`У категорії «${c.name}» є підкатегорії (${subs.length}). Спершу видаліть їх, тоді можна буде видалити саму категорію.`);
   if(!confirm(`Видалити ${par?"підкатегорію":"категорію"} «${c.name}»?`+(n?(par?`\n${n} товарів перейдуть у категорію «${par.name}».`:`\n${n} товарів залишаться без категорії.`):"")))return;
-  S.categories=S.categories.filter(x=>x.id!==id);S.products.forEach(p=>{if(p.cat===id)p.cat=par?par.id:""});save();chrome();render()},
- catmv:()=>{const C=S.categories,c=catOf(id);if(!c)return;const sib=catParent(c)?subCats(c.parent):topCats(),k=sib.indexOf(c),o=sib[k+ +el.dataset.d];if(!o)return;
+  S.categories=S.categories.filter(x=>x.id!==id);S.categories.forEach(x=>{if((x.also||[]).includes(id))x.also=x.also.filter(y=>y!==id)});S.products.forEach(p=>{if(p.cat===id)p.cat=par?par.id:""});save();chrome();render()},
+ catmv:()=>{const C=S.categories,c=catOf(id);if(!c)return;const sib=catParent(c)?ownSubs(c.parent):topCats(),k=sib.indexOf(c),o=sib[k+ +el.dataset.d];if(!o)return;
   const a=C.indexOf(c),b=C.indexOf(o);[C[a],C[b]]=[C[b],C[a]];save();chrome();render()},
  catsub:()=>{const r=$(`tr.catnew[data-p="${id}"]`);if(!r)return;r.hidden=!r.hidden;if(!r.hidden)r.querySelector("input[name=name]").focus()},
  catimgdel:()=>{catOf(id).image="";save();render()},
@@ -209,7 +209,7 @@ submit(k,f){
  if(k==="ordbar"){const fr=f.from.value,to=f.to.value;if(!fr&&!to)return toast("Вкажіть дати");location.hash=this.ordHref({period:"custom",from:fr&&to&&fr>to?to:fr,to:fr&&to&&fr>to?fr:to,page:""});return}
  if(k==="attrsave")return this.attrSubmit(f);
  if(k==="teaminv")return this.teamInvite(f);
- if(k==="catmeta"){const c=catOf(f.id.value);if(!c)return;if(f.subtitle)c.subtitle=f.subtitle.value.trim().slice(0,160);c.desc=f.desc.value.trim().slice(0,700);if(FILTERS().length)this.catFiltSave(c,[...f.querySelectorAll("[name=flt]:checked")].map(x=>x.value));this.catMetaOpen.delete(c.id);save();render();toast("Збережено ✓");return}
+ if(k==="catmeta"){const c=catOf(f.id.value);if(!c)return;if(f.subtitle)c.subtitle=f.subtitle.value.trim().slice(0,160);c.desc=f.desc.value.trim().slice(0,700);if(c.parent&&f.querySelector("[name=also]"))c.also=[...f.querySelectorAll("[name=also]:checked")].map(x=>x.value).filter(x=>x!==c.parent&&catOf(x)&&!catParent(catOf(x)));if(FILTERS().length)this.catFiltSave(c,[...f.querySelectorAll("[name=flt]:checked")].map(x=>x.value));this.catMetaOpen.delete(c.id);save();render();toast("Збережено ✓");return}
  if(k==="catadd"){const n=f.name.value.trim().slice(0,80);if(!n)return;const par=f.parent&&catOf(f.parent.value)&&!catParent(catOf(f.parent.value))?f.parent.value:"";let id=translit(n)||uid();if(catOf(id))id+="-"+uid().slice(0,3);S.categories.push({id,name:n,image:"",parent:par});save();chrome();render();toast(par?"Підкатегорію додано":"Категорію додано");return}
  if(k==="settings"){const fd=new FormData(f),NUM={shipStandard:15,shipExpress:25,returnDays:14},R={};let bad="";
   String(fd.get("taxRatesText")||"").split(/[\n;]+/).map(x=>x.trim()).filter(Boolean).forEach(x=>{const m=x.toUpperCase().match(/^([A-Z]{2})\s*[=:\s]\s*(\d+(?:[.,]\d+)?)\s*%?$/);const r=m&&+m[2].replace(",",".");if(!m||r>20)bad=bad||x;else R[m[1]]=r});

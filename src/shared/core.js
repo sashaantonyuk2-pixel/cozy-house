@@ -24,20 +24,24 @@ const toRow=p=>({attrs:p.attrs&&typeof p.attrs==="object"?p.attrs:{},id:p.id,nam
 async function fetchCatalog(){
  const[c,p,s,rv]=await Promise.all([sb.from("categories").select("*").order("position"),sb.from("products").select("*").order("created_at",{ascending:false}),sb.from("store_settings").select("data").eq("id",1).maybeSingle(),sb.from("reviews").select("id,product_id,name,rating,title,body,verified,created_at").eq("status","approved").order("created_at",{ascending:false}).limit(1000)]);
  const err=c.error||p.error||s.error;if(err)throw err;
- return normalize({version:3,settings:(s.data&&s.data.data)||{},categories:c.data.map(x=>({id:x.id,name:x.name,image:x.image||"",parent:x.parent_id||"",banner:x.banner||"",subtitle:x.subtitle||"",desc:x.description||""})),products:p.data.map(fromRow),reviews:rv&&!rv.error&&Array.isArray(rv.data)?rv.data:[]})}
+ return normalize({version:3,settings:(s.data&&s.data.data)||{},categories:c.data.map(x=>({id:x.id,name:x.name,image:x.image||"",parent:x.parent_id||"",also:Array.isArray(x.also_parents)?x.also_parents:[],banner:x.banner||"",subtitle:x.subtitle||"",desc:x.description||""})),products:p.data.map(fromRow),reviews:rv&&!rv.error&&Array.isArray(rv.data)?rv.data:[]})}
 
 const prod=id=>S.products.find(p=>p.id===id);
 const catOf=id=>S.categories.find(c=>c.id===id);
 /* subcategories: two levels only. A category's "parent" is "" for top-level ones */
 const catParent=c=>c&&c.parent&&catOf(c.parent)?catOf(c.parent):null;
 const topCats=()=>S.categories.filter(c=>!catParent(c));
-const subCats=id=>S.categories.filter(c=>c.parent===id&&id);
-const inCat=(p,id)=>!id||p.cat===id||((catOf(p.cat)||{}).parent===id&&!!id);
+/* a subcategory has one main parent (parent) and can also be shown under other top-level categories (also) */
+const ownSubs=id=>S.categories.filter(c=>c.parent===id&&id);
+const subCats=id=>S.categories.filter(c=>id&&(c.parent===id||(c.also||[]).includes(id)&&catParent(c)));
+/* link to a subcategory as seen from a top category: cross-listed ones carry &in=<top>, so breadcrumbs and the sidebar follow that top */
+const inPar=(x,top)=>top&&x.parent!==top&&(x.also||[]).includes(top)?top:"";
+const inCat=(p,id)=>{if(!id||p.cat===id)return true;const c=catOf(p.cat);return !!c&&(c.parent===id||(c.also||[]).includes(id))};
 /* product characteristics (S.settings.filters): {id,name,values:[{v,c?}],cats:[category ids, empty = all],filter:false to hide from the shop filters}
    product.attrs = {filterId:[values]} */
 const FILTERS=()=>Array.isArray(S.settings.filters)?S.settings.filters:[];
 /* characteristics (filters) of a category: assigned to all categories, to it or to its parent — minus the ones switched off for it (f.off) */
-const filtFor=catId=>{const c=catOf(catId),ids=c?[c.id,c.parent].filter(Boolean):[];return FILTERS().filter(f=>(!f.cats||!f.cats.length||f.cats.some(x=>ids.includes(x)))&&!(f.off||[]).includes(catId))};
+const filtFor=catId=>{const c=catOf(catId),ids=c?[c.id,c.parent,...(c.also||[])].filter(Boolean):[];return FILTERS().filter(f=>(!f.cats||!f.cats.length||f.cats.some(x=>ids.includes(x)))&&!(f.off||[]).includes(catId))};
 const pAttr=(p,fid)=>p&&p.attrs&&Array.isArray(p.attrs[fid])?p.attrs[fid]:[];
 const swColor=c=>/^#[0-9a-f]{3,8}$/i.test(c||"")||/^conic-gradient\([#0-9a-f,\s]+\)$/i.test(c||"")?c:"";
 const swatch=(f,v)=>{const x=(f.values||[]).find(o=>o.v===v),c=x&&swColor(x.c);return c?`<span class="swatch" style="background:${c}"></span>`:""};

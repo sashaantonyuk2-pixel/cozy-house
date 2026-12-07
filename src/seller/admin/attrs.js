@@ -5,7 +5,7 @@ Object.assign(Admin,{
 attrUsage(f,v){return S.products.filter(p=>pAttr(p,f.id).includes(v)).length},
 attrCatsHtml(f,pref){const on=id=>(f.cats||[]).includes(id);
  return `<div class="attrcats"><label class="check small"><input type="checkbox" name="${pref}all" ${!(f.cats||[]).length?"checked":""} data-ach="attrall"> <b>Усі категорії</b></label>
- ${topCats().map(c=>`<label class="check small"><input type="checkbox" name="${pref}cat" value="${c.id}" ${on(c.id)?"checked":""}> ${esc(c.name)}</label>${subCats(c.id).map(s=>`<label class="check small attrsub"><input type="checkbox" name="${pref}cat" value="${s.id}" ${on(s.id)?"checked":""}> └ ${esc(s.name)}</label>`).join("")}`).join("")}</div>`},
+ ${topCats().map(c=>`<label class="check small"><input type="checkbox" name="${pref}cat" value="${c.id}" ${on(c.id)?"checked":""}> ${esc(c.name)}</label>${ownSubs(c.id).map(s=>`<label class="check small attrsub"><input type="checkbox" name="${pref}cat" value="${s.id}" ${on(s.id)?"checked":""}> └ ${esc(s.name)}</label>`).join("")}`).join("")}</div>`},
 attrValsText(f){return (f.values||[]).map(o=>o.v+(o.c?" "+o.c:"")).join("\n")},
 attrForm(f,isNew){const id=isNew?"new":f.id;
  return `<form class="attrform" data-form="attrsave" data-id="${id}" novalidate>

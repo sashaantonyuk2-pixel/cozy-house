@@ -1747,20 +1747,24 @@ const toRow=p=>({attrs:p.attrs&&typeof p.attrs==="object"?p.attrs:{},id:p.id,nam
 async function fetchCatalog(){
  const[c,p,s,rv]=await Promise.all([sb.from("categories").select("*").order("position"),sb.from("products").select("*").order("created_at",{ascending:false}),sb.from("store_settings").select("data").eq("id",1).maybeSingle(),sb.from("reviews").select("id,product_id,name,rating,title,body,verified,created_at").eq("status","approved").order("created_at",{ascending:false}).limit(1000)]);
  const err=c.error||p.error||s.error;if(err)throw err;
- return normalize({version:3,settings:(s.data&&s.data.data)||{},categories:c.data.map(x=>({id:x.id,name:x.name,image:x.image||"",parent:x.parent_id||"",banner:x.banner||"",subtitle:x.subtitle||"",desc:x.description||""})),products:p.data.map(fromRow),reviews:rv&&!rv.error&&Array.isArray(rv.data)?rv.data:[]})}
+ return normalize({version:3,settings:(s.data&&s.data.data)||{},categories:c.data.map(x=>({id:x.id,name:x.name,image:x.image||"",parent:x.parent_id||"",also:Array.isArray(x.also_parents)?x.also_parents:[],banner:x.banner||"",subtitle:x.subtitle||"",desc:x.description||""})),products:p.data.map(fromRow),reviews:rv&&!rv.error&&Array.isArray(rv.data)?rv.data:[]})}
 
 const prod=id=>S.products.find(p=>p.id===id);
 const catOf=id=>S.categories.find(c=>c.id===id);
 /* subcategories: two levels only. A category's "parent" is "" for top-level ones */
 const catParent=c=>c&&c.parent&&catOf(c.parent)?catOf(c.parent):null;
 const topCats=()=>S.categories.filter(c=>!catParent(c));
-const subCats=id=>S.categories.filter(c=>c.parent===id&&id);
-const inCat=(p,id)=>!id||p.cat===id||((catOf(p.cat)||{}).parent===id&&!!id);
+/* a subcategory has one main parent (parent) and can also be shown under other top-level categories (also) */
+const ownSubs=id=>S.categories.filter(c=>c.parent===id&&id);
+const subCats=id=>S.categories.filter(c=>id&&(c.parent===id||(c.also||[]).includes(id)&&catParent(c)));
+/* link to a subcategory as seen from a top category: cross-listed ones carry &in=<top>, so breadcrumbs and the sidebar follow that top */
+const inPar=(x,top)=>top&&x.parent!==top&&(x.also||[]).includes(top)?top:"";
+const inCat=(p,id)=>{if(!id||p.cat===id)return true;const c=catOf(p.cat);return !!c&&(c.parent===id||(c.also||[]).includes(id))};
 /* product characteristics (S.settings.filters): {id,name,values:[{v,c?}],cats:[category ids, empty = all],filter:false to hide from the shop filters}
    product.attrs = {filterId:[values]} */
 const FILTERS=()=>Array.isArray(S.settings.filters)?S.settings.filters:[];
 /* characteristics (filters) of a category: assigned to all categories, to it or to its parent — minus the ones switched off for it (f.off) */
-const filtFor=catId=>{const c=catOf(catId),ids=c?[c.id,c.parent].filter(Boolean):[];return FILTERS().filter(f=>(!f.cats||!f.cats.length||f.cats.some(x=>ids.includes(x)))&&!(f.off||[]).includes(catId))};
+const filtFor=catId=>{const c=catOf(catId),ids=c?[c.id,c.parent,...(c.also||[])].filter(Boolean):[];return FILTERS().filter(f=>(!f.cats||!f.cats.length||f.cats.some(x=>ids.includes(x)))&&!(f.off||[]).includes(catId))};
 const pAttr=(p,fid)=>p&&p.attrs&&Array.isArray(p.attrs[fid])?p.attrs[fid]:[];
 const swColor=c=>/^#[0-9a-f]{3,8}$/i.test(c||"")||/^conic-gradient\([#0-9a-f,\s]+\)$/i.test(c||"")?c:"";
 const swatch=(f,v)=>{const x=(f.values||[]).find(o=>o.v===v),c=x&&swColor(x.c);return c?`<span class="swatch" style="background:${c}"></span>`:""};
@@ -2047,11 +2051,11 @@ click(a,el,e){const id=el.dataset.id;const need=()=>{if(!this.sel.size){toast("�
  revset:()=>{const v=el.dataset.v;el.disabled=true;sb.from("reviews").update({status:v}).eq("id",+id).then(({error})=>{if(error){el.disabled=false;return toast("⚠︎ "+error.message)}toast(v==="approved"?"Відгук опубліковано ✓":v==="rejected"?"Відгук відхилено":"Відгук знято з публікації");const st=new URLSearchParams(location.hash.split("?")[1]||"").get("status")||"pending";this.fillRevs(st);this.revBadge()})},
  revdel:()=>{if(!confirm("Видалити відгук назавжди? Це не можна скасувати."))return;sb.from("reviews").delete().eq("id",+id).then(({error})=>{if(error)return toast("⚠︎ "+error.message);toast("Відгук видалено");const st=new URLSearchParams(location.hash.split("?")[1]||"").get("status")||"pending";this.fillRevs(st);this.revBadge()})},
  specdel:()=>{const r=el.closest(".specrow");if($("#specs").children.length>1)r.remove();else r.querySelectorAll("input").forEach(i=>i.value="")},
- catdel:()=>{const c=catOf(id);if(!c)return;const subs=subCats(id),par=catParent(c),n=S.products.filter(p=>p.cat===id).length;
+ catdel:()=>{const c=catOf(id);if(!c)return;const subs=ownSubs(id),par=catParent(c),n=S.products.filter(p=>p.cat===id).length;
   if(subs.length)return alert(`У категорії «${c.name}» є підкатегорії (${subs.length}). Спершу видаліть їх, тоді можна буде видалити саму категорію.`);
   if(!confirm(`Видалити ${par?"підкатегорію":"категорію"} «${c.name}»?`+(n?(par?`\n${n} товарів перейдуть у категорію «${par.name}».`:`\n${n} товарів залишаться без категорії.`):"")))return;
-  S.categories=S.categories.filter(x=>x.id!==id);S.products.forEach(p=>{if(p.cat===id)p.cat=par?par.id:""});save();chrome();render()},
- catmv:()=>{const C=S.categories,c=catOf(id);if(!c)return;const sib=catParent(c)?subCats(c.parent):topCats(),k=sib.indexOf(c),o=sib[k+ +el.dataset.d];if(!o)return;
+  S.categories=S.categories.filter(x=>x.id!==id);S.categories.forEach(x=>{if((x.also||[]).includes(id))x.also=x.also.filter(y=>y!==id)});S.products.forEach(p=>{if(p.cat===id)p.cat=par?par.id:""});save();chrome();render()},
+ catmv:()=>{const C=S.categories,c=catOf(id);if(!c)return;const sib=catParent(c)?ownSubs(c.parent):topCats(),k=sib.indexOf(c),o=sib[k+ +el.dataset.d];if(!o)return;
   const a=C.indexOf(c),b=C.indexOf(o);[C[a],C[b]]=[C[b],C[a]];save();chrome();render()},
  catsub:()=>{const r=$(`tr.catnew[data-p="${id}"]`);if(!r)return;r.hidden=!r.hidden;if(!r.hidden)r.querySelector("input[name=name]").focus()},
  catimgdel:()=>{catOf(id).image="";save();render()},
@@ -2139,7 +2143,7 @@ submit(k,f){
  if(k==="ordbar"){const fr=f.from.value,to=f.to.value;if(!fr&&!to)return toast("Вкажіть дати");location.hash=this.ordHref({period:"custom",from:fr&&to&&fr>to?to:fr,to:fr&&to&&fr>to?fr:to,page:""});return}
  if(k==="attrsave")return this.attrSubmit(f);
  if(k==="teaminv")return this.teamInvite(f);
- if(k==="catmeta"){const c=catOf(f.id.value);if(!c)return;if(f.subtitle)c.subtitle=f.subtitle.value.trim().slice(0,160);c.desc=f.desc.value.trim().slice(0,700);if(FILTERS().length)this.catFiltSave(c,[...f.querySelectorAll("[name=flt]:checked")].map(x=>x.value));this.catMetaOpen.delete(c.id);save();render();toast("Збережено ✓");return}
+ if(k==="catmeta"){const c=catOf(f.id.value);if(!c)return;if(f.subtitle)c.subtitle=f.subtitle.value.trim().slice(0,160);c.desc=f.desc.value.trim().slice(0,700);if(c.parent&&f.querySelector("[name=also]"))c.also=[...f.querySelectorAll("[name=also]:checked")].map(x=>x.value).filter(x=>x!==c.parent&&catOf(x)&&!catParent(catOf(x)));if(FILTERS().length)this.catFiltSave(c,[...f.querySelectorAll("[name=flt]:checked")].map(x=>x.value));this.catMetaOpen.delete(c.id);save();render();toast("Збережено ✓");return}
  if(k==="catadd"){const n=f.name.value.trim().slice(0,80);if(!n)return;const par=f.parent&&catOf(f.parent.value)&&!catParent(catOf(f.parent.value))?f.parent.value:"";let id=translit(n)||uid();if(catOf(id))id+="-"+uid().slice(0,3);S.categories.push({id,name:n,image:"",parent:par});save();chrome();render();toast(par?"Підкатегорію додано":"Категорію додано");return}
  if(k==="settings"){const fd=new FormData(f),NUM={shipStandard:15,shipExpress:25,returnDays:14},R={};let bad="";
   String(fd.get("taxRatesText")||"").split(/[\n;]+/).map(x=>x.trim()).filter(Boolean).forEach(x=>{const m=x.toUpperCase().match(/^([A-Z]{2})\s*[=:\s]\s*(\d+(?:[.,]\d+)?)\s*%?$/);const r=m&&+m[2].replace(",",".");if(!m||r>20)bad=bad||x;else R[m[1]]=r});
@@ -3387,10 +3391,10 @@ async impApply(){const P=this.impPlan;if(!P)return;
 /* ===== Seller Central · Категорії і підкатегорії (два рівні) ===== */
 Object.assign(Admin,{
 /* <option>s for a category <select>: top-level categories, their subcategories indented under them */
-catOptions(sel){return topCats().map(c=>`<option value="${c.id}" ${sel===c.id?"selected":""}>${esc(c.name)}</option>`+subCats(c.id).map(s=>`<option value="${s.id}" ${sel===s.id?"selected":""}>   └ ${esc(s.name)}</option>`).join("")).join("")},
-catRow(c,sub,i,n){const cnt=S.products.filter(p=>inCat(p,c.id)).length,subs=sub?[]:subCats(c.id);
+catOptions(sel){return topCats().map(c=>`<option value="${c.id}" ${sel===c.id?"selected":""}>${esc(c.name)}</option>`+ownSubs(c.id).map(s=>`<option value="${s.id}" ${sel===s.id?"selected":""}>   └ ${esc(s.name)}</option>`).join("")).join("")},
+catRow(c,sub,i,n){const cnt=S.products.filter(p=>inCat(p,c.id)).length,subs=sub?[]:ownSubs(c.id);
  return `<tr class="${sub?"catsub":"cattop"}"><td><label class="catpic" title="Натисніть, щоб завантажити нове фото"><img src="${esc(catImg(c))}" alt=""><span class="catpicov" aria-hidden="true">${aIcon("camera")}</span><input type="file" accept="image/*" hidden data-up="${c.id}" aria-label="Змінити фото «${esc(c.name)}»"></label></td>
- <td><div class="catname">${sub?`<span class="catbranch" aria-hidden="true">└</span>`:""}<input class="field catnm" value="${esc(c.name)}" data-orig="${esc(c.name)}" maxlength="80" data-id="${c.id}" aria-label="${sub?"Назва підкатегорії":"Назва категорії"}"><button class="btn sm catsave" data-act="a:catsave" data-id="${c.id}" disabled>Зберегти</button></div>${!sub&&subs.length?`<small class="muted">${subs.length} ${subs.length===1?"підкатегорія":subs.length<5?"підкатегорії":"підкатегорій"}</small>`:""}</td>
+ <td><div class="catname">${sub?`<span class="catbranch" aria-hidden="true">└</span>`:""}<input class="field catnm" value="${esc(c.name)}" data-orig="${esc(c.name)}" maxlength="80" data-id="${c.id}" aria-label="${sub?"Назва підкатегорії":"Назва категорії"}"><button class="btn sm catsave" data-act="a:catsave" data-id="${c.id}" disabled>Зберегти</button></div>${sub&&(c.also||[]).filter(catOf).length?`<small class="muted catalso">Також у: ${(c.also||[]).map(catOf).filter(Boolean).map(x=>esc(x.name)).join(", ")}</small>`:""}${!sub&&subs.length?`<small class="muted">${subs.length} ${subs.length===1?"підкатегорія":subs.length<5?"підкатегорії":"підкатегорій"}</small>`:""}</td>
  <td>${cnt}</td>
  <td><div class="acts"><button class="btn sm" data-act="a:catmeta" data-id="${c.id}" aria-expanded="${this.catMetaOpen.has(c.id)}">Банер, опис, фільтри${(c.subtitle||c.desc||c.banner)?" ✓":""}</button>${sub?"":`<button class="btn sm catplus" data-act="a:catsub" data-id="${c.id}">+ Підкатегорія</button>`}<button class="btn sm" data-act="a:catmv" data-id="${c.id}" data-d="-1" title="Вище" ${i===0?"disabled":""}>↑</button><button class="btn sm" data-act="a:catmv" data-id="${c.id}" data-d="1" title="Нижче" ${i===n-1?"disabled":""}>↓</button><button class="btn sm danger" data-act="a:catdel" data-id="${c.id}" title="Видалити">✕</button></div></td></tr>`+this.catMetaRow(c,sub)},
 /* «Банер і опис»: banner + subtitle for top-level categories, a short description for every category (shown on the storefront) */
@@ -3399,8 +3403,13 @@ catMetaRow(c,sub){return `<tr class="${sub?"catsub":"cattop"} catmeta" data-id="
  ${`<div class="cmrow"><label>Фото банера${sub?' <span class="muted small">(необов’язково)</span>':""}</label><div class="cmban"><img src="${esc(c.banner||catImg(c))}" alt=""><label class="btn sm">Завантажити фото<input type="file" accept="image/*" hidden data-up="ban:${c.id}"></label>${c.banner?`<button type="button" class="btn sm" data-act="a:catbandel" data-id="${c.id}">Прибрати</button>`:""}</div><div class="help">${!sub?"Широке горизонтальне фото, найкраще 1600×800 px. Якщо не завантажити — береться фото категорії.":Object.values(ART_K).some(k=>k.cat===c.id)?"Широке фото 1600×800 px. Показується в шапці сторінки цього напряму і в картці колекції на сторінці Handmade.":"Широке фото 1600×800 px. Якщо завантажити — над товарами підкатегорії з’явиться банер; без фото — лише назва й опис."}</div></div>
  <div class="cmrow"><label>Підзаголовок</label><input class="field" name="subtitle" maxlength="160" value="${esc(c.subtitle||"")}" placeholder="Напр.: Cozy pieces for everyday living"><div class="help">Один рядок під назвою в банері (англійською).${sub?" Якщо порожньо — показується опис.":""}</div></div>`}
  <div class="cmrow"><label>Опис</label><textarea class="field" name="desc" maxlength="700" rows="3" placeholder="1–3 речення англійською про цю ${sub?"підкатегорію":"категорію"}">${esc(c.desc||"")}</textarea><div class="help">${sub?"Показується під назвою підкатегорії.":"Показується внизу сторінки категорії — допомагає в пошуку Google."}</div></div>
+ ${sub?this.catAlsoHtml(c):""}
  ${this.catFiltHtml(c)}
  <div><button class="btn primary sm">Зберегти</button></div></form></td></tr>`},
+/* «Також показувати в»: a subcategory can be cross-listed under other top-level categories (its products show there too) */
+catAlsoHtml(c){const L=topCats().filter(t=>t.id!==c.parent);if(!L.length)return"";const on=new Set(c.also||[]);
+ return `<div class="cmrow"><label>Також показувати в</label><div class="cmflt">${L.map(t=>`<label class="check small"><input type="checkbox" name="also" value="${esc(t.id)}" ${on.has(t.id)?"checked":""}> ${esc(t.name)}</label>`).join("")}</div>
+ <div class="help">Основна категорія — «${esc((catOf(c.parent)||{}).name||"")}». Позначте інші категорії, де ця підкатегорія теж має з’являтися (меню, сторінка категорії, фільтр). Товари не дублюються: вони лишаються в цій підкатегорії й видні скрізь, де вона показана.</div></div>`},
 /* «Фільтри в каталозі» for one category: which characteristics its page offers as filters */
 catFiltHtml(c){const F=FILTERS(),par=catOf(c.parent);if(!F.length)return `<div class="cmrow"><label>Фільтри в каталозі</label><div class="help">Характеристик ще немає. <a class="textlink" href="#/admin/attrs">Створити →</a></div></div>`;
  const from=f=>!(f.cats||[]).length?"усі категорії":(f.cats||[]).includes(c.id)?"":par&&(f.cats||[]).includes(par.id)?"з «"+par.name+"»":"";
@@ -3415,7 +3424,7 @@ catFiltSave(c,ids){const F=FILTERS().slice(),par=c.parent;let ch=0;
 categories(){const T=topCats();return `<div class="ahead"><h1>Категорії</h1></div>
  <form class="panel" data-form="catadd" style="display:flex;gap:10px;margin-bottom:18px;padding:16px"><input class="field" name="name" placeholder="Назва нової категорії" maxlength="80" required><button class="btn primary">Додати</button></form>
  <div class="tablewrap"><table class="t cattable" style="min-width:640px"><thead><tr><th>Фото</th><th>Назва</th><th>Товарів</th><th></th></tr></thead><tbody>
- ${T.map((c,i)=>{const subs=subCats(c.id);return this.catRow(c,false,i,T.length)+subs.map((s,j)=>this.catRow(s,true,j,subs.length)).join("")+
+ ${T.map((c,i)=>{const subs=ownSubs(c.id);return this.catRow(c,false,i,T.length)+subs.map((s,j)=>this.catRow(s,true,j,subs.length)).join("")+
   `<tr class="catsub catnew" data-p="${c.id}" hidden><td></td><td colspan="3"><form class="catsubform" data-form="catadd"><span class="catbranch" aria-hidden="true">└</span><input type="hidden" name="parent" value="${c.id}"><input class="field" name="name" placeholder="Назва підкатегорії в «${esc(c.name)}»" maxlength="80" required><button class="btn primary sm">Додати</button><button type="button" class="btn sm" data-act="a:catsub" data-id="${c.id}">Скасувати</button></form></td></tr>`}).join("")}
  </tbody></table></div><p class="help">Порядок тут = порядок на сайті (підкатегорії рухаються в межах своєї категорії). Число товарів у категорії враховує її підкатегорії. Щоб змінити фото, натисніть на картинку категорії. Нова назва зберігається кнопкою «Зберегти» (або Enter). Якщо фото не задано, береться фото першого товару.</p>`},
 });
@@ -3430,7 +3439,7 @@ Object.assign(Admin,{
 attrUsage(f,v){return S.products.filter(p=>pAttr(p,f.id).includes(v)).length},
 attrCatsHtml(f,pref){const on=id=>(f.cats||[]).includes(id);
  return `<div class="attrcats"><label class="check small"><input type="checkbox" name="${pref}all" ${!(f.cats||[]).length?"checked":""} data-ach="attrall"> <b>Усі категорії</b></label>
- ${topCats().map(c=>`<label class="check small"><input type="checkbox" name="${pref}cat" value="${c.id}" ${on(c.id)?"checked":""}> ${esc(c.name)}</label>${subCats(c.id).map(s=>`<label class="check small attrsub"><input type="checkbox" name="${pref}cat" value="${s.id}" ${on(s.id)?"checked":""}> └ ${esc(s.name)}</label>`).join("")}`).join("")}</div>`},
+ ${topCats().map(c=>`<label class="check small"><input type="checkbox" name="${pref}cat" value="${c.id}" ${on(c.id)?"checked":""}> ${esc(c.name)}</label>${ownSubs(c.id).map(s=>`<label class="check small attrsub"><input type="checkbox" name="${pref}cat" value="${s.id}" ${on(s.id)?"checked":""}> └ ${esc(s.name)}</label>`).join("")}`).join("")}</div>`},
 attrValsText(f){return (f.values||[]).map(o=>o.v+(o.c?" "+o.c:"")).join("\n")},
 attrForm(f,isNew){const id=isNew?"new":f.id;
  return `<form class="attrform" data-form="attrsave" data-id="${id}" novalidate>
@@ -4624,7 +4633,7 @@ async signOut(msg){
  try{await sb.auth.signOut()}catch(e){}S=normalize(demoState());this.state="login";Admin.ntStop();Admin.gsCust=null;Admin.custData=[];this.msg=typeof msg==="string"?msg:"";this.synced=null;location.hash="#/";this.render0()},
 /* ---- sync S → database ---- */
 snapshot(){this.synced=this.snapOf()},
-snapOf(){return{sp:Object.fromEntries(S.products.map(p=>[p.id,JSON.stringify(supRow(p))])),p:Object.fromEntries(S.products.map(p=>[p.id,JSON.stringify(toRow(p))])),c:Object.fromEntries(S.categories.map((c,i)=>[c.id,JSON.stringify({id:c.id,name:c.name,image:c.image||null,position:i,parent_id:c.parent||null,banner:c.banner||null,subtitle:c.subtitle||null,description:c.desc||null})])),s:JSON.stringify(S.settings)}},
+snapOf(){return{sp:Object.fromEntries(S.products.map(p=>[p.id,JSON.stringify(supRow(p))])),p:Object.fromEntries(S.products.map(p=>[p.id,JSON.stringify(toRow(p))])),c:Object.fromEntries(S.categories.map((c,i)=>[c.id,JSON.stringify({id:c.id,name:c.name,image:c.image||null,position:i,parent_id:c.parent||null,also_parents:c.parent?(c.also||[]):[],banner:c.banner||null,subtitle:c.subtitle||null,description:c.desc||null})])),s:JSON.stringify(S.settings)}},
 pill(t,cls){const p=$("#syncPill");if(p){p.textContent=t;p.className="syncpill "+(cls||"")}},
 /* supplier data lives in its own admin-only table (product_suppliers) and is merged into S.products here */
 async loadSup(st){let m={};st.suppliers=[];try{const[a,b]=await Promise.all([sb.from("product_suppliers").select("product_id,supplier_id,supplier_sku,cost_price,supplier_url,links,brand"),sb.from("suppliers").select("*").order("name")]);if(a.error)throw a.error;if(b.error)throw b.error;(a.data||[]).forEach(r=>m[r.product_id]=r);st.suppliers=b.data||[]}catch(e){console.warn("suppliers load failed",e&&e.message)}
@@ -4657,7 +4666,7 @@ async flush(){
   if(String(S.settings.heroImage||"").startsWith("data:"))S.settings.heroImage=await this.upload(S.settings.heroImage,"site");
   if(String(S.settings.heroImageMobile||"").startsWith("data:"))S.settings.heroImageMobile=await this.upload(S.settings.heroImageMobile,"site");
   /* everything is taken before the first request: edits made while saving are sent by the next flush */
-  const snap=this.snapOf(),was=this.synced,cats=S.categories.map((c,i)=>({id:c.id,name:c.name,image:c.image||null,position:i,parent_id:c.parent||null,banner:c.banner||null,subtitle:c.subtitle||null,description:c.desc||null})),rows=S.products.map(toRow),sups=S.products.map(supRow),sets=JSON.parse(snap.s);
+  const snap=this.snapOf(),was=this.synced,cats=S.categories.map((c,i)=>({id:c.id,name:c.name,image:c.image||null,position:i,parent_id:c.parent||null,also_parents:c.parent?(c.also||[]):[],banner:c.banner||null,subtitle:c.subtitle||null,description:c.desc||null})),rows=S.products.map(toRow),sups=S.products.map(supRow),sets=JSON.parse(snap.s);
   /* only changed fields are sent, so an old tab does not bring back the other ones */
   const diff=(r,prev)=>{const w=JSON.parse(prev),ch={};for(const k in r)if(JSON.stringify(r[k])!==JSON.stringify(w[k]))ch[k]=r[k];return ch};
   const cNew=cats.filter(c=>!was.c[c.id]);
