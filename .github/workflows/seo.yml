@@ -22,24 +22,29 @@ jobs:
     if: github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
+          ref: main
           fetch-depth: 0
 
-      - name: Generate pages
-        run: python3 .github/scripts/seo.py
-
-      - name: Commit
+      # Generate on the newest main and push; if someone (another run, a new build) pushed meanwhile,
+      # start again from that newer main instead of merging generated files (they are always rebuilt from the catalog).
+      - name: Generate and publish
         id: commit
         run: |
-          git add -A .
-          if git diff --cached --quiet; then echo "changed=0" >> "$GITHUB_OUTPUT"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "SEO pages update"
-          git pull --rebase origin main
-          git push origin HEAD:main
-          echo "changed=1" >> "$GITHUB_OUTPUT"
+          for i in 1 2 3 4; do
+            git fetch -q origin main
+            git reset -q --hard origin/main
+            python3 .github/scripts/seo.py
+            git add -A .
+            if git diff --cached --quiet; then echo "changed=0" >> "$GITHUB_OUTPUT"; exit 0; fi
+            git commit -q -m "SEO pages update"
+            if git push -q origin HEAD:main; then echo "changed=1" >> "$GITHUB_OUTPUT"; exit 0; fi
+            echo "main moved on, retrying ($i)"; sleep $((i * 5))
+          done
+          exit 1
 
       # pushes made by this workflow do not always start a GitHub Pages build on their own
       - name: Publish
