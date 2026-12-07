@@ -80,6 +80,7 @@ Google не бачить адрес з `#` як окремих сторінок.
 | Маркетинг та SEO | `#/admin/marketing` | `marketing.js`, `seo.js`, `search.js` |
 | Налаштування (у т.ч. «Режим розробки»), шаблони листів, команда | `#/admin/settings` | `settings.js`, `templates.js`, `team.js` |
 | Інтеграції: Telegram, Stripe, Instagram, Threads, Facebook, TikTok… | `#/admin/settings/integrations`, `…/integrations/<назва>` | `settings.js` (пікселі на сайті — `store/track.js` → `Px`) |
+| Пошта (відправник, підпис, автоматичні листи, сервіс розсилки) | `#/admin/settings/mail` | `mail.js` |
 | Моніторинг системи | `#/admin/monitor` | `monitor.js`, `system.js` |
 | Журнал дій | `#/admin/settings/log` | `settings.js` |
 

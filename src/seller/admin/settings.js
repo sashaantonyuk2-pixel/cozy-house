@@ -72,7 +72,7 @@ async intStatus(){const set=(k,t,ok)=>{const e=$("#int-"+k);if(e){e.textContent=
  try{const r=await fetch(SB_URL+"/functions/v1/payments-status?ping=1",{headers:{apikey:SB_KEY}}),d=await r.json();set("stripe",!d.configured?"Не підключено":d.on?"✓ Підключено":"Ключі додано, оплату вимкнено",d.configured&&d.on)}catch(e){set("stripe","Не підключено")}},
 intDetail(k){const I=this.INTS.find(x=>x[0]===k),back=`<div class="crumbs" style="margin-bottom:8px"><a href="#/admin/settings/integrations">← Інтеграції</a></div>`;if(!I)return back+`<div class="empty"><b>Інтеграцію не знайдено</b></div>`;
  if(SOC.some(x=>x[0]===k))return back+this.socPage(k);
- if(k==="telegram")return back+this.settings("tg");if(k==="stripe")return back+this.settings("stripe");
+ if(k==="email"){location.replace("#/admin/settings/mail");return ""}if(k==="telegram")return back+this.settings("tg");if(k==="stripe")return back+this.settings("stripe");
  return back+`<div class="ahead"><h1>${I[2]}</h1></div><section class="panel"><p style="margin-top:0">${I[3]}</p><p class="muted"><span class="ints plan">Заплановано</span> — підключимо згодом. ${k==="email"?"Спершу потрібен власний домен і корпоративна пошта.":k==="gmc"||k==="ga"?"Найкраще — після підключення власного домену.":""}</p></section>`},
 /* ---- Instagram / Threads / Facebook / TikTok: traffic to the site (profile links, pixels, product catalog) ---- */
 socState(k){const s=S.settings,link=!!socialUrl(k,s[k]),px=k==="instagram"||k==="facebook"?pixelId("metaPixel"):k==="tiktok"?pixelId("tiktokPixel"):"";

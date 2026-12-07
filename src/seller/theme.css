@@ -388,3 +388,6 @@ tr.artrnew td{background:#fff9f7}
 /* second step of a dangerous action: type the name */
 .asktype{display:block;margin:12px 0 4px;font-size:14px}.asktype input{display:block;width:100%;margin-top:6px}
 .askdel{margin:0;padding-left:18px;line-height:1.6}.askdel li{margin-bottom:4px}
+
+/* Налаштування → Пошта */
+.mailev{display:grid;gap:10px}.mailev .check{align-items:flex-start;line-height:1.4}
