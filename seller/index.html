@@ -2088,6 +2088,7 @@ click(a,el,e){const id=el.dataset.id;const need=()=>{if(!this.sel.size){toast("�
  opaid:()=>{const o=this.ordersData.find(x=>x.id===+id);if(!o)return;this.orderUpdate(+id,{...(o.status==="new"?{status:"confirmed"}:{}),payment_status:"paid",paid_amount:+o.total,paid_at:new Date().toISOString(),payment_method:o.payment_method||null},"Позначено оплаченим ✓")},
  oaddrEdit:()=>{const f=$('[data-form="oaddr"]');if(f){f.hidden=!f.hidden;if(!f.hidden)f.querySelector("input").focus()}},
  feedjpg:()=>this.feedJpg(el),
+ mailkey:()=>this.mailKeySave(),mailkeydel:()=>this.mailKeyDel(),mailtest:()=>this.mailTest(el),
  ocopy:()=>{copy(el.dataset.text||"");if(el.classList&&el.classList.contains("obar")){el.classList.add("copied");clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("copied"),1200)}},
  ocontact:()=>{const p=$("#ocontact");if(!p)return;p.hidden=!p.hidden;el.setAttribute("aria-expanded",!p.hidden);if(!p.hidden){const o=this.ordersData.find(x=>x.id===+id);if(o)this.contactExtras(o);p.scrollIntoView({block:"nearest",behavior:"smooth"})}},
  octpl:()=>{const o=this.ordersData.find(x=>x.id===+id),f=el.closest("form");if(!o||!f)return;const[sj,b]=this.mailText(o,el.dataset.t);f.subject.value=sj;f.body.value=b;f.querySelectorAll(".octpl .chip2").forEach(x=>x.classList.toggle("on",x===el))},
@@ -4557,10 +4558,31 @@ MAIL_EVENTS:[
  ["art","Авторські роботи","нова ціна, фото на погодження, роботу відправлено",""],
  ["review","Попросити відгук","через кілька днів після доставки","mail.review"],
  ["cart","Покинутий кошик","нагадування зареєстрованому покупцю, який не завершив покупку",""]],
+MAIL_PROV:[["resend","Resend","resend.com → API Keys → Create API key (Sending access). Безкоштовно — 3 000 листів на місяць."],["brevo","Brevo","brevo.com → SMTP & API → API Keys → Generate a new API key."],["postmark","Postmark","postmarkapp.com → Servers → ваш сервер → API Tokens → Server API token."],["sendgrid","SendGrid","sendgrid.com → Settings → API Keys → Create API Key (Mail Send)."]],
+async mailSvcLoad(){const st=$("#mailSvcState"),sm=$("#mailSvcSum"),f=$("#mailKeyForm");if(!st||!f)return;
+ const help=()=>{const p=this.MAIL_PROV.find(x=>x[0]===f.provider.value);$("#mailProvHelp").textContent=p?p[2]:""};f.provider.onchange=help;
+ const{data,error}=await sb.rpc("seller_mail_status");if(!$("#mailSvcState"))return;
+ if(error){st.innerHTML=`<div class="note">${esc(error.message)}</div>`;help();return}
+ const P=Object.fromEntries(this.MAIL_PROV.map(x=>[x[0],x[1]])),from=String(S.settings.mailFrom||"").trim();
+ if(data&&data.set){f.provider.value=data.provider;st.innerHTML=`<span class="okbox" style="display:inline-block">● Ключ збережено: <b>${esc(P[data.provider]||data.provider)}</b> ••••${esc(data.last4||"")}${data.updated_at?` · ${new Date(data.updated_at).toLocaleDateString("uk-UA",{day:"numeric",month:"short",year:"numeric"})}`:""}</span>${from?"":` <span class="muted">— заповніть «Адреса відправника» вгорі й збережіть, тоді можна надіслати тестовий лист.</span>`}`;
+  sm.textContent="ключ збережено · "+(P[data.provider]||data.provider);$("#mailTestBtn").disabled=false;$("#mailDelBtn").hidden=false;f.key.placeholder="••••"+(data.last4||"")+" — щоб замінити, вставте новий"}
+ else{st.textContent="○ Не підключено: виберіть сервіс і вставте API-ключ.";sm.textContent="не підключено";$("#mailTestBtn").disabled=true;$("#mailDelBtn").hidden=true}
+ help()},
+async mailKeySave(){const f=$("#mailKeyForm");if(!f)return;const k=f.key.value.trim();if(!k){f.key.focus();return toast("Вставте API-ключ")}
+ const{error}=await sb.rpc("seller_set_mail_key",{p_provider:f.provider.value,p_key:k});
+ if(error)return toast("⚠︎ "+(/BAD_KEY/.test(error.message)?"Не схоже на API-ключ (без пробілів, 10–300 символів)":/NOT_ALLOWED/.test(error.message)?"Лише власник магазину може змінювати ключ":error.message));
+ f.key.value="";toast("Ключ збережено ✓");this.mailSvcLoad()},
+async mailKeyDel(){if(!await this.ask({title:"Видалити ключ сервісу розсилки?",html:"<p>Автоматичні листи перестануть надсилатися, доки ви не додасте ключ знову.</p>",ok:"Видалити",danger:true}))return;
+ const{error}=await sb.rpc("seller_clear_mail_key");if(error)return toast("⚠︎ "+error.message);toast("Ключ видалено");this.mailSvcLoad()},
+async mailTest(btn){btn.disabled=true;try{const{data:ss}=await sb.auth.getSession();const r=await fetch(SB_URL+"/functions/v1/mail-test",{method:"POST",headers:{"Content-Type":"application/json",apikey:SB_KEY,Authorization:"Bearer "+(ss&&ss.session?ss.session.access_token:"")},body:"{}"});
+ const d=await r.json().catch(()=>({}));
+ if(r.ok&&d.ok)toast("Тестовий лист надіслано на "+d.to+" ✓ — перевірте пошту (і папку «Спам»)");
+ else toast("⚠︎ Лист не надіслано: "+(d.error==="NO_FROM"?"заповніть і збережіть «Адреса відправника»":d.error==="NO_KEY"?"немає ключа":d.error==="NOT_ALLOWED"?"лише для власника (увійдіть з 2FA)":(d.error||"помилка "+r.status)))}
+ catch(e){toast("⚠︎ "+(e.message||e))}finally{btn.disabled=false}},
 mailOn(k){const v=S.settings["mailAuto_"+k];return v===undefined?!["cart"].includes(k):v==="1"||v===true},
-mailSettings(){const s=S.settings,f=(key,l,o={})=>`<div class="${o.full?"full":""}"><label>${l}</label>${o.area?`<textarea class="field" name="${key}" rows="${o.rows||4}" placeholder="${esc(o.ph||"")}">${esc(s[key]||"")}</textarea>`:`<input class="field" name="${key}" ${o.type?`type="${o.type}"`:""} value="${esc(s[key]??"")}" placeholder="${esc(o.ph||"")}" autocomplete="off">`}${o.help?`<div class="help">${o.help}</div>`:""}</div>`;
+mailSettings(){setTimeout(()=>this.mailSvcLoad(),0);const s=S.settings,f=(key,l,o={})=>`<div class="${o.full?"full":""}"><label>${l}</label>${o.area?`<textarea class="field" name="${key}" rows="${o.rows||4}" placeholder="${esc(o.ph||"")}">${esc(s[key]||"")}</textarea>`:`<input class="field" name="${key}" ${o.type?`type="${o.type}"`:""} value="${esc(s[key]??"")}" placeholder="${esc(o.ph||"")}" autocomplete="off">`}${o.help?`<div class="help">${o.help}</div>`:""}</div>`;
  const sig=s.mailSignature||`Warm regards,\n${s.name||"CozyHouseVibe"}\n${SITE_URL}`;
- return `<div class="ahead"><h1>Пошта</h1><span class="ints">Автоматичні листи — не підключено</span></div>
+ return `<div class="ahead"><h1>Пошта</h1></div>
  <p class="muted" style="margin-top:0">Зараз листи покупцям відкриваються у вашій поштовій програмі за <a class="textlink" href="#/admin/settings/templates">шаблонами</a> (кнопки «Лист покупцю» в замовленнях і поверненнях). Коли підключите сервіс розсилки (нижче), сайт надсилатиме увімкнені листи сам.</p>
  <form data-form="settings" class="stack">
  <details class="panel setsec" open><summary><span class="setttl">Відправник і підпис</span><span class="setsum">${esc(s.mailFromName||s.name||"—")}${s.mailFrom?" · "+esc(s.mailFrom):""}</span></summary><div class="form">
@@ -4576,12 +4598,17 @@ mailSettings(){const s=S.settings,f=(key,l,o={})=>`<div class="${o.full?"full":"
   <div class="form" style="margin-top:10px">${f("mailReviewDays","Через скільки днів після доставки просити відгук",{type:"number",ph:"7"})}</div>
  </details>
  <div><button class="btn primary">Зберегти налаштування пошти</button></div></form>
- <details class="panel setsec"><summary><span class="setttl">Сервіс розсилки</span><span class="setsum">не підключено</span></summary>
-  <p style="margin-top:0">Щоб сайт сам надсилав листи, потрібні <b>власний домен</b> і сервіс розсилки. Підходять <b>Resend</b>, <b>Brevo</b>, <b>Postmark</b> або <b>SendGrid</b> — у всіх є безкоштовний обсяг для старту.</p>
-  <ol class="socsteps"><li>Підключіть домен до сайту (напр. <code>cozyhousevibe.com</code>).</li>
-  <li>У сервісі розсилки додайте домен і внесіть у DNS домену записи, які він покаже (<b>SPF</b>, <b>DKIM</b>, бажано <b>DMARC</b>) — без них листи йтимуть у спам.</li>
-  <li>Створіть API-ключ сервісу й додайте його в Supabase → Edge Functions → Secrets (назву підкажу при підключенні). Ключ нікуди більше не вводьте.</li>
-  <li>Напишіть розробнику — він увімкне надсилання, і тут з’являться статус «Підключено» та кнопка «Надіслати тестовий лист».</li></ol></details>
+ <details class="panel setsec" id="mailSvc" open><summary><span class="setttl">Сервіс розсилки</span><span class="setsum" id="mailSvcSum">перевірка…</span></summary>
+  <div id="mailSvcState" class="small muted">Перевіряю…</div>
+  <form class="form" id="mailKeyForm" style="margin-top:12px" autocomplete="off" onsubmit="return false">
+   <div><label>Сервіс</label><select class="field" name="provider">${this.MAIL_PROV.map(([k,n])=>`<option value="${k}">${n}</option>`).join("")}</select><div class="help" id="mailProvHelp"></div></div>
+   <div><label>API-ключ</label><input class="field" name="key" type="password" placeholder="вставте ключ" autocomplete="new-password" spellcheck="false"><div class="help">Зберігається в зашифрованому сховищі Supabase (Vault). Після збереження його не видно нікому — лише останні 4 символи.</div></div>
+   <div class="full" style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn primary sm" data-act="a:mailkey">Зберегти ключ</button><button type="button" class="btn sm" data-act="a:mailtest" id="mailTestBtn" disabled>Надіслати тестовий лист собі</button><button type="button" class="btn sm" data-act="a:mailkeydel" id="mailDelBtn" hidden>Видалити ключ</button></div>
+  </form>
+  <details class="small" style="margin-top:12px"><summary>Що потрібно, щоб листи доходили</summary><ol class="socsteps" style="margin-top:8px"><li><b>Власний домен</b> (напр. <code>cozyhousevibe.com</code>) — з адреси на gmail.com сервіси розсилки надсилати не дозволяють.</li>
+  <li>У сервісі розсилки додайте домен і внесіть у DNS домену записи, які він покаже (<b>SPF</b>, <b>DKIM</b>, бажано <b>DMARC</b>). Без них листи йтимуть у спам або не підуть зовсім.</li>
+  <li>Створіть у сервісі API-ключ з правом надсилання листів і вставте його вище.</li>
+  <li>Заповніть «Адреса відправника» вгорі (на тому самому домені), збережіть і натисніть «Надіслати тестовий лист собі».</li></ol></details></details>
  <details class="panel setsec"><summary><span class="setttl">Листи входу (підтвердження email, новий пароль)</span><span class="setsum">стандартна пошта Supabase</span></summary>
   <p style="margin-top:0">Ці листи надсилає Supabase. Зараз — зі стандартної адреси Supabase, яка має суворий ліміт листів на годину і підходить лише для тестів.</p>
   <p>Після підключення сервісу розсилки: Supabase → <b>Authentication → Emails → SMTP Settings</b> → увімкнути <b>Custom SMTP</b> і вставити дані SMTP із сервісу розсилки (хост, порт, логін, пароль), відправник — та сама адреса на вашому домені. Тексти листів входу — там же, у <b>Email Templates</b>.</p></details>`},

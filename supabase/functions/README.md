@@ -23,3 +23,13 @@ Note: when deploying, the import path `../_shared/pay.ts` was packaged as `./_sh
 | `art-files` | no (checks the secret request key) | `upload` → one-time signed upload URL into `art-media/r/<key>/` (only while the paintings page is open and the request isn't sent); `read` → signed URLs (1 h) of that request's photos and progress files |
 
 Bucket `chat-media` is private; the seller reads/uploads directly (admin policies). See `supabase/schema/15_chat_files.sql`.
+
+## Email (Seller Central → Налаштування → Пошта)
+
+| Function | JWT | What it does |
+|---|---|---|
+| `mail-test` | yes (shop owner) | sends a test email to the owner's own address through the configured service |
+
+`_shared/mail.ts` — `mailConfig(db)` (provider + key from Vault via `service_mail_secret()`, sender from `store_settings`) and
+`sendMail()` for Resend / Brevo / Postmark / SendGrid. The API key is entered in Seller Central and stored only in Vault
+(`supabase/schema/50_mail_service_key.sql`); it is not an Edge Function secret.
