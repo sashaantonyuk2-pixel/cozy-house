@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="robots" content="noindex"><title>Page not found — CozyHouseVibe</title>
+<script>
+/* GitHub Pages shows this for any address that has no file. Send visitors into the shop instead of a dead end:
+   …/p/<old-product-address>/ → search for those words, any other address → home page. */
+(function(){var base="/cozy-house/",path=location.pathname,m=path.match(/\/p\/([^\/]+)/),route=m?"#/shop?q="+encodeURIComponent(decodeURIComponent(m[1]).replace(/-/g," ")):(path.indexOf(base+"c/")===0?"#/shop":"#/");
+ location.replace(base+location.search+(/^#\/./.test(location.hash)?location.hash:route))})();
+</script></head>
+<body><p>Page not found. <a href="/cozy-house/">Go to CozyHouseVibe</a></p></body></html>
