@@ -4558,26 +4558,33 @@ MAIL_EVENTS:[
  ["art","Авторські роботи","нова ціна, фото на погодження, роботу відправлено",""],
  ["review","Попросити відгук","через кілька днів після доставки","mail.review"],
  ["cart","Покинутий кошик","нагадування зареєстрованому покупцю, який не завершив покупку",""]],
-MAIL_PROV:[["resend","Resend","resend.com → API Keys → Create API key (Sending access). Безкоштовно — 3 000 листів на місяць."],["brevo","Brevo","brevo.com → SMTP & API → API Keys → Generate a new API key."],["postmark","Postmark","postmarkapp.com → Servers → ваш сервер → API Tokens → Server API token."],["sendgrid","SendGrid","sendgrid.com → Settings → API Keys → Create API Key (Mail Send)."]],
+MAIL_PROV:[["smtp","Пошта хостингу (SMTP)","Скриньку на кшталт orders@вашдомен.com створюють у панелі хостингу (cPanel → Email Accounts). Дані для SMTP — там же: «Connect Devices» / «Налаштування поштового клієнта»."],["resend","Resend","resend.com → API Keys → Create API key (Sending access). Безкоштовно — 3 000 листів на місяць."],["brevo","Brevo","brevo.com → SMTP & API → API Keys → Generate a new API key."],["postmark","Postmark","postmarkapp.com → Servers → ваш сервер → API Tokens → Server API token."],["sendgrid","SendGrid","sendgrid.com → Settings → API Keys → Create API Key (Mail Send)."]],
 async mailSvcLoad(){const st=$("#mailSvcState"),sm=$("#mailSvcSum"),f=$("#mailKeyForm");if(!st||!f)return;
- const help=()=>{const p=this.MAIL_PROV.find(x=>x[0]===f.provider.value);$("#mailProvHelp").textContent=p?p[2]:""};f.provider.onchange=help;
+ const help=()=>{const v=f.provider.value,p=this.MAIL_PROV.find(x=>x[0]===v);$("#mailProvHelp").textContent=p?p[2]:"";f.querySelectorAll(".mkey").forEach(e=>e.hidden=v==="smtp");f.querySelectorAll(".msmtp").forEach(e=>e.hidden=v!=="smtp")};f.provider.onchange=help;
  const{data,error}=await sb.rpc("seller_mail_status");if(!$("#mailSvcState"))return;
  if(error){st.innerHTML=`<div class="note">${esc(error.message)}</div>`;help();return}
  const P=Object.fromEntries(this.MAIL_PROV.map(x=>[x[0],x[1]])),from=String(S.settings.mailFrom||"").trim();
- if(data&&data.set){f.provider.value=data.provider;st.innerHTML=`<span class="okbox" style="display:inline-block">● Ключ збережено: <b>${esc(P[data.provider]||data.provider)}</b> ••••${esc(data.last4||"")}${data.updated_at?` · ${new Date(data.updated_at).toLocaleDateString("uk-UA",{day:"numeric",month:"short",year:"numeric"})}`:""}</span>${from?"":` <span class="muted">— заповніть «Адреса відправника» вгорі й збережіть, тоді можна надіслати тестовий лист.</span>`}`;
+ if(data&&data.set&&data.provider==="smtp"){f.provider.value="smtp";f.host.value=data.host||"";f.port.value=String(data.port||465);f.user.value=data.user||"";f.pass.placeholder="збережено — щоб змінити, введіть новий";
+  st.innerHTML=`<span class="okbox" style="display:inline-block">● Підключено: <b>пошта хостингу</b> · ${esc(data.host||"")}:${esc(String(data.port||""))} · ${esc(data.user||"")}${data.updated_at?` · ${new Date(data.updated_at).toLocaleDateString("uk-UA",{day:"numeric",month:"short",year:"numeric"})}`:""}</span>${from?"":` <span class="muted">— заповніть «Адреса відправника» вгорі (та сама скринька) і збережіть.</span>`}`;
+  sm.textContent="пошта хостингу · "+(data.host||"");$("#mailTestBtn").disabled=false;$("#mailDelBtn").hidden=false}
+ else if(data&&data.set){f.provider.value=data.provider;st.innerHTML=`<span class="okbox" style="display:inline-block">● Ключ збережено: <b>${esc(P[data.provider]||data.provider)}</b> ••••${esc(data.last4||"")}${data.updated_at?` · ${new Date(data.updated_at).toLocaleDateString("uk-UA",{day:"numeric",month:"short",year:"numeric"})}`:""}</span>${from?"":` <span class="muted">— заповніть «Адреса відправника» вгорі й збережіть, тоді можна надіслати тестовий лист.</span>`}`;
   sm.textContent="ключ збережено · "+(P[data.provider]||data.provider);$("#mailTestBtn").disabled=false;$("#mailDelBtn").hidden=false;f.key.placeholder="••••"+(data.last4||"")+" — щоб замінити, вставте новий"}
- else{st.textContent="○ Не підключено: виберіть сервіс і вставте API-ключ.";sm.textContent="не підключено";$("#mailTestBtn").disabled=true;$("#mailDelBtn").hidden=true}
+ else{st.textContent="○ Не підключено: виберіть пошту хостингу або сервіс розсилки й заповніть дані.";sm.textContent="не підключено";$("#mailTestBtn").disabled=true;$("#mailDelBtn").hidden=true}
  help()},
-async mailKeySave(){const f=$("#mailKeyForm");if(!f)return;const k=f.key.value.trim();if(!k){f.key.focus();return toast("Вставте API-ключ")}
+async mailKeySave(){const f=$("#mailKeyForm");if(!f)return;
+ if(f.provider.value==="smtp"){const{error}=await sb.rpc("seller_set_mail_smtp",{p_host:f.host.value.trim(),p_port:+f.port.value,p_user:f.user.value.trim(),p_pass:f.pass.value});
+  if(error)return toast("⚠︎ "+({BAD_HOST:"Перевірте адресу сервера (напр. mail.вашдомен.com)",BAD_PORT:"Порти 25 і 587 не підтримуються — виберіть 465",BAD_USER:"Вкажіть логін (зазвичай повна адреса скриньки)",NO_PASSWORD:"Вкажіть пароль скриньки",BAD_PASSWORD:"Пароль задовгий",NOT_ALLOWED:"Лише власник магазину може змінювати пошту"}[(error.message.match(/[A-Z_]{6,}/)||[])[0]]||error.message));
+  f.pass.value="";if(!String(S.settings.mailFrom||"").trim()&&/@/.test(f.user.value))toast("Збережено ✓ — вкажіть «Адреса відправника» вгорі: зазвичай та сама скринька "+f.user.value.trim());else toast("Пошту хостингу збережено ✓");this.mailSvcLoad();return}
+ const k=f.key.value.trim();if(!k){f.key.focus();return toast("Вставте API-ключ")}
  const{error}=await sb.rpc("seller_set_mail_key",{p_provider:f.provider.value,p_key:k});
  if(error)return toast("⚠︎ "+(/BAD_KEY/.test(error.message)?"Не схоже на API-ключ (без пробілів, 10–300 символів)":/NOT_ALLOWED/.test(error.message)?"Лише власник магазину може змінювати ключ":error.message));
  f.key.value="";toast("Ключ збережено ✓");this.mailSvcLoad()},
-async mailKeyDel(){if(!await this.ask({title:"Видалити ключ сервісу розсилки?",html:"<p>Автоматичні листи перестануть надсилатися, доки ви не додасте ключ знову.</p>",ok:"Видалити",danger:true}))return;
+async mailKeyDel(){if(!await this.ask({title:"Відключити пошту?",html:"<p>Автоматичні листи перестануть надсилатися, доки ви не додасте ключ знову.</p>",ok:"Видалити",danger:true}))return;
  const{error}=await sb.rpc("seller_clear_mail_key");if(error)return toast("⚠︎ "+error.message);toast("Ключ видалено");this.mailSvcLoad()},
 async mailTest(btn){btn.disabled=true;try{const{data:ss}=await sb.auth.getSession();const r=await fetch(SB_URL+"/functions/v1/mail-test",{method:"POST",headers:{"Content-Type":"application/json",apikey:SB_KEY,Authorization:"Bearer "+(ss&&ss.session?ss.session.access_token:"")},body:"{}"});
  const d=await r.json().catch(()=>({}));
  if(r.ok&&d.ok)toast("Тестовий лист надіслано на "+d.to+" ✓ — перевірте пошту (і папку «Спам»)");
- else toast("⚠︎ Лист не надіслано: "+(d.error==="NO_FROM"?"заповніть і збережіть «Адреса відправника»":d.error==="NO_KEY"?"немає ключа":d.error==="NOT_ALLOWED"?"лише для власника (увійдіть з 2FA)":(d.error||"помилка "+r.status)))}
+ else toast("⚠︎ Лист не надіслано: "+(d.error==="NO_FROM"?"заповніть і збережіть «Адреса відправника»":d.error==="NO_KEY"?"немає ключа чи пароля":d.error==="NO_SMTP"?"не вказано сервер чи логін":d.error==="NOT_ALLOWED"?"лише для власника (увійдіть з 2FA)":(d.error||"помилка "+r.status)))}
  catch(e){toast("⚠︎ "+(e.message||e))}finally{btn.disabled=false}},
 mailOn(k){const v=S.settings["mailAuto_"+k];return v===undefined?!["cart"].includes(k):v==="1"||v===true},
 mailSettings(){setTimeout(()=>this.mailSvcLoad(),0);const s=S.settings,f=(key,l,o={})=>`<div class="${o.full?"full":""}"><label>${l}</label>${o.area?`<textarea class="field" name="${key}" rows="${o.rows||4}" placeholder="${esc(o.ph||"")}">${esc(s[key]||"")}</textarea>`:`<input class="field" name="${key}" ${o.type?`type="${o.type}"`:""} value="${esc(s[key]??"")}" placeholder="${esc(o.ph||"")}" autocomplete="off">`}${o.help?`<div class="help">${o.help}</div>`:""}</div>`;
@@ -4602,8 +4609,12 @@ mailSettings(){setTimeout(()=>this.mailSvcLoad(),0);const s=S.settings,f=(key,l,
   <div id="mailSvcState" class="small muted">Перевіряю…</div>
   <form class="form" id="mailKeyForm" style="margin-top:12px" autocomplete="off" onsubmit="return false">
    <div><label>Сервіс</label><select class="field" name="provider">${this.MAIL_PROV.map(([k,n])=>`<option value="${k}">${n}</option>`).join("")}</select><div class="help" id="mailProvHelp"></div></div>
-   <div><label>API-ключ</label><input class="field" name="key" type="password" placeholder="вставте ключ" autocomplete="new-password" spellcheck="false"><div class="help">Зберігається в зашифрованому сховищі Supabase (Vault). Після збереження його не видно нікому — лише останні 4 символи.</div></div>
-   <div class="full" style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn primary sm" data-act="a:mailkey">Зберегти ключ</button><button type="button" class="btn sm" data-act="a:mailtest" id="mailTestBtn" disabled>Надіслати тестовий лист собі</button><button type="button" class="btn sm" data-act="a:mailkeydel" id="mailDelBtn" hidden>Видалити ключ</button></div>
+   <div class="mkey"><label>API-ключ</label><input class="field" name="key" type="password" placeholder="вставте ключ" autocomplete="new-password" spellcheck="false"><div class="help">Зберігається в зашифрованому сховищі Supabase (Vault). Після збереження його не видно нікому — лише останні 4 символи.</div></div>
+   <div class="msmtp"><label>Сервер вихідної пошти (SMTP)</label><input class="field" name="host" placeholder="mail.cozyhousevibe.com" autocomplete="off" spellcheck="false"><div class="help">Зазвичай <code>mail.вашдомен.com</code> або адреса, яку дає хостинг.</div></div>
+   <div class="msmtp"><label>Порт</label><select class="field" name="port"><option value="465">465 — SSL (рекомендовано)</option><option value="2525">2525</option></select><div class="help">Порти 25 і 587 сервери Supabase не пропускають — у налаштуваннях хостингу виберіть <b>465 (SSL/TLS)</b>.</div></div>
+   <div class="msmtp"><label>Логін</label><input class="field" name="user" placeholder="orders@cozyhousevibe.com" autocomplete="off" spellcheck="false"><div class="help">Зазвичай повна адреса скриньки.</div></div>
+   <div class="msmtp"><label>Пароль скриньки</label><input class="field" name="pass" type="password" placeholder="пароль від цієї скриньки" autocomplete="new-password"><div class="help">Зберігається в Vault, ніде не показується. Щоб змінити лише сервер чи логін — залиште порожнім.</div></div>
+   <div class="full" style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn primary sm" data-act="a:mailkey" id="mailSaveBtn">Зберегти</button><button type="button" class="btn sm" data-act="a:mailtest" id="mailTestBtn" disabled>Надіслати тестовий лист собі</button><button type="button" class="btn sm" data-act="a:mailkeydel" id="mailDelBtn" hidden>Відключити</button></div>
   </form>
   <details class="small" style="margin-top:12px"><summary>Що потрібно, щоб листи доходили</summary><ol class="socsteps" style="margin-top:8px"><li><b>Власний домен</b> (напр. <code>cozyhousevibe.com</code>) — з адреси на gmail.com сервіси розсилки надсилати не дозволяють.</li>
   <li>У сервісі розсилки додайте домен і внесіть у DNS домену записи, які він покаже (<b>SPF</b>, <b>DKIM</b>, бажано <b>DMARC</b>). Без них листи йтимуть у спам або не підуть зовсім.</li>
@@ -4611,7 +4622,8 @@ mailSettings(){setTimeout(()=>this.mailSvcLoad(),0);const s=S.settings,f=(key,l,
   <li>Заповніть «Адреса відправника» вгорі (на тому самому домені), збережіть і натисніть «Надіслати тестовий лист собі».</li></ol></details></details>
  <details class="panel setsec"><summary><span class="setttl">Листи входу (підтвердження email, новий пароль)</span><span class="setsum">стандартна пошта Supabase</span></summary>
   <p style="margin-top:0">Ці листи надсилає Supabase. Зараз — зі стандартної адреси Supabase, яка має суворий ліміт листів на годину і підходить лише для тестів.</p>
-  <p>Після підключення сервісу розсилки: Supabase → <b>Authentication → Emails → SMTP Settings</b> → увімкнути <b>Custom SMTP</b> і вставити дані SMTP із сервісу розсилки (хост, порт, логін, пароль), відправник — та сама адреса на вашому домені. Тексти листів входу — там же, у <b>Email Templates</b>.</p></details>`},
+  <p>Після появи домену: Supabase → <b>Authentication → Emails → SMTP Settings</b> → увімкнути <b>Custom SMTP</b> і вставити <b>ті самі дані, що й вище</b>: сервер (напр. <code>mail.вашдомен.com</code>), порт (тут можна і 465, і 587), логін і пароль скриньки; відправник — та сама адреса. Тексти листів входу — там же, у <b>Email Templates</b>.</p>
+  <p class="muted small" style="margin-bottom:0">Це налаштування самого Supabase, тому його вводять у панелі Supabase, а не тут.</p></details>`},
 });
 
 /* ===== Seller Central · Команда: користувачі кабінету та їхні ролі =====

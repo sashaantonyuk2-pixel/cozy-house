@@ -31,5 +31,5 @@ Bucket `chat-media` is private; the seller reads/uploads directly (admin policie
 | `mail-test` | yes (shop owner) | sends a test email to the owner's own address through the configured service |
 
 `_shared/mail.ts` — `mailConfig(db)` (provider + key from Vault via `service_mail_secret()`, sender from `store_settings`) and
-`sendMail()` for Resend / Brevo / Postmark / SendGrid. The API key is entered in Seller Central and stored only in Vault
+`sendMail()` for Resend / Brevo / Postmark / SendGrid and for a hosting mailbox over SMTP (nodemailer; port 465 — Edge Functions cannot use 25/587). The API key is entered in Seller Central and stored only in Vault
 (`supabase/schema/50_mail_service_key.sql`); it is not an Edge Function secret.

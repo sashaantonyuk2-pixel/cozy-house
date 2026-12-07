@@ -1,7 +1,9 @@
 // Sending email through the shop's email service (Seller Central → Налаштування → Пошта).
 // The API key lives only in Supabase Vault (secret "mail_api_key"); provider in private.mail_settings.
 // Both are read here with the service role via public.service_mail_secret(). Used by mail-test (and later automatic emails).
+// Hosting mailbox (SMTP): Edge Functions cannot connect to ports 25 and 587, so SMTP works over 465 (SSL) or e.g. 2525.
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2.45.4";
+import nodemailer from "npm:nodemailer@6.9.16";
 
 export type Mail = { to: string; subject: string; text: string; html?: string };
 export type MailFrom = { name: string; email: string; replyTo?: string; bcc?: string };
@@ -20,14 +22,26 @@ export async function mailConfig(db: SupabaseClient) {
     replyTo: String(s.mailReplyTo || s.email || "").trim() || undefined,
     bcc: String(s.mailCopy || "").trim() || undefined,
   };
-  return { provider: (sec?.provider ?? "") as string, key: (sec?.key ?? "") as string, from, settings: s };
+  const smtp = { host: String(sec?.host ?? ""), port: Number(sec?.port ?? 465), user: String(sec?.user ?? "") };
+  return { provider: (sec?.provider ?? "") as string, key: (sec?.key ?? "") as string, smtp, from, settings: s };
 }
 
 /** → { ok: true } or { ok: false, error } (error text from the provider, without the key) */
-export async function sendMail(provider: string, key: string, from: MailFrom, m: Mail): Promise<{ ok: boolean; error?: string; status?: number }> {
+export type Smtp = { host: string; port: number; user: string };
+export async function sendMail(provider: string, key: string, from: MailFrom, m: Mail, smtp?: Smtp): Promise<{ ok: boolean; error?: string; status?: number }> {
   if (!key || !provider) return { ok: false, error: "NO_KEY" };
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(from.email)) return { ok: false, error: "NO_FROM" };
   const html = m.html ?? textToHtml(m.text);
+  if (provider === "smtp") {
+    if (!smtp?.host || !smtp.user) return { ok: false, error: "NO_SMTP" };
+    try {
+      const t = nodemailer.createTransport({ host: smtp.host, port: smtp.port, secure: smtp.port === 465, auth: { user: smtp.user, pass: key },
+        connectionTimeout: 15000, greetingTimeout: 15000, socketTimeout: 20000 });
+      await t.sendMail({ from: `"${from.name.replace(/"/g, "")}" <${from.email}>`, to: m.to, subject: m.subject, text: m.text, html,
+        ...(from.replyTo ? { replyTo: from.replyTo } : {}), ...(from.bcc ? { bcc: from.bcc } : {}) });
+      return { ok: true };
+    } catch (e) { return { ok: false, error: String((e as Error).message || e).replaceAll(key, "•••").slice(0, 300) }; }
+  }
   let url = "", headers: Record<string, string> = { "Content-Type": "application/json", Accept: "application/json" }, body: unknown;
   if (provider === "resend") {
     url = "https://api.resend.com/emails"; headers.Authorization = `Bearer ${key}`;

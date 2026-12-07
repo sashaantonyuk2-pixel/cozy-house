@@ -17,6 +17,6 @@ Deno.serve(async (req) => {
     to: u.user.email,
     subject: `Test email from ${shop}`,
     text: `Hi,\n\nThis is a test email from ${shop} (Seller Central → Налаштування → Пошта).\n\nIf you can read this, emails to customers will be delivered.\nSender: ${cfg.from.name} <${cfg.from.email}>${cfg.from.replyTo ? `\nReplies go to: ${cfg.from.replyTo}` : ""}\n\n${(cfg.settings.mailSignature || "").trim() || `Warm regards,\n${shop}`}`,
-  });
+  }, cfg.smtp);
   return json({ ...r, to: u.user.email, provider: cfg.provider }, r.ok ? 200 : 400);
 });
