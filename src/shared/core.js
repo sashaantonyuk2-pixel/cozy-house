@@ -28,6 +28,10 @@ async function fetchCatalog(){
 
 const prod=id=>S.products.find(p=>p.id===id);
 const catOf=id=>S.categories.find(c=>c.id===id);
+/* «Сайт у розробці» (Seller Central → Налаштування): banner + no orders / art requests, except test e-mails (devTesters) */
+const devOn=()=>{const v=S.settings&&S.settings.devMode;return v===true||v==="1"||v==="true"};
+const devTester=e=>!!e&&String((S.settings||{}).devTesters||"").toLowerCase().split(/[\s,;]+/).filter(Boolean).includes(String(e).trim().toLowerCase());
+const DEV_MSG="We’re still setting up our store, so orders aren’t open yet. Feel free to look around — we’ll be launching soon!";
 /* subcategories: two levels only. A category's "parent" is "" for top-level ones */
 const catParent=c=>c&&c.parent&&catOf(c.parent)?catOf(c.parent):null;
 const topCats=()=>S.categories.filter(c=>!catParent(c));

@@ -55,7 +55,7 @@ Google не бачить адрес з `#` як окремих сторінок.
 | Shipping addresses | `#/account/addresses` | `store/account.js` |
 | Profile (особисті дані, вхід і безпека) | `#/account/profile` | `store/account.js` |
 
-Спільне для всіх сторінок магазину: шапка, меню, футер, кошик-шторка, чат — `store/body.html`, `store/store.js`, `store/chat.js`; стилі — `shared/style.css` + `store/theme.css`; дані й допоміжні функції — `shared/core.js`, підключення до бази — `shared/supabase.js`.
+Спільне для всіх сторінок магазину: смуга «Coming soon» (режим розробки), шапка, меню, футер, кошик-шторка, чат — `store/body.html`, `store/store.js`, `store/chat.js`; стилі — `shared/style.css` + `store/theme.css`; дані й допоміжні функції — `shared/core.js`, підключення до бази — `shared/supabase.js`.
 
 ## Seller Central (кабінет продавця)
 
@@ -78,7 +78,7 @@ Google не бачить адрес з `#` як окремих сторінок.
 | CRM (покупці, картка покупця) | `#/admin/customers` | `customers.js`, `customer.js` |
 | Аналітика, фінанси | `#/admin/analytics` | `analytics.js`, `finance.js` |
 | Маркетинг та SEO | `#/admin/marketing` | `marketing.js`, `seo.js`, `search.js` |
-| Налаштування, шаблони листів, команда | `#/admin/settings` | `settings.js`, `templates.js`, `team.js` |
+| Налаштування (у т.ч. «Режим розробки»), шаблони листів, команда | `#/admin/settings` | `settings.js`, `templates.js`, `team.js` |
 | Моніторинг системи | `#/admin/monitor` | `monitor.js`, `system.js` |
 | Журнал дій | `#/admin/settings/log` | `settings.js` |
 
