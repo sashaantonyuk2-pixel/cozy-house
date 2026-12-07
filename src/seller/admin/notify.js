@@ -33,7 +33,9 @@ ntShow(ev){const order=ev.find(e=>e.s.snd==="order"),last=order||ev[ev.length-1]
  if(order&&$("#ordList")&&!(document.activeElement&&document.activeElement.matches("input,textarea,select")))this.fillOrders()},
 /* bell in the header */
 ntBell(){const on=Beep.on();return `<div class="ntw"><button type="button" class="btn sm ntb" data-nt="menu" aria-haspopup="true" aria-expanded="false" title="Сповіщення" aria-label="Сповіщення: звук ${on?"увімкнено":"вимкнено"}">${aIcon(on?"bell":"belloff")}<span class="ntcount" data-updn hidden></span></button><div class="ntm" id="ntMenu" hidden></div></div>`},
-ntMenu(){const p="Notification"in window?Notification.permission:"none";setTimeout(()=>this.ntListFill(),0);return `<div class="ntlist" id="ntList"><p class="muted small">Завантаження…</p></div><a class="ntall" href="#/admin/updates">Усі сповіщення${this.updN?` <b>${this.updN} нових</b>`:""} →</a><div class="ntsetl">Звук і спливаючі повідомлення</div><label class="ntr"><input type="checkbox" data-nt="on" ${Beep.on()?"checked":""}> Звук нових подій</label>
+ntMenu(){setTimeout(()=>this.ntListFill(),0);return `<div class="ntlist" id="ntList"><p class="muted small">Завантаження…</p></div><div class="ntfoot"><a class="ntall" href="#/admin/updates">Усі сповіщення${this.updN?` <b>${this.updN} нових</b>`:""} →</a><a class="ntset" href="#/admin/settings/notifications" title="Звук і спливаючі повідомлення">Налаштування</a></div>`},
+/* sound & pop-ups for this browser — on Налаштування → Сповіщення */
+ntPrefs(){const p="Notification"in window?Notification.permission:"none";return `<label class="ntr"><input type="checkbox" data-nt="on" ${Beep.on()?"checked":""}> Звук нових подій</label>
  <label class="ntr ntv">Гучність <input type="range" min="10" max="100" step="5" value="${Math.round(Beep.vol()*100)}" data-nt="vol" aria-label="Гучність"></label>
  <div class="ntt"><button type="button" class="btn sm" data-nt="t1">Замовлення</button><button type="button" class="btn sm" data-nt="t2">Повідомлення</button></div>
  ${p==="none"?"":p==="denied"?`<p class="help">Спливаючі повідомлення заборонено в налаштуваннях браузера для цього сайту.</p>`:`<label class="ntr"><input type="checkbox" data-nt="push" ${LS.get("ntPush",false)&&p==="granted"?"checked":""}> Спливаючі, коли вкладка не на екрані</label>`}
@@ -49,7 +51,7 @@ document.addEventListener("change",async e=>{const k=e.target.dataset&&e.target.
  if(k==="on"){LS.set("sndOn",e.target.checked);Admin.ntRedraw();if(e.target.checked)Beep.play("msg",true)}
  else if(k==="vol"){LS.set("sndVol",+e.target.value/100);Beep.play("msg",true)}
  else if(k==="push"){const el=e.target;if(!el.checked){LS.set("ntPush",false);return}
-  let p="denied";try{p=await Notification.requestPermission()}catch(x){}LS.set("ntPush",p==="granted");if(p!=="granted")Admin.ntToggle(true)}});
+  let p="denied";try{p=await Notification.requestPermission()}catch(x){}LS.set("ntPush",p==="granted");if(p!=="granted"){const w=$(".ntpage");if(w)w.innerHTML=Admin.ntPrefs()}}});
 
 /* ===== Seller Central · Сповіщення: saved feed (seller_notifications), written by the database ===== */
 Object.assign(Admin,{updN:0,
@@ -59,7 +61,7 @@ async updBadge(){if(!sb||!this.canPage("updates"))return;try{const[{count,error}
  const t=this.updN+this.actN;document.querySelectorAll(".ntb [data-updn]").forEach(x=>{x.hidden=!t;x.textContent=t>99?"99+":t;x.classList.toggle("act",!!this.actN)});
  const b=document.querySelector(".ntb");if(b)b.title=[this.actN?`Потрібна ваша дія: ${this.actN}`:"",this.updN?`Непрочитаних сповіщень: ${this.updN}`:""].filter(Boolean).join(" · ")||"Сповіщення"},
 /* bell menu: what's waiting for you (custom art actions) + unread notifications */
-async ntListFill(){const box=$("#ntList");if(!box)return;const[A,N]=await Promise.all([this.canPage("art")&&this.artNeed?this.artNeed():Promise.resolve([]),sb.from("seller_notifications").select("id,kind,title,body,link,created_at").is("read_at",null).order("id",{ascending:false}).limit(8)]);if(!$("#ntList"))return;
+async ntListFill(){const box=$("#ntList");if(!box)return;this.updBadge();const[A,N]=await Promise.all([this.canPage("art")&&this.artNeed?this.artNeed():Promise.resolve([]),sb.from("seller_notifications").select("id,kind,title,body,link,created_at").is("read_at",null).order("id",{ascending:false}).limit(8)]);if(!$("#ntList"))return;
  const act=(A||[]).map(r=>`<a class="ntit act" href="#/admin/art?id=${r.id}"><b>${esc(r.no)}</b><span>${esc(this.ART_NEED[r.stg])}</span></a>`).join(""),L=(N&&N.data)||[];
  box.innerHTML=(act?`<div class="ntsec">Потрібна ваша дія</div>${act}`:"")+(L.length?`<div class="ntsec">Непрочитані сповіщення</div>${L.map(x=>`<a class="ntit" href="${esc(x.link||"#/admin/updates")}" data-updid="${x.id}"><b>${esc(x.title)}</b>${x.body?`<span>${esc(x.body)}</span>`:""}<em>${this.ago(x.created_at)}</em></a>`).join("")}`:"")||`<p class="muted small" style="margin:2px 4px 6px">✓ Нічого не чекає вашої уваги</p>`;
  box.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{this.ntToggle(false);if(a.dataset.updid)sb.rpc("seller_notif_read",{p_id:+a.dataset.updid}).then(()=>this.updBadge())}))},
@@ -74,3 +76,4 @@ async fillUpdates(q){const box=$("#updBox");if(!box)return;q=q||new URLSearchPar
  box.innerHTML=L.length?L.map(x=>{const d=day(x.created_at),h=d!==last?`<div class="upday">${d===day(Date.now())?"Сьогодні":d}</div>`:"";last=d;
   return h+`<a class="upd ${x.read_at?"":"new"}" href="${esc(x.link||"#/admin/updates")}" data-updid="${x.id}"><span class="updic k-${esc(x.kind)}">${aIcon(this.UPD_IC[x.kind]||"bell")}</span><span class="updtx"><b>${esc(x.title)}</b>${x.body?`<span>${esc(x.body)}</span>`:""}</span><small>${tm(x.created_at)}</small></a>`}).join("")+pager:`<div class="empty" style="border:0">Поки що нічого. Тут з'являтимуться нові замовлення, повідомлення та дії покупців.</div>`}});
 document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("[data-updid]");if(!a||!a.classList.contains("new"))return;a.classList.remove("new");sb.rpc("seller_notif_read",{p_id:+a.dataset.updid}).then(()=>Admin.updBadge())});
+window.addEventListener("hashchange",()=>{clearTimeout(Admin.ubT);Admin.ubT=setTimeout(()=>{if(sb&&Seller.state==="ready")Admin.updBadge()},1200)});

@@ -108,7 +108,7 @@ socPage(k){const s=S.settings,N={instagram:"Instagram",threads:"Threads",faceboo
  <section class="panel"><h2 style="margin-top:0">Як підключити</h2><ol class="socsteps">${steps.map(x=>`<li>${x}</li>`).join("")}</ol>
  <p class="muted small" style="margin-bottom:0">${k==="threads"?"":"Піксель збирає лише події на сайті (перегляд товару, кошик, оформлення, покупка) — для реклами й аудиторій. Ваші власні візити з Seller Central не рахуються."}</p></section>`},
 /* ---- Сповіщення: sound and pop-ups in this browser + Telegram ---- */
-notifyPage(){setTimeout(()=>this.intStatus(),0);return `<div class="ahead"><h1>Сповіщення</h1></div><section class="panel"><h2 style="margin-top:0">У цьому браузері</h2><div class="ntpage">${this.ntMenu()}</div></section>
+notifyPage(){setTimeout(()=>this.intStatus(),0);return `<div class="ahead"><h1>Сповіщення</h1></div><section class="panel"><h2 style="margin-top:0">У цьому браузері</h2><div class="ntpage">${this.ntPrefs()}</div></section>
  <div class="intlist" style="margin-top:14px"><a class="intcard" href="#/admin/settings/integrations/telegram"><span class="intic">${aIcon("send")}</span><span class="intb"><b>Telegram</b><span class="ints" id="int-telegram">перевірка…</span></span><span class="intgo" aria-hidden="true">›</span></a></div>`},
 async payStatus(){const el=$("#payState"),cb=$("#payOn");if(!el)return;let d={};
  try{const r=await fetch(SB_URL+"/functions/v1/payments-status?ping=1",{headers:{apikey:SB_KEY}});d=await r.json()}catch(e){}
