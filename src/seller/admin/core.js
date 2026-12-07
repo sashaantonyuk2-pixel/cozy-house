@@ -76,9 +76,21 @@ change(el){const k=el.dataset.ach,id=el.dataset.id,p=id&&prod(id);
  else if(k==="vsum")this.vSum(el.form);
  else if(k==="catname"){const c=catOf(id);if(c&&el.value.trim()){c.name=el.value.trim();save();chrome();toast("Збережено ✓")}}},
 /* confirmation window for order actions: «Ні» is focused, so Enter or a double click never confirms by accident */
-ask({title,html,ok,danger}){return new Promise(res=>{let d=document.getElementById("askDlg");if(!d){d=document.createElement("dialog");d.id="askDlg";document.body.appendChild(d);d.addEventListener("click",e=>{if(e.target===d)d.close("no")})}
- d.innerHTML=`<form method="dialog"><h2>${esc(title)}</h2><div class="askbody">${html||""}</div><div class="askbtns"><button class="btn" value="no">Ні, назад</button><button class="btn ${danger?"askdanger":"primary"}" value="yes" disabled>${esc(ok)}</button></div></form>`;
- d.returnValue="";d.addEventListener("close",()=>res(d.returnValue==="yes"),{once:true});d.showModal();d.querySelector("[value=no]").focus();setTimeout(()=>{const y=d.querySelector("[value=yes]");if(y)y.disabled=false},500)})},
+/* deleting products: two steps — what will happen (with «hide instead» advice), then type ВИДАЛИТИ */
+async prodDelAsk(L){if(!L.length)return false;const one=L.length===1,pl=n=>n%10===1&&n%100!==11?"товар":n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?"товари":"товарів",nm=x=>"«"+esc(x.name)+"»";
+ const list=one?"":`<p class="muted small" style="margin:0 0 8px">${L.slice(0,8).map(nm).join(", ")}${L.length>8?` і ще ${L.length-8}`:""}</p>`;
+ const lines=[`${one?"Товар зникне":"Товари зникнуть"} з магазину, пошуку, кошиків покупців, каталогу для Instagram/Facebook/TikTok і зі сторінок Google (…/p/…) протягом години.`,
+  `Фото, опис, варіанти, характеристики й SEO-тексти буде втрачено. Уже оформлені замовлення не зміняться.`,
+  `<b>Якщо ${one?"товар лише тимчасово не продається":"товари лише тимчасово не продаються"} — краще не видаляти, а зняти галочку «Активний»:</b> ${one?"він сховається":"вони сховаються"} з сайту, а все збережеться.`,
+  "Скасувати видалення не можна."];
+ if(!await this.ask({title:one?`Видалити товар «${L[0].name}»?`:`Видалити ${L.length} ${pl(L.length)}?`,html:list+`<ul class="askdel">${lines.map(x=>`<li>${x}</li>`).join("")}</ul>`,ok:"Далі",danger:true}))return false;
+ return await this.ask({title:"Остаточне підтвердження",html:`<p>${one?`Товар ${nm(L[0])} буде видалено назавжди.`:`<b>${L.length}</b> ${pl(L.length)} буде видалено назавжди.`}</p>`,ok:"Видалити назавжди",danger:true,type:"ВИДАЛИТИ"})},
+/* type: the user must type this text (e.g. a name) before the confirm button works — second step of a dangerous action */
+ask({title,html,ok,danger,type}){return new Promise(res=>{let d=document.getElementById("askDlg");if(!d){d=document.createElement("dialog");d.id="askDlg";document.body.appendChild(d);d.addEventListener("click",e=>{if(e.target===d)d.close("no")})}
+ d.innerHTML=`<form method="dialog"><h2>${esc(title)}</h2><div class="askbody">${html||""}</div>${type?`<label class="asktype">Щоб підтвердити, введіть <b>${esc(type)}</b><input class="field" autocomplete="off" spellcheck="false" aria-label="Введіть ${esc(type)}"></label>`:""}<div class="askbtns"><button class="btn" value="no">Ні, назад</button><button class="btn ${danger?"askdanger":"primary"}" value="yes" disabled>${esc(ok)}</button></div></form>`;
+ d.returnValue="";d.addEventListener("close",()=>res(d.returnValue==="yes"),{once:true});d.showModal();const inp=d.querySelector(".asktype input"),y=d.querySelector("[value=yes]"),okTyped=()=>!inp||inp.value.trim().toLowerCase()===String(type).trim().toLowerCase();
+ if(inp){inp.addEventListener("input",()=>{y.disabled=!okTyped()});inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();if(okTyped())d.close("yes")}});inp.focus()}else d.querySelector("[value=no]").focus();
+ setTimeout(()=>{if(y)y.disabled=!okTyped()},500)})},
 askOrder(o){const c=o.customer||{},L=(o.items||[]).filter(i=>this.liveQ(i));return `<div class="askord"><div><span class="muted">Покупець</span><b>${esc(c.name||"—")}</b></div><div><span class="muted">Сума</span><b>${money(o.total)}</b>${o.payment_status&&o.payment_status!=="unpaid"?" "+this.payPill(o):""}</div><ul>${L.map(i=>`<li>${esc(i.name)}${i.opt?` <span class="muted">(${esc(optStr(i.opt,prod(i.id)))})</span>`:""} <b>× ${this.liveQ(i)}</b></li>`).join("")}</ul></div>`},
 click(a,el,e){const id=el.dataset.id;const need=()=>{if(!this.sel.size){toast("Спочатку виберіть товари галочками");return false}return true};
  const H={
@@ -87,11 +99,13 @@ click(a,el,e){const id=el.dataset.id;const need=()=>{if(!this.sel.size){toast("�
  attrEdit:()=>{const r=$("#attr-"+id);if(!r)return;const e=r.querySelector(".attredit"),open=e.hidden;if(!open){const f=e.querySelector("form");f.outerHTML=this.attrForm(FILTERS().find(x=>x.id===id),false)}e.hidden=!open;r.querySelector(".attrsum").hidden=open;if(open)e.querySelector("[name=name]").focus()},
  attrDel:()=>this.attrDelete(id),
  pendUndo:()=>{this.pendDiscard();render();toast("Зміни скасовано")},
- del:()=>{if(this.pendBlock())return;const p=prod(id);if(confirm(`Видалити «${p.name}»? Це не можна скасувати.`)){S.products=S.products.filter(x=>x.id!==id);save();toast("Товар видалено");location.hash="#/admin/products";render()}},
+ del:()=>{if(this.pendBlock())return;const p=prod(id);if(!p)return;
+  this.prodDelAsk([p]).then(ok=>{if(!ok||!prod(id))return;S.products=S.products.filter(x=>x.id!==id);save();toast("Товар видалено");location.hash="#/admin/products";render()})},
  dup:()=>{if(this.pendBlock())return;const p=prod(id);const c=JSON.parse(JSON.stringify(p));c.id=uid();c.name=p.name+" (копія)";c.active=false;c.created=Date.now();S.products.push(c);save();toast("Створено копію (прихована)");render()},
  pct:()=>{if(this.pendBlock()||!need())return;const pc=Number($("#pct").value)||0,s=+el.dataset.s;if(!pc)return;if(!confirm(`${s>0?"Підняти":"Знизити"} ціну на ${pc}% для ${this.sel.size} товарів?`))return;this.sel.forEach(i=>{const p=prod(i);p.price=Math.max(0,Math.round(p.price*(1+s*pc/100)))});save();toast("Ціни оновлено");render()},
  vis:()=>{if(this.pendBlock()||!need())return;const nI=el.dataset.v==="1"?[...this.sel].filter(i=>prod(i)&&!prod(i).active&&this.pIssues(prod(i)).length).length:0;if(!confirm(`${el.dataset.v==="1"?"Показати на сайті":"Приховати з сайту"} ${this.sel.size} товарів?${nI?`\n\nУ ${nI} з них є незаповнені поля (видно в списку як «зауваження»).`:""}`))return;this.sel.forEach(i=>prod(i).active=el.dataset.v==="1");save();render();toast("Готово")},
- bulkdel:()=>{if(this.pendBlock()||!need())return;if(confirm(`Видалити ${this.sel.size} товарів? Це не можна скасувати.`)){S.products=S.products.filter(p=>!this.sel.has(p.id));this.sel.clear();save();render();toast("Видалено")}},
+ bulkdel:()=>{if(this.pendBlock()||!need())return;const L=S.products.filter(p=>this.sel.has(p.id));
+  this.prodDelAsk(L).then(ok=>{if(!ok)return;const ids=new Set(L.map(p=>p.id));S.products=S.products.filter(p=>!ids.has(p.id));this.sel.clear();save();render();toast(`Видалено товарів: ${ids.size}`)})},
  imgmv:()=>{this.edDirty=true;const I=this.draft.images,i=+el.dataset.i,j=i+ +el.dataset.d;if(j<0||j>=I.length)return;[I[i],I[j]]=[I[j],I[i]];$("#imgs").innerHTML=this.imgsHtml()},
  imgdel:()=>{this.edDirty=true;this.draft.images.splice(+el.dataset.i,1);$("#imgs").innerHTML=this.imgsHtml()},
  imgurl:()=>{this.edDirty=true;const u=$("#imgUrl").value.trim();if(!/^https?:\/\//.test(u))return toast("Вставте посилання, що починається з https://");this.draft.images.push(u);$("#imgUrl").value="";$("#imgs").innerHTML=this.imgsHtml()},
@@ -120,8 +134,16 @@ click(a,el,e){const id=el.dataset.id;const need=()=>{if(!this.sel.size){toast("�
  specdel:()=>{const r=el.closest(".specrow");if($("#specs").children.length>1)r.remove();else r.querySelectorAll("input").forEach(i=>i.value="")},
  catdel:()=>{const c=catOf(id);if(!c)return;const subs=ownSubs(id),par=catParent(c),n=S.products.filter(p=>p.cat===id).length;
   if(subs.length)return alert(`У категорії «${c.name}» є підкатегорії (${subs.length}). Спершу видаліть їх, тоді можна буде видалити саму категорію.`);
-  if(!confirm(`Видалити ${par?"підкатегорію":"категорію"} «${c.name}»?`+(n?(par?`\n${n} товарів перейдуть у категорію «${par.name}».`:`\n${n} товарів залишаться без категорії.`):"")))return;
-  S.categories=S.categories.filter(x=>x.id!==id);S.categories.forEach(x=>{if((x.also||[]).includes(id))x.also=x.also.filter(y=>y!==id)});S.products.forEach(p=>{if(p.cat===id)p.cat=par?par.id:""});save();chrome();render()},
+  /* two steps: 1) what will happen, 2) type the name */
+  const kind=par?"підкатегорію":"категорію",cross=S.categories.filter(x=>(x.also||[]).includes(id)),inAlso=(c.also||[]).map(catOf).filter(Boolean),
+   L=[n?(par?`<b>${n}</b> ${n===1?"товар перейде":"товарів перейдуть"} у категорію «${esc(par.name)}».`:`<b>${n}</b> ${n===1?"товар залишиться":"товарів залишаться"} без категорії — їх не буде видно в каталозі за категоріями.`):"Товарів у ній немає.",
+    cross.length?`Підкатегорії ${cross.map(x=>"«"+esc(x.name)+"»").join(", ")} більше не показуватимуться в ній.`:"",
+    inAlso.length?`Вона зникне також із ${inAlso.map(x=>"«"+esc(x.name)+"»").join(", ")}.`:"",
+    "Її сторінка на сайті й у Google (…/c/…) зникне протягом години; банер, опис і налаштування фільтрів буде втрачено.","Скасувати видалення не можна."].filter(Boolean);
+  (async()=>{if(!await this.ask({title:`Видалити ${kind} «${c.name}»?`,html:`<ul class="askdel">${L.map(x=>`<li>${x}</li>`).join("")}</ul>`,ok:"Далі",danger:true}))return;
+   if(!await this.ask({title:"Остаточне підтвердження",html:`<p>${kind[0].toUpperCase()+kind.slice(1)} «${esc(c.name)}» буде видалено назавжди.</p>`,ok:"Видалити назавжди",danger:true,type:c.name}))return;
+   if(!catOf(id))return;
+  S.categories=S.categories.filter(x=>x.id!==id);S.categories.forEach(x=>{if((x.also||[]).includes(id))x.also=x.also.filter(y=>y!==id)});S.products.forEach(p=>{if(p.cat===id)p.cat=par?par.id:""});save();chrome();render();toast(`${kind[0].toUpperCase()+kind.slice(1)} «${c.name}» видалено`)})()},
  catmv:()=>{const C=S.categories,c=catOf(id);if(!c)return;const sib=catParent(c)?ownSubs(c.parent):topCats(),k=sib.indexOf(c),o=sib[k+ +el.dataset.d];if(!o)return;
   const a=C.indexOf(c),b=C.indexOf(o);[C[a],C[b]]=[C[b],C[a]];save();chrome();render()},
  catsub:()=>{const r=$(`tr.catnew[data-p="${id}"]`);if(!r)return;r.hidden=!r.hidden;if(!r.hidden)r.querySelector("input[name=name]").focus()},
