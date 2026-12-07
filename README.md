@@ -7,6 +7,7 @@ Online store for cozy home goods: ceramics, textiles, lighting and décor.
 - `index.html` + `assets/` — the live storefront (English). Served by GitHub Pages.
 - `p/`, `c/`, `sitemap.xml` … — separate pages for every product and category for Google and link previews, generated automatically (see `src/README.md`).
 - `seller/` — Seller Central (admin panel, sign-in with 2FA, hidden from search engines).
+- **[docs/PAGES.md](docs/PAGES.md) — карта сторінок: яка сторінка де знаходиться (адреса, файл з кодом, окрема адреса для Google).**
 - `src/` — source code (`shared/`, `store/`, `seller/`), built with `src/build.py`.
 - `supabase/` — database structure (tables, access rules, triggers), split by area. No data, no secrets.
 
