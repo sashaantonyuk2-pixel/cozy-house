@@ -55,7 +55,7 @@ Google не бачить адрес з `#` як окремих сторінок.
 | Shipping addresses | `#/account/addresses` | `store/account.js` |
 | Profile (особисті дані, вхід і безпека) | `#/account/profile` | `store/account.js` |
 
-Спільне для всіх сторінок магазину: смуга «Coming soon» (режим розробки), шапка, меню, футер, кошик-шторка, чат — `store/body.html`, `store/store.js`, `store/chat.js`; стилі — `shared/style.css` + `store/theme.css`; дані й допоміжні функції — `shared/core.js`, підключення до бази — `shared/supabase.js`.
+Спільне для всіх сторінок магазину: смуга «Coming soon» (режим розробки), шапка, меню, футер, кошик-шторка, чат (з кнопкою «End chat») — `store/body.html`, `store/store.js`, `store/chat.js`; стилі — `shared/style.css` + `store/theme.css`; дані й допоміжні функції — `shared/core.js`, підключення до бази — `shared/supabase.js`.
 
 ## Seller Central (кабінет продавця)
 

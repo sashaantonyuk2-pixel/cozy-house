@@ -487,3 +487,9 @@ a.amhead b i{font-style:normal;color:var(--muted);font-weight:500;margin-left:2p
 .footsoc{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .footsoc a{display:inline-block;padding:5px 12px;border:1px solid rgba(255,255,255,.28);border-radius:999px;font-size:13.5px;line-height:1.3}
 .footsoc a:hover{border-color:rgba(255,255,255,.6)}
+
+/* chat: «End chat» button in the header and the confirm bar under it */
+.chead .cend{background:transparent;border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:4px 10px;font:inherit;font-size:12.5px;cursor:pointer;white-space:nowrap}
+.chead .cend:hover{background:rgba(255,255,255,.14)}
+.cendbar{padding:12px 16px;background:#f6f1e8;border-bottom:1px solid var(--line,#e5e0d6);font-size:13.5px}
+.cendbar[hidden]{display:none}.cendbar p{margin:0 0 8px}.cendbar div{display:flex;gap:8px}
