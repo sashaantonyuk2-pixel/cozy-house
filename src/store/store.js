@@ -24,6 +24,10 @@ function qtyLimit(){const v=String((S.settings||{}).maxQtyPerItem??"").trim(),n=
 function lineMax(l){const p=prod(l.id);if(!p)return 0;const k=lkey(l),others=cart.filter(x=>x.id===l.id&&lkey(x)!==k).reduce((s,x)=>s+x.qty,0),byLimit=Math.max(0,qtyLimit()-others);
  if(hasVar(p))return Math.min(vStock(p,l.opt),byLimit);return Math.min(Math.max(0,p.stock-others),byLimit)}
 const limitMsg=()=>`Limit ${qtyLimit()} per order for this item`;
+/* a cart saved before the limit (or before the shop lowered it) is trimmed to the limit, once settings are known */
+function clampCart(){const lim=qtyLimit();if(lim===Infinity||!cart.length)return;const tot={};let cut=false;
+ cart.forEach(l=>{const used=tot[l.id]||0,ok=Math.max(0,Math.min(l.qty,lim-used));if(ok<l.qty){l.qty=ok;cut=true}tot[l.id]=used+l.qty});
+ if(cut){cart=cart.filter(l=>l.qty>0);setCart(cart);toast(`Some quantities were lowered — limit ${lim} per order for each item`)}}
 const lineByKey=k=>cart.find(x=>lkey(x)===k);
 /* "Buy now": checkout of a single item without touching the cart */
 let buyNow=LS.get("buynow",null);
@@ -222,6 +226,7 @@ function holBar(){const b=$("#holbar");if(!b)return;const m=holidayMsg(mktCfg().
  b.innerHTML=`<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8c-1.5-3-5-3.5-5-1.5S10 8 12 8zm0 0c1.5-3 5-3.5 5-1.5S14 8 12 8z"/></svg><span>${esc(m.text)}</span>${m.kind!=="after"?`<a href="#/delivery">Shipping details</a>`:""}`}
 /* ===== chrome ===== */
 function chrome(){
+ try{clampCart()}catch(e){}
  const st=S.settings;document.title=st.name+(st.tagline?" — "+st.tagline:"");
  $("#promo").textContent=st.promo||"";holBar();try{Px.late()}catch(e){}{const db=$("#devbar");if(db){db.hidden=!devOn();db.innerHTML=devOn()?`<span aria-hidden="true">🚧</span> <b>Coming soon.</b> ${esc(DEV_MSG)}`:""}}$("#brandName").textContent=st.name;$("#brandTag").textContent=st.tagline||"";
  $("#nav").innerHTML=[["#/",t("home")],["#/shop","All products"]].map(([h,l])=>`<a href="${h}"${h==="#/"?' class="navhome"':""}>${esc(l)}</a>`).join("")+topCats().map(c=>{const subs=subCats(c.id);if(!subs.length)return `<a href="#/shop?cat=${c.id}">${esc(c.name)}</a>`;
