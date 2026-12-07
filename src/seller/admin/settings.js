@@ -63,17 +63,16 @@ INTS:[["telegram","send","Telegram","Нові замовлення, повідо
  ["ga","chart","Google Analytics","Відвідування, джерела трафіку й конверсії в Google Analytics 4.",1],["gmc","bag","Google Merchant Center","Товари в Google Shopping і безкоштовних оголошеннях Google.",1],
  ["instagram","camera","Instagram","Посилання в профілі, мітки товарів у постах і Reels, Meta Pixel — переходи на сайт.",0,1],["threads","chat","Threads","Посилання в профілі й постах — переходи на сайт видно в Аналітиці.",0,1],
  ["facebook","users","Facebook","Сторінка магазину, вкладка «Shop» з товарами, Meta Pixel для реклами.",0,1],["tiktok","play","TikTok","Посилання в профілі, TikTok Pixel і каталог для реклами — переходи на сайт.",0,1],
- ["pinterest","clip","Pinterest","Товари як піни з ціною й посиланням на сайт.",1],["suppliers","box","API постачальників","Автоматичні залишки й ціни від постачальників.",1],
- ["email","mail","Пошта для покупців","Автоматичні листи покупцям — після підключення власного домену й корпоративної пошти.",1]],
+ ["pinterest","clip","Pinterest","Товари як піни з ціною й посиланням на сайт.",1],["suppliers","box","API постачальників","Автоматичні залишки й ціни від постачальників.",1]],
 integrations(){setTimeout(()=>this.intStatus(),0);return `<div class="ahead"><h1>Інтеграції</h1></div><div class="intlist">${this.INTS.map(([k,i,n,d,plan])=>`<a class="intcard" href="#/admin/settings/integrations/${k}"><span class="intic">${aIcon(i)}</span><span class="intb"><b>${n}</b><span class="ints ${plan?"plan":""}" id="int-${k}">${plan?"Заплановано":"перевірка…"}</span></span><span class="intgo" aria-hidden="true">›</span></a>`).join("")}</div>`},
 async intStatus(){const set=(k,t,ok)=>{const e=$("#int-"+k);if(e){e.textContent=t;e.className="ints"+(ok?" ok":"")}};
  SOC.forEach(([k])=>{const st=this.socState(k);set(k,st.t,st.ok)});
  sb.rpc("seller_telegram_status").then(({data,error})=>set("telegram",error?"—":data.enabled?"✓ Підключено":data.token_set?"Не завершено":"Не підключено",!error&&data.enabled),()=>set("telegram","—"));
  try{const r=await fetch(SB_URL+"/functions/v1/payments-status?ping=1",{headers:{apikey:SB_KEY}}),d=await r.json();set("stripe",!d.configured?"Не підключено":d.on?"✓ Підключено":"Ключі додано, оплату вимкнено",d.configured&&d.on)}catch(e){set("stripe","Не підключено")}},
-intDetail(k){const I=this.INTS.find(x=>x[0]===k),back=`<div class="crumbs" style="margin-bottom:8px"><a href="#/admin/settings/integrations">← Інтеграції</a></div>`;if(!I)return back+`<div class="empty"><b>Інтеграцію не знайдено</b></div>`;
+intDetail(k){if(k==="email"){location.replace("#/admin/settings/mail");return ""}const I=this.INTS.find(x=>x[0]===k),back=`<div class="crumbs" style="margin-bottom:8px"><a href="#/admin/settings/integrations">← Інтеграції</a></div>`;if(!I)return back+`<div class="empty"><b>Інтеграцію не знайдено</b></div>`;
  if(SOC.some(x=>x[0]===k))return back+this.socPage(k);
- if(k==="email"){location.replace("#/admin/settings/mail");return ""}if(k==="telegram")return back+this.settings("tg");if(k==="stripe")return back+this.settings("stripe");
- return back+`<div class="ahead"><h1>${I[2]}</h1></div><section class="panel"><p style="margin-top:0">${I[3]}</p><p class="muted"><span class="ints plan">Заплановано</span> — підключимо згодом. ${k==="email"?"Спершу потрібен власний домен і корпоративна пошта.":k==="gmc"||k==="ga"?"Найкраще — після підключення власного домену.":""}</p></section>`},
+ if(k==="telegram")return back+this.settings("tg");if(k==="stripe")return back+this.settings("stripe");
+ return back+`<div class="ahead"><h1>${I[2]}</h1></div><section class="panel"><p style="margin-top:0">${I[3]}</p><p class="muted"><span class="ints plan">Заплановано</span> — підключимо згодом. ${k==="gmc"||k==="ga"?"Найкраще — після підключення власного домену.":""}</p></section>`},
 /* ---- Instagram / Threads / Facebook / TikTok: traffic to the site (profile links, pixels, product catalog) ---- */
 socState(k){const s=S.settings,link=!!socialUrl(k,s[k]),px=k==="instagram"||k==="facebook"?pixelId("metaPixel"):k==="tiktok"?pixelId("tiktokPixel"):"";
  const parts=[link?"посилання":"",px?"піксель":""].filter(Boolean);return{ok:!!parts.length,t:parts.length?"✓ Додано: "+parts.join(", "):"Не підключено"}},
