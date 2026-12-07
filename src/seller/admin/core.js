@@ -66,6 +66,8 @@ change(el){const k=el.dataset.ach,id=el.dataset.id,p=id&&prod(id);
  else if(k==="filtercat"){const f=el.form;const n=new URLSearchParams();const fd=new FormData(f);fd.get("q")&&n.set("q",fd.get("q"));fd.get("cat")&&n.set("cat",fd.get("cat"));fd.get("sup")&&n.set("sup",fd.get("sup"));const cs=new URLSearchParams(location.hash.split("?")[1]||"").get("stock");cs&&n.set("stock",cs);const so=fd.get("sort");so&&so!==(cs?"stock":"new")&&n.set("sort",so);location.hash="#/admin/products"+(n.toString()?"?"+n:"")}
  else if(k==="ostatus"){const v=el.value;el.disabled=true;sb.from("orders").update({status:v}).eq("id",+id).then(({error})=>{el.disabled=false;toast(error?"⚠︎ "+error.message:"Статус: "+Admin.ST[v]+(v==="cancelled"?" · товари повернено на склад":""));if(!error){const o=Admin.ordersData.find(x=>x.id===+id);if(o)o.status=v;refreshAdminCatalog();if($("#ordPage"))Admin.fillOrder(+id)}})}
  else if(k==="ordcnt")this.ordSetPer(+el.value);
+ /* refund: «Часткове / Інша сума» → the amount field becomes editable */
+ else if(k==="refmode"||k==="retrefmode"){const a=el.form&&el.form.amount;if(a){a.disabled=el.value!=="part";if(!a.disabled){a.focus();a.select()}}}
  else if(k==="ordper"){const c=el.form.querySelector(".ordcustom");if(el.value==="custom"){c.hidden=false;el.form.from.focus();return}c.hidden=true;location.hash=this.ordHref({period:el.value==="all"?"":el.value,from:"",to:"",page:""})}
  else if(k==="oact"){const act=el.value;el.value="";if(!act)return;if(act==="open"){location.hash="#/admin/order/"+id;return}
   this.click(act,{dataset:{id},closest:()=>null,parentNode:el.parentNode},{preventDefault(){},stopPropagation(){}})}
@@ -203,6 +205,7 @@ submit(k,f){
   sb.from("chat_messages").insert({thread_id:tid,sender:"seller",body:text.slice(0,2000)}).then(({error})=>{b.disabled=false;if(error)return toast("⚠︎ "+error.message);toast("Надіслано в чат ✓");f.body.value=""});return}
  if(k==="ocmail"){const o=this.ordersData.find(x=>x.id===+f.dataset.id),c=(o||{}).customer||{};if(!c.email)return toast("У замовленні немає email");if(!f.body.value.trim())return toast("Напишіть текст листа");location.href=`mailto:${encodeURIComponent(c.email)}?subject=${encodeURIComponent(f.subject.value.trim())}&body=${encodeURIComponent(f.body.value)}`;return}
  if(k==="opay"||k==="orefund"||k==="oaddr"||k==="odelay")return this.orderSubmit(k,f);
+ if(k==="retref")return this.retRefundSubmit(f);
  if(k==="chatreply"){const body=f.body.value.trim(),id=f.dataset.id,P=this.chatPend[id]||[];if(!body&&!P.length)return;const b=f.querySelector("button.primary");b.disabled=true;
   (async()=>{let files=[];try{if(P.length){b.textContent="Завантаження…";files=await this.chatAdmUpload(id)}}catch(e){b.disabled=false;b.textContent="Надіслати";return toast("⚠︎ "+(e.message||e))}b.textContent="Надіслати";
    const{error}=await sb.from("chat_messages").insert({thread_id:id,sender:"seller",body,...(files.length?{files}:{})});b.disabled=false;if(error)return toast("⚠︎ "+error.message);

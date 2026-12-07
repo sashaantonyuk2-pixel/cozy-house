@@ -271,9 +271,11 @@ slip(id){const o=this.ordersData.find(x=>x.id===+id);if(!o)return;const c=o.cust
  <p class="small">Items: ${(o.items||[]).reduce((s,i,k)=>s+(o.status==="confirmed"?this.remQ(o,k):this.liveQ(i)),0)}${c.comment?` · Note: ${esc(c.comment)}`:""}</p>
  <p class="slipthanks">Thank you for shopping with ${esc(st.name)}!${st.email?` Questions? ${esc(st.email)}`:""}</p></div></div>`;
  document.body.classList.add("printing")},
+/* refund through Stripe (Edge Function payments-refund; owner with 2FA) → {ok, msg} */
+async stripeRefundCall(id,amt){try{const{data:ss}=await sb.auth.getSession();const r=await fetch(SB_URL+"/functions/v1/payments-refund",{method:"POST",headers:{"Content-Type":"application/json",apikey:SB_KEY,Authorization:"Bearer "+(ss&&ss.session?ss.session.access_token:"")},body:JSON.stringify({order_id:id,amount:amt})});
+  const d=await r.json().catch(()=>({}));if(r.ok)return{ok:true};return{ok:false,msg:d.error==="BAD_AMOUNT"?"Можна повернути щонайбільше "+money(d.left):d.error==="NOT_ALLOWED"?"Немає доступу (увійдіть знову з 2FA)":d.error==="NO_STRIPE_PAYMENT"?"Платіж Stripe для цього замовлення не знайдено":d.message||d.error||("помилка "+r.status)}}catch(e){return{ok:false,msg:e.message||String(e)}}},
 async stripeRefund(id,amt,f){const b=f&&f.querySelector("button.primary,button");if(b)b.disabled=true;
- try{const{data:ss}=await sb.auth.getSession();const r=await fetch(SB_URL+"/functions/v1/payments-refund",{method:"POST",headers:{"Content-Type":"application/json",apikey:SB_KEY,Authorization:"Bearer "+(ss&&ss.session?ss.session.access_token:"")},body:JSON.stringify({order_id:id,amount:amt})});
-  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error==="BAD_AMOUNT"?"Можна повернути щонайбільше "+money(d.left):d.error==="NOT_ALLOWED"?"Немає доступу (увійдіть знову з 2FA)":d.message||d.error||("помилка "+r.status));
+ try{const res=await this.stripeRefundCall(id,amt);if(!res.ok)throw new Error(res.msg);
   toast("Кошти повернено через Stripe ✓ ("+money(amt)+")");this.afterOrderChange(id)}
  catch(e){toast("⚠︎ Stripe: "+(e.message||e))}finally{if(b)b.disabled=false}},
 });
