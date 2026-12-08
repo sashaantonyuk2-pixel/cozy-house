@@ -402,3 +402,4 @@ tr.artrnew td{background:#fff9f7}
 .refcomp{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}.refcomp>summary{cursor:pointer;font-weight:600;color:#9a3d2a;font-size:14px}.refcomp[open]>summary{margin-bottom:10px}
 .bkhead{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:12px;flex-wrap:wrap}
 .bkdue{margin:0 0 14px}
+.wallbox{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:10px 12px}.wallbox summary{cursor:pointer;font-weight:600}.wallrow{display:flex;gap:10px}.wallrow label{display:flex;flex-direction:column;gap:4px;font-size:13px;flex:1}.wallimg{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}.wallthumb{width:90px;height:90px;object-fit:contain;background:repeating-conic-gradient(#eee 0 25%,#fff 0 50%) 0 0/14px 14px;border-radius:6px;border:1px solid var(--line)}

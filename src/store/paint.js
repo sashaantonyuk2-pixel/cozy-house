@@ -215,23 +215,23 @@ document.addEventListener("input",e=>{const f=e.target.form;if(f&&f.dataset.form
 /* ===== «See it on your wall»: the buyer's room photo + the painting at real scale, all in the browser =====
    Nothing is uploaded: the photo is read with createObjectURL and dropped when the dialog closes.
    Scale: a ruler with two handles — the buyer puts it over something of known width (a sofa, a door) and types its length. */
-const Wall={room:"",art:"",ppi:0,ruler:null,pos:null,sz:null,rot:false,
+const Wall={room:"",art:"",ppi:0,ruler:null,pos:null,sz:null,rot:false,o:null,
  sizes(){const A=artCfg("paint");return (A.sizes||[]).filter(s=>s.w>0&&s.h>0)},
  cur(){const[w,h]=Paint.dims?Paint.dims():[0,0];return w>0&&h>0?[w,h]:(this.sizes()[0]?[this.sizes()[0].w,this.sizes()[0].h]:[16,20])},
  artSrc(){const f=(Paint.files||[]).find(x=>x&&x.file&&/^image\//.test(x.file.type||""));if(f){if(!this._fu||this._ff!==f.file){if(this._fu)URL.revokeObjectURL(this._fu);this._fu=URL.createObjectURL(f.file);this._ff=f.file}return this._fu}
   const w=(Paint.all||[]).find(x=>(x.kind||"paint")==="paint"&&/^https:/.test(x.image||""));return w?w.image:""},
- open(){let d=$("#wallDlg");if(!d){d=document.createElement("dialog");d.id="wallDlg";d.className="walldlg";d.setAttribute("aria-label","See it on your wall");document.body.appendChild(d);
+ open(o){this.o=o&&o.img?o:null;let d=$("#wallDlg");if(!d){d=document.createElement("dialog");d.id="wallDlg";d.className="walldlg";d.setAttribute("aria-label","See it on your wall");document.body.appendChild(d);
    d.addEventListener("close",()=>this.clear());d.addEventListener("click",e=>{if(e.target===d)d.close()})}
-  this.sz=this.cur();this.rot=false;this.art=this.artSrc();d.innerHTML=this.html();d.showModal();this.bind(d);this.paint()},
+  this.sz=this.o?[+this.o.w,+this.o.h]:this.cur();this.rot=false;this.art=this.o?this.o.img:this.artSrc();d.innerHTML=this.html();d.showModal();this.bind(d);this.paint()},
  clear(){if(this.room)URL.revokeObjectURL(this.room);this.room="";this.ppi=0;this.ruler=null;this.pos=null},
- html(){const S=this.sizes(),[w,h]=this.sz;return `<div class="wallhd"><h2>See it on your wall</h2><button type="button" class="wallx" data-w="close" aria-label="Close">✕</button></div>
+ html(){const S=this.o?[]:this.sizes(),[w,h]=this.sz;return `<div class="wallhd"><h2>See it on your wall</h2><button type="button" class="wallx" data-w="close" aria-label="Close">✕</button></div>
   <div class="wallbody"><div class="wallstage" id="wallStage">${this.room?"":`<label class="wallpick"><input type="file" accept="image/*" data-w="photo" hidden><b>Choose a photo of your room</b><span>Stand straight in front of the wall. The photo stays on your device — we don’t upload or keep it.</span><span class="btn primary">Choose photo</span></label>`}</div>
-  <div class="wallside"><label>Size<select class="field" data-w="size">${S.map(s=>`<option value="${s.w}x${s.h}" ${s.w===w&&s.h===h||s.w===h&&s.h===w?"selected":""}>${s.w}×${s.h} in</option>`).join("")}${S.some(s=>s.w===w&&s.h===h||s.w===h&&s.h===w)?"":`<option value="${w}x${h}" selected>${w}×${h} in (your size)</option>`}</select></label>
-   <button type="button" class="btn sm" data-w="rot">⟲ Rotate</button>
+  <div class="wallside">${this.o?`<div class="wallmeas"><b>${esc(this.o.name||"This item")}</b><span>Size: ${esc(String(w))}×${esc(String(h))} in</span></div>`:`<label>Size<select class="field" data-w="size">${S.map(s=>`<option value="${s.w}x${s.h}" ${s.w===w&&s.h===h||s.w===h&&s.h===w?"selected":""}>${s.w}×${s.h} in</option>`).join("")}${S.some(s=>s.w===w&&s.h===h||s.w===h&&s.h===w)?"":`<option value="${w}x${h}" selected>${w}×${h} in (your size)</option>`}</select></label>
+   <button type="button" class="btn sm" data-w="rot">⟲ Rotate</button>`}
    <div class="wallmeas"><b>1. Set the scale</b><span>Drag the ends of the dotted line over something you know the width of — a sofa, a door, a window.</span><label>That line is<input class="field" type="number" min="5" max="400" step="1" value="${this.ruler?this.ruler.len:84}" data-w="len" inputmode="numeric"> in</label><span class="muted small">A typical sofa is 84 in, a door is 32–36 in.</span></div>
-   <div class="wallmeas"><b>2. Move the painting</b><span>Drag it where you’d hang it.</span></div>
+   <div class="wallmeas"><b>2. Move the ${this.o?"item":"painting"}</b><span>Drag it where you’d hang it.</span></div>
    ${this.room?`<label class="btn sm">Another photo<input type="file" accept="image/*" data-w="photo" hidden></label>`:""}
-   <p class="muted small">The painting is shown without a frame. Real colors and texture will look a little different.</p></div></div>`},
+   <p class="muted small">${this.o?"The size is to scale; colors and lighting will look a little different in your room.":"The painting is shown without a frame. Real colors and texture will look a little different."}</p></div></div>`},
  bind(d){d.onclick=e=>{const b=e.target.closest("[data-w]");if(!b)return;const k=b.dataset.w;if(k==="close")d.close();else if(k==="rot"){this.rot=!this.rot;this.paint()}};
   d.onchange=e=>{const t=e.target,k=t.dataset.w;if(k==="photo"&&t.files[0]){if(!/^image\//.test(t.files[0].type))return toast("Please choose a photo (JPG or PNG).");if(this.room)URL.revokeObjectURL(this.room);this.room=URL.createObjectURL(t.files[0]);this.ruler=null;this.pos=null;d.innerHTML=this.html();this.bind(d);this.paint()}
    else if(k==="size"){const[w,h]=t.value.split("x").map(Number);this.sz=[w,h];this.paint()}};
@@ -243,7 +243,7 @@ const Wall={room:"",art:"",ppi:0,ruler:null,pos:null,sz:null,rot:false,
   const R=this.ruler,px=Math.hypot(R.b[0]-R.a[0],R.b[1]-R.a[1]);this.ppi=px/R.len;
   let[w,h]=this.sz;if(this.rot)[w,h]=[h,w];
   const aw=w*this.ppi,ah=h*this.ppi;if(!this.pos)this.pos=[W/2,H*.38];const[cx,cy]=this.pos,art=$("#wallArt");
-  Object.assign(art.style,{width:aw+"px",height:ah+"px",left:(cx-aw/2)+"px",top:(cy-ah/2)+"px",backgroundImage:this.art?`url("${this.art}")`:""});art.classList.toggle("noimg",!this.art);
+  Object.assign(art.style,{width:aw+"px",height:ah+"px",left:(cx-aw/2)+"px",top:(cy-ah/2)+"px",backgroundImage:this.art?`url("${this.art}")`:""});art.classList.toggle("noimg",!this.art);art.classList.toggle("cut",!!this.o);
   const ln=st.querySelector("#wallRuler line");ln.setAttribute("x1",R.a[0]);ln.setAttribute("y1",R.a[1]);ln.setAttribute("x2",R.b[0]);ln.setAttribute("y2",R.b[1]);
   st.querySelectorAll(".wallh").forEach(h=>{const p=R[h.dataset.h==="0"?"a":"b"];h.style.left=p[0]+"px";h.style.top=p[1]+"px"});
   const l=$("#wallLbl");l.textContent=R.len+" in";l.style.left=(R.a[0]+R.b[0])/2+"px";l.style.top=(R.a[1]+R.b[1])/2+"px";art.title=`${w}×${h} in`},
