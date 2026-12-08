@@ -153,7 +153,14 @@ function orderLead(o){const it=(o.items||[]).map((x,i)=>({x,q:(+x.qty||0)-(+x.ca
 const shipsIn=o=>{const L=orderLead(o),T=shipTerms();return L?"includes made-to-order items and ships in "+leadTxt(L):`ships within ${rngTxt(T.prep)} business days`};
 
 /* ===== made-for-you pages: paintings (#/paintings, S.settings.art) and weaving (#/handwoven, S.settings.weave) ===== */
-const ART_DEF={on:false,title:"Your photo, painted by hand",lead:"Send us a photo or any picture you love. We paint it in the size you choose, and you can follow the work as it happens.",
+/* painting techniques: the buyer picks one on #/paintings; it goes to the request as «item»; pct = price change in % */
+const ART_MEDIA=[{id:"acrylic",name:"Acrylic painting",desc:"Rich color and visible brushstrokes on canvas. Bright, textured and made to last.",img:"images/art/medium-acrylic.webp",pct:0},
+ {id:"watercolor",name:"Watercolor",desc:"Soft, airy color on watercolor paper. Light and gentle, lovely for portraits and nature.",img:"images/art/medium-watercolor.webp",pct:0},
+ {id:"drawing",name:"Pencil drawing",desc:"Graphite on paper in black and white. Classic, detailed and quietly expressive.",img:"images/art/medium-drawing.webp",pct:0}];
+/* «images/…» = a file in this repo (works from the store and from Seller Central), https://… = uploaded */
+const artImg=u=>/^https:\/\//.test(u||"")?u:/^images\/[\w\/.-]+$/.test(u||"")?(typeof location!=="undefined"&&/\/seller\//.test(location.pathname)?"../":"")+u:"";
+const artMedia=A=>(Array.isArray(A.media)?A.media:[]).filter(m=>m&&String(m.name||"").trim());
+const ART_DEF={on:false,mediaTitle:"Choose a technique",mediaText:"The same photo can turn into very different pictures. Pick the look that fits your room. Not sure? Leave a note in your request and we’ll help you choose.",mediaPhoto:"images/art/medium-photo.webp",media:ART_MEDIA,title:"Your photo, painted by hand",lead:"Send us a photo or any picture you love. We paint it in the size you choose, and you can follow the work as it happens.",
  fromTitle:"Made from a photo or a picture",fromText:"A family portrait, your pet, the house you grew up in, a place from a trip. A phone photo is enough.",fromList:"Any photo, screenshot or picture as a reference\nAny size\nPhotos and videos of the work on request",
  galNote:"",storyTitle:"The story behind the canvas",story:"",artist:"",storyImg:"",storyImg2:"",artistTitle:"Meet the artist",artistRole:"",artistBio:"",artistImg:"",
  sizes:[[8,10],[11,14],[12,16],[16,20],[18,24],[24,30],[24,36]].map(([w,h])=>({w,h,price:null,time:""})),max:864,face:0,
@@ -176,7 +183,7 @@ const artSz=(w,h,ft)=>`${+w}×${+h} in`+(ft&&w>=24&&h>=36&&w%12===0&&h%12===0?` 
 /* price and time for a size: listed size → its price; a custom size between two listed ones → in proportion to the area;
    larger than the limit (or no price) → null = individual quote. Weaving: sizes of one product type; the limit is its largest listed size */
 function artPrice(w,h,faces,A,type){A=A||artCfg();if(type!=null&&A.sizes.some(s=>s.type)){const L=A.sizes.filter(s=>s.type===type);A={...A,sizes:L,max:Math.max(0,...L.map(s=>s.w*s.h))}}
- const a=w*h,k=1+(+A.face||0)/100*Math.max(0,faces||0),P=A.sizes.filter(s=>+s.price>0).map(s=>({a:s.w*s.h,p:+s.price})).sort((x,y)=>x.a-y.a),ex=A.sizes.find(s=>s.w===w&&s.h===h||s.w===h&&s.h===w),T=[...A.sizes].sort((x,y)=>x.w*x.h-y.w*y.h).find(s=>s.w*s.h>=a&&s.time);
+ const a=w*h,k=(1+(+A.face||0)/100*Math.max(0,faces||0))*(A.mult>0?A.mult:1),P=A.sizes.filter(s=>+s.price>0).map(s=>({a:s.w*s.h,p:+s.price})).sort((x,y)=>x.a-y.a),ex=A.sizes.find(s=>s.w===w&&s.h===h||s.w===h&&s.h===w),T=[...A.sizes].sort((x,y)=>x.w*x.h-y.w*y.h).find(s=>s.w*s.h>=a&&s.time);
  const big=!(a>0)||a>(+A.max||0);let p=null;if(!big){if(ex)p=+ex.price>0?+ex.price:null;else if(P.length){if(a<=P[0].a)p=P[0].p;else for(let i=1;i<P.length;i++)if(a<=P[i].a){p=P[i-1].p+(P[i].p-P[i-1].p)*(a-P[i-1].a)/(P[i].a-P[i-1].a);break}}}
  return{big,price:p==null?null:ex&&k===1?p:Math.round(p*k/5)*5,time:big?"":ex?ex.time||"":T?T.time:""}}
 
