@@ -8,6 +8,11 @@
 
 <!-- NEW ENTRIES BELOW -->
 
+## 2026-12-08 — Очищення історії запусків задач
+- Міграція `58_cron_history_cleanup`: `private.cron_history_cleanup()` видаляє записи `cron.job_run_details`, старші за 7 днів. Запускається щоночі о 03:27 UTC (задача `cron-history-cleanup`). Причина: pg_cron сам їх не чистить, а одна лише `monitor-site` додає 288 записів на добу.
+- Задачі за розкладом тепер: `auto-deliver-orders` (11:00 UTC), `monitor-site` (кожні 5 хв), `audit-log-cleanup` (03:17 UTC), `cron-history-cleanup` (03:27 UTC).
+
+
 ## 2026-12-08 — Журнал дій: зберігати 180 днів
 - Налаштування `logKeepDays` = 180 (дані в базі, на прохання власника). Нічне очищення тепер видаляє записи, старші за 180 днів.
 
