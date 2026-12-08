@@ -8,6 +8,11 @@
 
 <!-- NEW ENTRIES BELOW -->
 
+## 2026-12-08 — Turnstile увімкнено повністю
+- Власник додав Secret Key (Supabase Secret `TURNSTILE_SECRET` і Authentication → Attack Protection → Turnstile). Перевірено: `captcha-pass` відхиляє фальшивий токен (`invalid-input-response`), Supabase Auth відхиляє запит без токена (`captcha_failed`). Власник увійшов у Seller Central і в кабінет покупця, форма контактів надіслана зі справжнім пропуском.
+- `store_settings.captchaOn = true`: форма контактів і заявки на картини та ткацтво без пропуску тепер відхиляються.
+
+
 ## 2026-12-08 — Захист форм від ботів (Cloudflare Turnstile)
 - `src/shared/captcha.js`: віджет Turnstile (site key `0x4AAAAAAGmeKP6n3cwbVVL8`, режим `interaction-only`) сам з'являється в кожній `form[data-captcha]`. `Captcha.token(form)` дає токен для Supabase Auth, `Captcha.pass(form)` — одноразовий пропуск для форм бази.
 - Захищено:
