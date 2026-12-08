@@ -8,6 +8,14 @@
 
 <!-- NEW ENTRIES BELOW -->
 
+## 2026-12-08 — Картини й ткацтво: ціни позначено як приблизні
+- `#/paintings` і `#/handwoven`, «Price by size»:
+  - у підзаголовку: «Choose a size to see an approximate price and the time. The final price depends on your photo (request) and the details, and we confirm it with you before you pay anything.»;
+  - на кнопках розмірів «≈ $500»;
+  - у панелі ціни підпис **APPROXIMATE PRICE** і сума «≈ $500». Під кнопкою: «This is an estimate. We confirm the final price after we see your photo, before you pay anything.» (у ткацтві — «…after we agree on the colors and details.»).
+- На картках технік: «From ≈ $…».
+
+
 ## 2026-12-08 — Картини: окрема ціна для кожної техніки
 - Seller Central → Картини → «Сторінка і ціни» → «Ціни за розміром»: замість однієї колонки «Ціна, $» тепер колонка на кожну техніку (**Acrylic painting, $ / Watercolor, $ / Pencil drawing, $**). Назви колонок беруться з розділу «Техніки».
   - Перша колонка — базова ціна (`size.price`). Інші пишуться в `size.prices[<id техніки>]`.
