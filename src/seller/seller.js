@@ -22,7 +22,7 @@ async check(msg){
  sessionStorage.removeItem("teamCode");this.role=adm.role||"owner";
  const{data:aal}=await sb.auth.mfa.getAuthenticatorAssuranceLevel();
  if(aal&&aal.currentLevel==="aal2"){
-  try{S=await this.loadSup(await fetchCatalog());this.snapshot();await Admin.tplLoad();this.state="ready";LS.set("noTrack",true);this.chrome();Admin.ntStart();if(!/^#\/admin/.test(location.hash))location.hash="#/admin";else render()}
+  try{S=await this.loadSup(await fetchCatalog());this.snapshot();await Admin.tplLoad();this.state="ready";LS.set("noTrack",true);this.logIn();this.chrome();Admin.ntStart();if(!/^#\/admin/.test(location.hash))location.hash="#/admin";else render()}
   catch(e){this.state="error";this.msg=e.message;this.render0()}
   return}
  const{data:f}=await sb.auth.mfa.listFactors();
@@ -77,8 +77,12 @@ async submit(k,f){const fd=Object.fromEntries(new FormData(f)),btn=f.querySelect
   if(error)return this.sMsg(/invalid|expired/i.test(error.message)?"Невірний або застарілий код. Спробуйте наступний код із застосунку.":esc(error.message));
   this.enroll=null;return this.check()}
  }catch(e){btn.disabled=false;this.sMsg(esc(e.message))}},
+/* Журнал дій: one «login» row per session (the server skips repeats), «logout» on Вийти / auto sign-out */
+devLabel(){const u=navigator.userAgent,b=/Edg\//.test(u)?"Edge":/OPR\//.test(u)?"Opera":/Firefox\//.test(u)?"Firefox":/Chrome\//.test(u)?"Chrome":/Safari\//.test(u)?"Safari":"Browser",o=/iPhone|iPad/.test(u)?"iOS":/Android/.test(u)?"Android":/Mac OS X/.test(u)?"macOS":/Windows/.test(u)?"Windows":/Linux/.test(u)?"Linux":"";return o?b+" · "+o:b},
+logIn(){try{sb.rpc("seller_signed_in",{p_device:this.devLabel()}).then(()=>{},()=>{})}catch(e){}},
 async signOut(msg){
  if(this.dirty||this.syncing){try{await this.flush()}catch(e){}}
+ if(this.state!=="login"&&this.state!=="loading"){try{await Promise.race([sb.rpc("seller_signed_out",{p_reason:msg?"idle":null}),new Promise(r=>setTimeout(r,2500))])}catch(e){}}
  try{await sb.auth.signOut()}catch(e){}S=normalize(demoState());this.state="login";Admin.ntStop();Admin.gsCust=null;Admin.custData=[];this.msg=typeof msg==="string"?msg:"";this.synced=null;location.hash="#/";this.render0()},
 /* ---- sync S → database ---- */
 snapshot(){this.synced=this.snapOf()},

@@ -8,6 +8,16 @@
 
 <!-- NEW ENTRIES BELOW -->
 
+## 2026-12-08 — Журнал дій: входи й виходи з Seller Central
+- Seller Central → Журнал дій показує **«🔑 Вхід у Seller Central»** і **«Вихід із Seller Central»**: хто (email), коли, роль (власник / менеджер / склад), спосіб входу (пароль / Google / Facebook + 2FA-код), браузер і система (напр. «Chrome · macOS») та IP. Автоматичний вихід позначено «автоматично, після 30 хв бездіяльності».
+- Записи про команду (`team`) підписано «Команда …».
+- Міграція `56_seller_signin_log`:
+  - `seller_signed_in(p_device)` пише лише для членів команди, які пройшли 2FA. Один запис на сесію Supabase (`row_id` = `session_id`), тож оновлення сторінки не дублює вхід;
+  - `seller_signed_out(p_reason)`.
+  - Обидві недоступні anon. Записи йдуть в `audit_log` (`table_name = 'auth'`), який не можна змінити чи видалити.
+- `seller.js`: `logIn()` після завантаження кабінету, `devLabel()`. `signOut()` спершу записує вихід (чекає не довше 2.5 с).
+
+
 ## 2026-12-08 — Картини й ткацтво: ціни позначено як приблизні
 - `#/paintings` і `#/handwoven`, «Price by size»:
   - у підзаголовку: «Choose a size to see an approximate price and the time. The final price depends on your photo (request) and the details, and we confirm it with you before you pay anything.»;
