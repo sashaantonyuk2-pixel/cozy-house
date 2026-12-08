@@ -1,5 +1,6 @@
 // Stripe → POST events. Verifies the signature, then:
-//  checkout.session.completed / async_payment_succeeded → creates the order (already paid) + payment record
+//  checkout.session.completed / async_payment_succeeded → creates the order (already paid) + payment record;
+//    for custom art (metadata.kind = art) → art_paid_stripe marks the deposit / balance paid
 //  checkout.session.expired → marks the cart as expired
 //  charge.refunded → updates refund amount and payment status on the order
 import { admin, env, newOrderNo, stripe, verifyStripeSignature } from "../_shared/pay.ts";
@@ -17,6 +18,14 @@ Deno.serve(async (req) => {
 
   if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
     if (obj.payment_status !== "paid") return ok("not paid yet");
+    // custom painting / weaving: deposit or balance (see art-pay)
+    if (obj.metadata?.kind === "art") {
+      const { data, error } = await db.rpc("art_paid_stripe", {
+        p_id: Number(obj.metadata.art_id), p_part: obj.metadata.part, p_amount: Number(obj.amount_total || 0) / 100, p_ref: String(obj.payment_intent || obj.id),
+      });
+      if (error) return new Response("art: " + error.message, { status: 500 });  // Stripe retries
+      return ok("art " + data);
+    }
     const id = obj.metadata?.checkout_id || obj.client_reference_id;
     const { data: cs } = await db.from("checkout_sessions").select("*").eq("id", id).maybeSingle();
     if (!cs) return ok("unknown checkout");
@@ -49,7 +58,7 @@ Deno.serve(async (req) => {
 
   if (event.type === "checkout.session.expired") {
     const id = obj.metadata?.checkout_id || obj.client_reference_id;
-    if (id) await db.from("checkout_sessions").update({ status: "expired" }).eq("id", id).eq("status", "open");
+    if (id && !String(id).startsWith("art-")) await db.from("checkout_sessions").update({ status: "expired" }).eq("id", id).eq("status", "open");
     return ok();
   }
 

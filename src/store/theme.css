@@ -493,3 +493,4 @@ a.amhead b i{font-style:normal;color:var(--muted);font-weight:500;margin-left:2p
 .chead .cend:hover{background:rgba(255,255,255,.14)}
 .cendbar{padding:12px 16px;background:#f6f1e8;border-bottom:1px solid var(--line,#e5e0d6);font-size:13.5px}
 .cendbar[hidden]{display:none}.cendbar p{margin:0 0 8px}.cendbar div{display:flex;gap:8px}
+.ptpaying{margin:0 0 14px;padding:10px 14px;border-radius:8px;background:#eef5ef;border:1px solid #cfe2d2;color:#24452f;font-size:14px}
