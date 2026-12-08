@@ -31,14 +31,14 @@ function viewAuth(sub){
  if(!authReady){return authShell("Account","",`<p class="muted" style="text-align:center">Loading…</p>`)}
  if(sub==="reset")return authShell("Set a new password","Choose a new password for your account.",`<form class="stack" data-form="acReset" novalidate><div><label class="lbl">New password</label><input class="field" name="password" type="password" autocomplete="new-password" minlength="8" required></div><div id="acMsg"></div><button class="btn primary block">Save password</button></form>`);
  if(!user){
-  if(sub==="register")return authShell("Create account","Save your details for faster checkout and see your orders in one place.",`${socialHtml("Sign up")}<form class="stack" data-form="acRegister" novalidate>
+  if(sub==="register")return authShell("Create account","Save your details for faster checkout and see your orders in one place.",`${socialHtml("Sign up")}<form class="stack" data-form="acRegister" data-captcha="signup" novalidate>
    <div class="namerow"><div><label class="lbl">First name</label><input class="field" name="first" autocomplete="given-name" maxlength="60" placeholder="John" required></div><div><label class="lbl">Last name</label><input class="field" name="last" autocomplete="family-name" maxlength="60" placeholder="Smith" required></div></div>
    <div><label class="lbl">Email</label><input class="field" name="email" type="email" autocomplete="email" required></div>
    <div><label class="lbl">Password</label><div class="pw"><input class="field" name="password" type="password" autocomplete="new-password" minlength="8" required><button type="button" class="pwtoggle" data-act="pw">Show</button></div><div class="help">At least 8 characters.</div></div>
    <div id="acMsg"></div><button class="btn primary block">Create account</button>
    <p class="muted small" style="text-align:center">Already have an account? <a class="textlink" href="#/account">Sign in</a></p></form>`);
-  if(sub==="forgot")return authShell("Reset password","Enter your email and we’ll send you a link to set a new password.",`<form class="stack" data-form="acForgot" novalidate><div><label class="lbl">Email</label><input class="field" name="email" type="email" autocomplete="email" required></div><div id="acMsg"></div><button class="btn primary block">Send reset link</button><p class="muted small" style="text-align:center"><a class="textlink" href="#/account">← Back to sign in</a></p></form>`);
-  return authShell("Sign in","Welcome back to CozyHouseVibe.",`${socialHtml("Continue")}<form class="stack" data-form="acLogin" novalidate>
+  if(sub==="forgot")return authShell("Reset password","Enter your email and we’ll send you a link to set a new password.",`<form class="stack" data-form="acForgot" data-captcha="forgot" novalidate><div><label class="lbl">Email</label><input class="field" name="email" type="email" autocomplete="email" required></div><div id="acMsg"></div><button class="btn primary block">Send reset link</button><p class="muted small" style="text-align:center"><a class="textlink" href="#/account">← Back to sign in</a></p></form>`);
+  return authShell("Sign in","Welcome back to CozyHouseVibe.",`${socialHtml("Continue")}<form class="stack" data-form="acLogin" data-captcha="login" novalidate>
    <div><label class="lbl">Email</label><input class="field" name="email" type="email" autocomplete="email" required></div>
    <div><label class="lbl" style="display:flex;justify-content:space-between">Password <a class="textlink small" href="#/account/forgot">Forgot password?</a></label><div class="pw"><input class="field" name="password" type="password" autocomplete="current-password" required><button type="button" class="pwtoggle" data-act="pw">Show</button></div></div>
    <div id="acMsg"></div><button class="btn primary block">Sign in</button>
@@ -61,17 +61,17 @@ async function authSubmit(k,f){
  const email=String(fd.email||"").trim().toLowerCase();
  try{
  if(k==="acLogin"){if(!email||!fd.password)return acMsg("Enter your email and password.");busy(true);
-  const{error}=await sb.auth.signInWithPassword({email,password:fd.password});busy(false);if(error)return acMsg(esc(authErr(error)));
+  const tk=await Captcha.token(f);const{error}=await sb.auth.signInWithPassword({email,password:fd.password,...(tk?{options:{captchaToken:tk}}:{})});Captcha.reset(f);busy(false);if(error)return acMsg(esc(authErr(error)));
   toast("Signed in");location.hash=LS.get("afterLogin","")||"#/account";LS.set("afterLogin","");return}
  if(k==="acRegister"){const name=(String(fd.first||"").trim()+" "+String(fd.last||"").trim()).trim();
   if(!String(fd.first||"").trim()||!String(fd.last||"").trim()||!/^\S+@\S+\.\S+$/.test(email))return acMsg("Enter your first name, last name and a valid email.");if(String(fd.password).length<8)return acMsg("Password must be at least 8 characters.");
-  busy(true);const{data,error}=await sb.auth.signUp({email,password:fd.password,options:{data:{full_name:name},emailRedirectTo:SITE_URL}});busy(false);
+  busy(true);const tk=await Captcha.token(f);const{data,error}=await sb.auth.signUp({email,password:fd.password,options:{data:{full_name:name},emailRedirectTo:SITE_URL,...(tk?{captchaToken:tk}:{})}});Captcha.reset(f);busy(false);
   if(error)return acMsg(esc(authErr(error)));
   if(data.user&&Array.isArray(data.user.identities)&&!data.user.identities.length)return acMsg("An account with this email already exists. <a class='textlink' href='#/account'>Sign in</a>");
   if(!data.session){f.innerHTML=`<div class="okbox">Almost done! We sent a confirmation link to <b>${esc(email)}</b>. Open it to activate your account.</div>`;return}
   toast("Account created");location.hash=LS.get("afterLogin","")||"#/account";LS.set("afterLogin","");return}
  if(k==="acForgot"){if(!/^\S+@\S+\.\S+$/.test(email))return acMsg("Enter a valid email.");busy(true);
-  const{error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:SITE_URL});busy(false);if(error)return acMsg(esc(authErr(error)));
+  const tk=await Captcha.token(f);const{error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:SITE_URL,...(tk?{captchaToken:tk}:{})});Captcha.reset(f);busy(false);if(error)return acMsg(esc(authErr(error)));
   f.innerHTML=`<div class="okbox">If an account exists for <b>${esc(email)}</b>, a reset link is on its way.</div>`;return}
  if(k==="acReset"){if(String(fd.password).length<8)return acMsg("Password must be at least 8 characters.");busy(true);
   const{error}=await sb.auth.updateUser({password:fd.password});busy(false);if(error)return acMsg(esc(authErr(error)));toast("Password updated");location.hash="#/account";return}

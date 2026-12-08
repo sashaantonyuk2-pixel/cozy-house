@@ -23,7 +23,7 @@ async function fillProfile(){const box=$("#acMain");if(!box)return;const p=await
   <form class="panel acemailform" data-form="acEmail" hidden novalidate><h2>Change email</h2><div class="form"><div class="full"><label>New email address</label><input class="field" name="email" type="email" autocomplete="email" maxlength="200" placeholder="name@example.com" required></div></div><p class="help">We’ll send a confirmation link to the new address. Your email changes after you open that link.</p><div class="emmsg"></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn primary">Send confirmation link</button><button type="button" class="btn" data-acemail>Cancel</button></div></form>
   <div class="panel acsec"><h2>Login &amp; security</h2>
   ${pw?`<div class="pwpanel"><div class="pwhead acsrow"><div><b>Password</b><span class="muted pwdots" aria-hidden="true">••••••••••••</span></div><button type="button" class="btn sm" data-act="pwopen" aria-expanded="false" aria-controls="pwForm">Change password</button></div>
-  <form data-form="acPassword" id="pwForm" novalidate hidden><div class="form">
+  <form data-form="acPassword" id="pwForm" data-captcha="reauth" novalidate hidden><div class="form">
   ${pwf("current","Current password","current-password",true)}${pwf("password","New password","new-password")}${pwf("password2","Repeat new password","new-password")}</div>
   <p class="help">At least 8 characters. <a class="textlink" href="#/account/forgot">Forgot your current password?</a></p><div class="pwmsg"></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn primary">Update password</button><button type="button" class="btn" data-act="pwopen">Cancel</button></div></form></div>`:`<div class="acsrow"><div><b>Sign-in</b><span class="muted">You sign in with ${esc(prov||"your social account")} — no password needed.</span></div></div>`}
   <div class="acsrow"><div><b>Active sessions</b><span class="muted">Sign out from other devices and browsers.</span></div><button type="button" class="linkbtn textlink" data-acothers>Sign out others</button></div></div>
@@ -41,7 +41,7 @@ async function changePassword(f){const fd=Object.fromEntries(new FormData(f)),bt
  if(fd.password!==fd.password2)return say("New passwords don’t match.");
  if(fd.password===fd.current)return say("New password must be different from the current one.");
  btn.disabled=true;try{
-  const chk=await sb.auth.signInWithPassword({email:user.email,password:fd.current});
+  const tk=await Captcha.token(f);const chk=await sb.auth.signInWithPassword({email:user.email,password:fd.current,...(tk?{options:{captchaToken:tk}}:{})});Captcha.reset(f);
   if(chk.error){btn.disabled=false;return say(/invalid/i.test(chk.error.message)?"Current password is incorrect.":esc(authErr(chk.error)))}
   const{error}=await sb.auth.updateUser({password:fd.password});btn.disabled=false;
   if(error)return say(esc(authErr(error)));

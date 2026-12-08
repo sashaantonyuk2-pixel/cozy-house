@@ -1217,3 +1217,4 @@ form.setlist.stack{gap:10px}
 #imgPop .ipx{top:14px;right:14px}#imgPop .ipprev{left:14px;top:calc(50% - 22px)}#imgPop .ipnext{right:14px;top:calc(50% - 22px)}
 #imgPop .ipc{position:absolute;bottom:18px;left:0;right:0;text-align:center;font-size:14px}.iperr{padding:20px;text-align:center}html.ipopen{overflow:hidden}
 @media (max-width:600px){#imgPop img{max-width:calc(100vw - 24px)}#imgPop .ipn{top:auto;bottom:12px}}
+.cfts{min-height:0}.cfts:empty{display:none}.cfts iframe{max-width:100%}

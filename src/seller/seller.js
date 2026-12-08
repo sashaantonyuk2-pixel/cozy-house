@@ -42,7 +42,7 @@ render0(){this.chrome();let h="";
  if(this.state==="loading")h=this.box("Seller Central","",`<p class="muted" style="text-align:center">Перевірка…</p>`);
  else if(this.state==="nosb")h=this.box("Seller Central","",`<div class="note">Не вдалося підключитися до сервера. Перевірте інтернет і оновіть сторінку.</div>`);
  else if(this.state==="error")h=this.box("Помилка","",`<div class="note">${esc(this.msg||"")}</div><button class="btn block" style="margin-top:12px" onclick="location.reload()">Оновити</button>`);
- else if(this.state==="login")h=this.box("Seller Central",sessionStorage.getItem("teamCode")?"Вас запросили в команду магазину. Увійдіть з email, на який прийшло запрошення.":"Вхід для команди магазину",`${this.msg?`<div class="okbox" style="margin-bottom:12px">${esc(this.msg)}</div>`:""}<form class="stack" data-form="s:login" novalidate>
+ else if(this.state==="login")h=this.box("Seller Central",sessionStorage.getItem("teamCode")?"Вас запросили в команду магазину. Увійдіть з email, на який прийшло запрошення.":"Вхід для команди магазину",`${this.msg?`<div class="okbox" style="margin-bottom:12px">${esc(this.msg)}</div>`:""}<form class="stack" data-form="s:login" data-captcha="seller" novalidate>
   <div><label class="lbl">Email</label><input class="field" name="email" type="email" autocomplete="username" required></div>
   <div><label class="lbl">Пароль</label><div class="pw"><input class="field" name="password" type="password" autocomplete="current-password" required><button type="button" class="pwtoggle" data-act="pw">Show</button></div></div>
   <div id="sMsg"></div><button class="btn primary block">Далі</button></form>${sessionStorage.getItem("teamCode")?`<p class="small muted" style="margin:12px 0 0">Немає акаунта? <a class="textlink" href="${esc(SITE_URL)}#/account" target="_blank" rel="noopener">Створіть його на сайті</a> цим email, підтвердьте email, а потім знову відкрийте посилання із запрошення.</p>`:""}`);
@@ -69,7 +69,7 @@ sMsg(t){const m=$("#sMsg");if(m)m.innerHTML=`<div class="note">${t}</div>`},
 async submit(k,f){const fd=Object.fromEntries(new FormData(f)),btn=f.querySelector("button.primary");btn.disabled=true;
  try{
  if(k==="login"){const email=String(fd.email||"").trim().toLowerCase();if(!email||!fd.password){btn.disabled=false;return this.sMsg("Введіть email і пароль.")}
-  const{error}=await sb.auth.signInWithPassword({email,password:fd.password});btn.disabled=false;
+  const tk=await Captcha.token(f);const{error}=await sb.auth.signInWithPassword({email,password:fd.password,...(tk?{options:{captchaToken:tk}}:{})});Captcha.reset(f);btn.disabled=false;
   if(error)return this.sMsg(/Invalid login/i.test(error.message)?"Невірний email або пароль.":esc(authErr(error)));
   return this.check()}
  if(k==="verify"||k==="enroll"){const code=String(fd.code||"").replace(/\D/g,"");if(code.length!==6){btn.disabled=false;return this.sMsg("Введіть 6 цифр.")}

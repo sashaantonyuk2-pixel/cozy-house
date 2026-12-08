@@ -8,6 +8,24 @@
 
 <!-- NEW ENTRIES BELOW -->
 
+## 2026-12-08 — Захист форм від ботів (Cloudflare Turnstile)
+- `src/shared/captcha.js`: віджет Turnstile (site key `0x4AAAAAAGmeKP6n3cwbVVL8`, режим `interaction-only`) сам з'являється в кожній `form[data-captcha]`. `Captcha.token(form)` дає токен для Supabase Auth, `Captcha.pass(form)` — одноразовий пропуск для форм бази.
+- Захищено:
+  - вхід, реєстрація, відновлення пароля, повторне введення пароля при його зміні в кабінеті (`captchaToken` у Supabase Auth);
+  - вхід у Seller Central;
+  - форма контактів (`messages.captcha`);
+  - заявка на картину чи ткацтво (`p.captcha`).
+  Для покупця з'являється повідомлення «We couldn’t confirm you’re not a robot…».
+- Міграція `62_turnstile`:
+  - `private.captcha_passes`, `private.captcha_ok()`, `public.captcha_pass_new()` (лише service_role);
+  - тригер `messages_captcha`;
+  - перевірка на початку `art_request_submit`.
+  Перевірка діє лише коли `store_settings.captchaOn = true`; зараз вимкнено. Перевірено з відкатом: без пропуску — `CAPTCHA`, з пропуском — прийнято, повторно той самий пропуск не працює.
+- Edge Function `captcha-pass` (без секрету працює в режимі «вимкнено»).
+- CSP Seller Central: дозволено `challenges.cloudflare.com` (script-src, frame-src).
+- Що лишилось зробити власнику: Secret Key → Supabase Secrets `TURNSTILE_SECRET` і Supabase → Authentication → Attack Protection → CAPTCHA (Turnstile). Після перевірки ввімкнути `captchaOn`.
+
+
 ## 2026-12-08 — FAQ: оплата, картини й ткацтво на замовлення
 - Налаштування `faqText` (дані в базі; раніше показувався текст за замовчуванням). До 4 розділів додано ще 2:
   - **Payments** — способи оплати, безпека (Stripe), коли списуються гроші, валюта, повернення коштів;
