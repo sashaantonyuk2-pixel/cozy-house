@@ -67,8 +67,8 @@ async ordBadge(){const{count}=await sb.from("orders").select("id",{count:"exact"
    (full or partial), or for a paid order that was cancelled / had items cancelled. */
 payLeft(o){return Math.round(((+(o.paid_amount??o.total))-(+o.refund_amount||0))*100)/100},
 isPaidO(o){return ["paid","partially_refunded"].includes(o.payment_status)},
-refundChoice(o,inRet){if(!this.isPaidO(o)||!this.isOwner())return"";const left=this.payLeft(o);if(left<=0.004)return"";
- const diff=Math.round((left-(+o.total))*100)/100,part=!inRet&&o.status!=="cancelled"&&o.status!=="returned"&&diff>0.004,def=part?diff:left,n="rm"+o.id+(inRet?"r":"p");
+refundChoice(o,inRet,comp){if(!this.isPaidO(o)||!this.isOwner())return"";const left=this.payLeft(o);if(left<=0.004)return"";
+ const diff=Math.round((left-(+o.total))*100)/100,part=comp||!inRet&&o.status!=="cancelled"&&o.status!=="returned"&&diff>0.004,def=comp?"":part?diff:left,n="rm"+o.id+(inRet?"r":"p");
  return `<fieldset class="refchoice"><legend class="small"><b>Повернення коштів</b> <span class="muted">· можна повернути до ${money(left)}</span></legend>
   <label class="check small"><input type="radio" name="rmode" value="full" data-ach="refmode" ${part?"":"checked"}> Повне — ${money(left)}</label>
   <label class="check small"><input type="radio" name="rmode" value="part" data-ach="refmode" ${part?"checked":""}> Часткове — <input class="field" name="amount" type="number" min="0.01" step="0.01" max="${left}" value="${def}" data-left="${left}" ${part?"":"disabled"} aria-label="Сума часткового повернення"> $</label>
@@ -81,7 +81,13 @@ payPanel(o){const ps=o.payment_status||"unpaid",dt=d=>new Date(d).toLocaleString
  const why=o.status==="returned"?"Замовлення повернено — поверніть покупцю кошти (повністю або частково).":o.status==="cancelled"?"Замовлення скасовано — поверніть покупцю кошти.":`Частину товарів скасовано — сума замовлення тепер ${money(o.total)}, поверніть різницю <b>${money(diff)}</b>.`;
  return `<div class="panel"><h2>Оплата</h2>${info}${o.no_restock?`<div class="note small" style="margin-top:8px">↩︎ Кошти повертаються <b>без повернення товару</b> (посилку не отримано) — товар <b>не повертається на склад</b>, навіть якщо змінити статус на «Повернене» чи «Скасоване».</div>`:""}
   ${can?`<form class="refundform stack" data-form="orefund" data-id="${o.id}" style="margin-top:12px"><div class="note">⚠︎ ${why}</div>${this.refundChoice(o,false)}<div class="acts"><button class="btn sm danger">↩ Повернути кошти</button><span class="help" style="margin:0">${String(o.payment_ref||"").startsWith("pi_")?"Кошти повернуться на картку покупця через Stripe.":"Самі гроші повертаєте в платіжній системі — тут лише позначка."}</span></div></form>`
-  :this.isOwner()&&this.isPaidO(o)&&left>0.004?`<p class="help" style="margin:10px 0 0">Повернення коштів стане доступним, коли оформите повернення товару («Виберіть дію…» → «↩ Оформити повернення») — повне або часткове.</p>`:""}</div>`},
+  :this.isOwner()&&this.isPaidO(o)&&left>0.004?this.compForm(o):""}</div>`},
+/* refund / compensation on any paid order, without a return: damage, late delivery, price adjustment… */
+COMP_R:["Компенсація: товар пошкоджений або з дефектом","Компенсація: затримка доставки","Знижка або коригування ціни","Повернення вартості доставки","Скасування за домовленістю з покупцем","Інше"],
+compForm(o){const st=String(o.payment_ref||"").startsWith("pi_");return `<details class="refcomp"><summary>↩ Повернути кошти або компенсація</summary><form class="refundform stack" data-form="ocomp" data-id="${o.id}"><p class="help" style="margin:0">Без оформлення повернення товару: напр., знижка за подряпину, компенсація за затримку, повернення вартості доставки. Статус замовлення і склад не змінюються. Якщо покупець повертає товар — краще «Виберіть дію…» → «↩ Оформити повернення».</p>
+ <label>Причина<select class="field" name="creason">${this.COMP_R.map(r=>`<option>${esc(r)}</option>`).join("")}</select></label>
+ ${this.refundChoice(o,false,true)}
+ <div class="acts"><button class="btn sm danger">↩ Повернути кошти</button><span class="help" style="margin:0">${st?"Кошти повернуться на картку покупця через Stripe.":"Самі гроші повертаєте в платіжній системі — тут лише позначка."}</span></div></form></details>`},
 refundPatch(o,amt,note){const paid=+(o.paid_amount??o.total),total=Math.round(((+o.refund_amount||0)+amt)*100)/100;
  return{payment_status:total>=paid-0.004?"refunded":"partially_refunded",refund_amount:total,refunded_at:new Date().toISOString(),payment_ref:note?((o.payment_ref?o.payment_ref+" · ":"")+"Refund: "+note).slice(0,120):o.payment_ref}},
 refundAmt(f,o){const m=(f.querySelector("[name=rmode]:checked")||{}).value;if(!m||m==="none")return 0;const left=this.payLeft(o);

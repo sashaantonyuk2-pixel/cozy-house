@@ -66,6 +66,13 @@ orderSubmit(k,f){const id=+f.dataset.id,o=this.ordersData.find(x=>x.id===id);if(
   if(st==="paid"&&o.status==="new")patch.status="confirmed";
   if(st==="paid"&&amt!=null&&amt<+o.total&&!confirm(`Отримано ${money(amt)} — менше за суму замовлення ${money(o.total)}. Все одно позначити оплаченим?`))return;
   return this.orderUpdate(id,patch,"Оплату збережено ✓")}
+ if(k==="ocomp"){const amt=this.refundAmt(f,o);if(!amt)return;const reason=f.creason.value,note=((f.rnote&&f.rnote.value.trim())||""),txt=(reason+(note?" — "+note:"")).slice(0,110),stripe=String(o.payment_ref||"").startsWith("pi_"),left=this.payLeft(o);
+  return this.ask({title:`Повернути ${money(amt)} покупцю?`,html:`<p><b>${esc(o.order_no)}</b> · ${esc(reason)}${note?`<br><span class="muted small">${esc(note)}</span>`:""}</p><p>${stripe?"Кошти повернуться на картку покупця через Stripe. <b>Скасувати повернення буде неможливо.</b>":"Буде лише позначка в замовленні — самі гроші поверніть у своїй платіжній системі."}</p><p class="muted small">Після цього можна буде повернути ще ${money(Math.max(0,Math.round((left-amt)*100)/100))}. Статус замовлення і склад не змінюються.</p>`,ok:"Так, повернути "+money(amt),danger:true}).then(async ok=>{if(!ok)return;
+   if(!stripe)return this.orderUpdate(id,this.refundPatch(o,amt,txt),"Повернення коштів позначено");
+   const b=f.querySelector("button.danger");if(b)b.disabled=true;const res=await this.stripeRefundCall(id,amt);if(b)b.disabled=false;
+   if(!res.ok)return toast("⚠︎ Stripe: "+res.msg);
+   await sb.from("orders").update({payment_ref:(o.payment_ref+" · Refund: "+txt).slice(0,200)}).eq("id",id);
+   toast("Кошти повернено через Stripe ✓ ("+money(amt)+")");this.afterOrderChange(id)})}
  if(k==="orefund"){const amt=this.refundAmt(f,o);if(!amt)return;const note=(f.rnote&&f.rnote.value.trim())||"";
   if(String(o.payment_ref||"").startsWith("pi_")){if(!confirm(`Повернути ${money(amt)} покупцю на картку через Stripe?`))return;return this.stripeRefund(id,amt,f)}
   if(!confirm(`Позначити повернення ${money(amt)} покупцю?`))return;
