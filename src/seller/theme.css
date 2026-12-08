@@ -401,3 +401,4 @@ tr.artrnew td{background:#fff9f7}
 .logkeep{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin:4px 0 16px;padding:10px 14px;border:1px solid var(--line);border-radius:10px}.logkeep label{display:flex;align-items:center;gap:8px;font-weight:600}.logkeep select{width:auto}
 .refcomp{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}.refcomp>summary{cursor:pointer;font-weight:600;color:#9a3d2a;font-size:14px}.refcomp[open]>summary{margin-bottom:10px}
 .bkhead{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:12px;flex-wrap:wrap}
+.bkdue{margin:0 0 14px}
