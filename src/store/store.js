@@ -749,7 +749,7 @@ document.addEventListener("click",e=>{const c=e.target.closest;if(!c)return;cons
 document.addEventListener("input",e=>{if(e.target.id!=="faqQ")return;const w=e.target.value.toLowerCase().trim().split(/\s+/).filter(Boolean);let n=0;document.querySelectorAll(".faqsec").forEach(s=>{let k=0;s.querySelectorAll(".faqq").forEach(d=>{const on=w.every(x=>d.textContent.toLowerCase().includes(x));d.hidden=!on;if(on)k++;if(w.length&&on&&!d.open){d.open=true;d.dataset.auto="1"}if(!w.length&&d.dataset.auto){d.open=false;delete d.dataset.auto}});s.hidden=!k;n+=k});document.querySelector(".faqnone").hidden=!!n});
 function viewAbout(){
  const s=S.settings,paras=String(s.aboutStory||s.aboutText||"").replace(/\r/g,"").split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
- const vals=String(s.aboutValues||"").split("\n").map(x=>x.split("|").map(y=>y.trim())).filter(x=>x.length>=2&&x[1]);
+ const vals=String(s.aboutValues||"").split("\n").map(x=>x.split("|").map(y=>y.trim())).filter(x=>x.length>=2&&x.join("")).map(x=>x.length>=3?x:["",x[0],x[1]]).filter(x=>x[1]||x[2]);
  const img=s.aboutImage||s.heroImage||PHOTO.hero;
  return `<section class="about-hero"><div class="shell about-grid"><div><h1>${esc(s.aboutTitle||"About us")}</h1>${s.aboutIntro?`<p class="lead">${esc(s.aboutIntro)}</p>`:""}<div class="hero-cta"><a class="btn primary" href="#/shop">Shop all products</a><a class="btn" href="#/contacts">Contact us</a></div></div><div class="about-img"><img src="${esc(img)}" alt=""></div></div></section>
  ${paras.length?`<section class="section"><div class="shell about-story">${paras.map((p,i)=>i===0?`<p class="first">${esc(p)}</p>`:`<p>${esc(p)}</p>`).join("")}</div></section>`:""}
