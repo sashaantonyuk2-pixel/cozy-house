@@ -154,13 +154,18 @@ const shipsIn=o=>{const L=orderLead(o),T=shipTerms();return L?"includes made-to-
 
 /* ===== made-for-you pages: paintings (#/paintings, S.settings.art) and weaving (#/handwoven, S.settings.weave) ===== */
 /* painting techniques: the buyer picks one on #/paintings; it goes to the request as «item»; pct = price change in % */
-const ART_MEDIA=[{id:"acrylic",name:"Acrylic painting",desc:"Rich color and visible brushstrokes on canvas. Bright, textured and made to last.",img:"images/art/medium-acrylic.webp",pct:0},
- {id:"watercolor",name:"Watercolor",desc:"Soft, airy color on watercolor paper. Light and gentle, lovely for portraits and nature.",img:"images/art/medium-watercolor.webp",pct:0},
- {id:"drawing",name:"Pencil drawing",desc:"Graphite on paper in black and white. Classic, detailed and quietly expressive.",img:"images/art/medium-drawing.webp",pct:0}];
+const ART_MEDIA=[{id:"acrylic",name:"Acrylic painting",base:"Canvas",desc:"Rich color and visible brushstrokes. Bright, textured and made to last.",img:"images/art/medium-acrylic.webp",pct:0},
+ {id:"watercolor",name:"Watercolor",base:"Canvas",desc:"Soft, airy color with gentle washes. Light and delicate, lovely for portraits and nature.",img:"images/art/medium-watercolor.webp",pct:0},
+ {id:"drawing",name:"Pencil drawing",base:"Paper",desc:"Graphite pencils in black and white. Classic, detailed and quietly expressive.",img:"images/art/medium-drawing.webp",pct:0}];
+/* painting styles: the buyer picks one together with the technique */
+const ART_STYLES=[{id:"realistic",name:"Realistic",desc:"True to your photo, with fine detail and natural color."},
+ {id:"painterly",name:"Painterly",desc:"Looser, expressive strokes. Less detail, more mood."},
+ {id:"minimal",name:"Minimalist",desc:"Simple shapes and a calm, limited palette."}];
+const artStyles=A=>(Array.isArray(A.styles)?A.styles:[]).filter(m=>m&&String(m.name||"").trim());
 /* «images/…» = a file in this repo (works from the store and from Seller Central), https://… = uploaded */
 const artImg=u=>/^https:\/\//.test(u||"")?u:/^images\/[\w\/.-]+$/.test(u||"")?(typeof location!=="undefined"&&/\/seller\//.test(location.pathname)?"../":"")+u:"";
 const artMedia=A=>(Array.isArray(A.media)?A.media:[]).filter(m=>m&&String(m.name||"").trim());
-const ART_DEF={on:false,mediaTitle:"Choose a technique",mediaText:"The same photo can turn into very different pictures. Pick the look that fits your room. Not sure? Leave a note in your request and we’ll help you choose.",mediaPhoto:"images/art/medium-photo.webp",media:ART_MEDIA,title:"Your photo, painted by hand",lead:"Send us a photo or any picture you love. We paint it in the size you choose, and you can follow the work as it happens.",
+const ART_DEF={on:false,mediaTitle:"Choose a technique",mediaText:"The same photo can turn into very different pictures. Pick the look that fits your room. Not sure? Leave a note in your request and we’ll help you choose.",mediaPhoto:"images/art/medium-photo.webp",media:ART_MEDIA,styles:ART_STYLES,styleTitle:"Choose a style",frameNote:"All paintings and drawings ship without a frame, so you can choose one that suits your room.",title:"Your photo, painted by hand",lead:"Send us a photo or any picture you love. We paint it in the size you choose, and you can follow the work as it happens.",
  fromTitle:"Made from a photo or a picture",fromText:"A family portrait, your pet, the house you grew up in, a place from a trip. A phone photo is enough.",fromList:"Any photo, screenshot or picture as a reference\nAny size\nPhotos and videos of the work on request",
  galNote:"",storyTitle:"The story behind the canvas",story:"",artist:"",storyImg:"",storyImg2:"",artistTitle:"Meet the artist",artistRole:"",artistBio:"",artistImg:"",
  sizes:[[8,10],[11,14],[12,16],[16,20],[18,24],[24,30],[24,36]].map(([w,h])=>({w,h,price:null,time:""})),max:864,face:0,

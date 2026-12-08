@@ -8,6 +8,14 @@
 
 <!-- NEW ENTRIES BELOW -->
 
+## 2026-12-08 — Картини: основа, стиль, без рамки
+- Техніки отримали поле **основа** (`base`): Acrylic painting і Watercolor — **on canvas**, Pencil drawing — **on paper** (на папері лише олівець, так вирішив власник). Основа показується на картці («On canvas») і в списку «Technique» у формі.
+- Новий вибір **«Choose a style»**: Realistic / Painterly / Minimalist, з коротким описом. Є і на сторінці, і в полі **Style** у формі. Усе потрапляє в заявку одним рядком, напр. «Watercolor on canvas · Realistic» (`item`).
+- Примітка **про рамку** під вибором техніки: «All paintings and drawings ship without a frame…». У «Price by size» додано: «Prices are for the artwork only, without a frame».
+- Seller Central → Картини → «Сторінка» → «Техніки»: поле «Основа» (Canvas / Paper / Wood panel), список **«Стилі»** (назва, опис, порядок, додати/прибрати), «Заголовок вибору стилю», «Примітка про рамку».
+- `core.js`: `ART_STYLES`, `artStyles()`; у `ART_DEF` додано `styles`, `styleTitle`, `frameNote`.
+
+
 ## 2026-12-08 — Картини на замовлення: вибір техніки
 - `#/paintings`: перед «Price by size» з'явився блок **«Choose a technique»**. Зліва фото-оригінал («Your photo»), стрілка, далі картки технік: **Acrylic painting**, **Watercolor**, **Pencil drawing**. У кожній картці приклад, назва, опис англійською і, якщо задано, «+N% to the price». Під блоком примітка, що приклади показують стиль. На телефоні картки гортаються вбік.
 - У формі заявки з'явилось поле **Technique**, воно синхронізоване з картками. Вибрана техніка йде в заявку як `item`. Її видно на сторінці заявки, у Seller Central і в Telegram. Схему бази не змінювали.
