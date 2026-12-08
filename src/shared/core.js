@@ -188,8 +188,8 @@ const artSz=(w,h,ft)=>`${+w}×${+h} in`+(ft&&w>=24&&h>=36&&w%12===0&&h%12===0?` 
 /* price and time for a size: listed size → its price; a custom size between two listed ones → in proportion to the area;
    larger than the limit (or no price) → null = individual quote. Weaving: sizes of one product type; the limit is its largest listed size */
 function artPrice(w,h,faces,A,type){A=A||artCfg();if(type!=null&&A.sizes.some(s=>s.type)){const L=A.sizes.filter(s=>s.type===type);A={...A,sizes:L,max:Math.max(0,...L.map(s=>s.w*s.h))}}
- const a=w*h,k=(1+(+A.face||0)/100*Math.max(0,faces||0))*(A.mult>0?A.mult:1),P=A.sizes.filter(s=>+s.price>0).map(s=>({a:s.w*s.h,p:+s.price})).sort((x,y)=>x.a-y.a),ex=A.sizes.find(s=>s.w===w&&s.h===h||s.w===h&&s.h===w),T=[...A.sizes].sort((x,y)=>x.w*x.h-y.w*y.h).find(s=>s.w*s.h>=a&&s.time);
- const big=!(a>0)||a>(+A.max||0);let p=null;if(!big){if(ex)p=+ex.price>0?+ex.price:null;else if(P.length){if(a<=P[0].a)p=P[0].p;else for(let i=1;i<P.length;i++)if(a<=P[i].a){p=P[i-1].p+(P[i].p-P[i-1].p)*(a-P[i-1].a)/(P[i].a-P[i-1].a);break}}}
+ const a=w*h,k=1+(+A.face||0)/100*Math.max(0,faces||0),pz=s=>A.medium&&s.prices&&+s.prices[A.medium]>0?+s.prices[A.medium]:+s.price>0?(A.mult>0&&A.mult!==1?Math.round(+s.price*A.mult/5)*5:+s.price):null,P=A.sizes.filter(s=>pz(s)>0).map(s=>({a:s.w*s.h,p:pz(s)})).sort((x,y)=>x.a-y.a),ex=A.sizes.find(s=>s.w===w&&s.h===h||s.w===h&&s.h===w),T=[...A.sizes].sort((x,y)=>x.w*x.h-y.w*y.h).find(s=>s.w*s.h>=a&&s.time);
+ const big=!(a>0)||a>(+A.max||0);let p=null;if(!big){if(ex)p=pz(ex);else if(P.length){if(a<=P[0].a)p=P[0].p;else for(let i=1;i<P.length;i++)if(a<=P[i].a){p=P[i-1].p+(P[i].p-P[i-1].p)*(a-P[i-1].a)/(P[i].a-P[i-1].a);break}}}
  return{big,price:p==null?null:ex&&k===1?p:Math.round(p*k/5)*5,time:big?"":ex?ex.time||"":T?T.time:""}}
 
 /* ===== photos in chats, returns, requests open in a pop-up over the page (shared). Any link that wraps an image and has target=_blank.
