@@ -398,10 +398,20 @@ function card(p){
  <div class="body"><span class="catname">${esc(c?c.name:"")}</span><h3><a href="#/product/${p.id}">${esc(p.name)}</a></h3>${(()=>{const r=rating(p.id);return r?`<div class="crate">${stars(r.avg)}<span>(${r.n})</span></div>`:""})()}
  ${leadOf(p)?`<div class="cmto">Made to order · ${leadTxt(leadOf(p))}</div>`:""}<div class="bottom"><div><span class="price ${p.oldPrice>p.price?"sale":""}">${money(p.price)}</span>${p.oldPrice>p.price?`<span class="old">${money(p.oldPrice)}</span>`:""}</div>
  <button class="addbtn ${inCart(p.id)?"in":""}" data-act="add" data-id="${p.id}" ${st==="out"?"disabled":""} aria-label="${inCart(p.id)?"In cart — add one more":t("addToCart")}" title="${inCart(p.id)?"In cart":t("addToCart")}">${ICON.bag}<svg class="addok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button></div></div></article>`}
+/* «Bestsellers»: product ids ranked by orders (public.bestsellers, schema 55) — cached for an hour; shown when at least 4 are on sale */
+const BEST={ids:LS.get("best",null),at:+LS.get("bestAt",0),busy:false,
+ list(){const vis=visible(),by=new Map(vis.map(p=>[p.id,p]));const L=(this.ids||[]).map(id=>by.get(id)).filter(Boolean);return [...L.filter(p=>p.stock>0),...L.filter(p=>!(p.stock>0))].slice(0,4)},
+ async load(){if(this.busy||(this.ids&&Date.now()-this.at<36e5))return;this.busy=true;try{const{data,error}=await sb.rpc("bestsellers");if(!error&&Array.isArray(data)){const ch=JSON.stringify(data)!==JSON.stringify(this.ids);this.ids=data;this.at=Date.now();LS.set("best",data);LS.set("bestAt",this.at);if(ch){const w=$("#homeBest");if(w){if(scrollY<300)render();else w.outerHTML=bestSec()}}}}catch(e){}this.busy=false}};
+function bestSec(){if(S.settings.homeBest==="0")return `<div id="homeBest" hidden></div>`;const L=BEST.list();if(L.length<4)return `<div id="homeBest" hidden></div>`;
+ return `<section class="section" id="homeBest" data-track="best"><div class="shell"><div class="section-head"><div><h2>Bestsellers</h2><p class="muted">Most loved by our customers</p></div><a class="textlink" href="#/shop">${t("viewAll")}</a></div><div class="grid home4">${L.map(card).join("")}</div></div></section>`}
+/* short brand block → Our story */
+function aboutSec(){const s=S.settings;if(s.homeAbout==="0")return "";const txt=String(s.homeAboutText||s.aboutIntro||"").trim();if(!txt)return "";
+ const img=s.aboutImage||"";return `<section class="section" data-track="about"><div class="shell hmbrand${img?"":" noimg"}">${img?`<div class="hmbrand-img"><img src="${esc(img)}" alt="" loading="lazy"></div>`:""}<div class="hmbrand-tx"><span class="eyebrow">Our story</span><h2>${esc(s.homeAboutTitle||s.aboutTitle||"About us")}</h2>${txt.split(/\n\s*\n/).map(p=>`<p>${esc(p.trim())}</p>`).join("")}<a class="btn" href="#/about">Read our story →</a></div></div></section>`}
 function viewHome(){
- const st=S.settings,vis=visible();
- let feat=vis.filter(p=>p.featured);if(feat.length<4)feat=feat.concat(vis.filter(p=>!p.featured)).slice(0,4);
- const shown=new Set(feat.slice(0,4).map(p=>p.id));let fresh=[...vis].sort((a,b)=>(b.created||0)-(a.created||0));fresh=fresh.filter(p=>!shown.has(p.id)).concat(fresh.filter(p=>shown.has(p.id))).slice(0,4);
+ const st=S.settings,vis=visible();setTimeout(()=>BEST.load(),0);
+ const best=st.homeBest==="0"?[]:BEST.list(),bestIds=new Set(best.length>=4?best.map(p=>p.id):[]);
+ let feat=vis.filter(p=>p.featured&&!bestIds.has(p.id));if(feat.length<4)feat=feat.concat(vis.filter(p=>!p.featured&&!bestIds.has(p.id))).slice(0,4);
+ const shown=new Set([...feat.slice(0,4).map(p=>p.id),...bestIds]);let fresh=[...vis].sort((a,b)=>(b.created||0)-(a.created||0));fresh=fresh.filter(p=>!shown.has(p.id)).concat(fresh.filter(p=>shown.has(p.id))).slice(0,4);
  const heroImg=st.heroImage||PHOTO.hero;
  const heroMob=st.heroImageMobile||heroImg,pos=st.heroFocus||"center",link=st.heroBtnLink||"#/shop";
  return `<section class="hero2" data-track="hero" aria-label="${esc(st.heroTitle||st.name)}"><picture>${st.heroImageMobile?`<source media="(max-width:700px)" srcset="${esc(heroMob)}">`:""}<img src="${esc(heroImg)}" alt="" fetchpriority="high" style="object-position:${esc(pos)}"></picture>
@@ -410,8 +420,10 @@ function viewHome(){
  <div class="shell perkwrap"><div class="perks" data-track="perks">${PERKS.map(([ic,k,h])=>{const inner=`<i aria-hidden="true">${PERK_SVG[ic]}</i><b>${t(k)}</b><span>${t(k+"s").replace("{days}",shipCfg().days).replace("{prep}",rngTxt(shipTerms().prep))}</span>`;return h?`<a class="perk" href="${h}">${inner}</a>`:`<button type="button" class="perk" data-act="perkchat">${inner}</button>`}).join("")}</div></div>
  <section class="section" style="padding-top:20px" data-track="categories"><div class="shell"><div class="cathead"><h2>${lang==="en"?"Shop by category":"Оберіть категорію"}</h2><a class="textlink" href="#/shop">${t("viewAll")}</a></div>
  ${catMosaic(topCats())}</div></section>
+ ${bestSec()}
  <section class="section alt" data-track="featured"><div class="shell"><div class="section-head"><div><h2>${t("featured")}</h2></div><a class="textlink" href="#/shop">${t("viewAll")}</a></div><div class="grid home4">${feat.slice(0,4).map(card).join("")}</div></div></section>
- <section class="section" data-track="new"><div class="shell"><div class="section-head"><div><h2>${t("newArrivals")}</h2></div><a class="textlink" href="#/shop?sort=new">${t("viewAll")}</a></div><div class="grid home4">${fresh.map(card).join("")}</div></div></section>`}
+ <section class="section" data-track="new"><div class="shell"><div class="section-head"><div><h2>${t("newArrivals")}</h2></div><a class="textlink" href="#/shop?sort=new">${t("viewAll")}</a></div><div class="grid home4">${fresh.map(card).join("")}</div></div></section>
+ ${aboutSec()}`}
 let shopShown=12,shopKey="";
 function viewShop(q){
  const cat=q.get("cat")||"",raw=(q.get("q")||"").trim(),stock=q.get("stock")==="1",sort=q.get("sort")||(raw?"rel":"pop");

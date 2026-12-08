@@ -49,7 +49,7 @@ view(parts,q){const k=parts[1]||"";
 after(parts){
  {const pf=document.querySelector('[data-form="product"]');this.edDirty=false;if(pf){pf.addEventListener("input",()=>this.edDirty=true);pf.addEventListener("change",()=>this.edDirty=true);const u=()=>this.marginInfo();pf.cost&&pf.cost.addEventListener("input",u);pf.price&&pf.price.addEventListener("input",u);u()}}
  const dz=$("#drop");if(dz){const fi=$("#imgFile");dz.addEventListener("dragover",e=>{e.preventDefault();dz.classList.add("over")});dz.addEventListener("dragleave",()=>dz.classList.remove("over"));dz.addEventListener("drop",e=>{e.preventDefault();dz.classList.remove("over");this.addFiles(e.dataTransfer.files)});fi.addEventListener("change",()=>{this.addFiles(fi.files);fi.value=""})}
- document.querySelectorAll("input[type=file][data-up]").forEach(inp=>inp.addEventListener("change",async()=>{const f=inp.files[0];if(!f)return;const up=inp.dataset.up,url=await toDataURL(f,up==="hero"?2400:up==="heroMobile"?1200:up.startsWith("ban:")?1800:900);if(up==="hero")S.settings.heroImage=url;else if(up==="heroMobile")S.settings.heroImageMobile=url;else if(up.startsWith("ban:")){const c=catOf(up.slice(4));if(c)c.banner=url}else{const c=catOf(inp.dataset.up);if(c)c.image=url}save();render();toast("Фото оновлено")}));
+ document.querySelectorAll("input[type=file][data-up]").forEach(inp=>inp.addEventListener("change",async()=>{const f=inp.files[0];if(!f)return;const up=inp.dataset.up,url=await toDataURL(f,up==="hero"?2400:up==="heroMobile"?1200:up==="about"?1600:up.startsWith("ban:")?1800:900);if(up==="hero")S.settings.heroImage=url;else if(up==="about")S.settings.aboutImage=url;else if(up==="heroMobile")S.settings.heroImageMobile=url;else if(up.startsWith("ban:")){const c=catOf(up.slice(4));if(c)c.banner=url}else{const c=catOf(inp.dataset.up);if(c)c.image=url}save();render();toast("Фото оновлено")}));
  {const sf=document.querySelector('form[data-form="settings"]');if(sf)sf._was=Object.fromEntries(Object.entries(S.settings).map(([k,v])=>[k,JSON.stringify(v)]))}
  const imp=$("#importFile");if(imp)imp.addEventListener("change",()=>this.importFile(imp.files[0]));
 },
@@ -158,6 +158,7 @@ click(a,el,e){const id=el.dataset.id;const need=()=>{if(!this.sel.size){toast("�
  updall:async()=>{await sb.rpc("seller_notif_read",{p_id:null});this.updBadge();this.fillUpdates(new URLSearchParams((location.hash.split("?")[1])||""))},
  herodel:()=>{S.settings.heroImage="";save();render()},
  heromdel:()=>{S.settings.heroImageMobile="";save();render()},
+ aboutimgdel:()=>{S.settings.aboutImage="";save();render()},
  export:()=>{download(`cozyhousevibe-backup-${new Date().toISOString().slice(0,10)}.json`,JSON.stringify(S),"application/json");toast("Копію збережено");sb&&sb.rpc("seller_backup_done").then(()=>{if(location.hash.startsWith("#/admin/monitor"))render()})},
  monResolve:async()=>{el.disabled=true;const{error}=await sb.rpc("seller_error_resolve",{p_id:+id});if(error){el.disabled=false;toast(error.message);return}render()},
  monResolveAll:async()=>{if(!confirm("Позначити всі відкриті помилки вирішеними?"))return;const{error}=await sb.rpc("seller_error_resolve",{p_id:null});if(error){toast(error.message);return}render()},
