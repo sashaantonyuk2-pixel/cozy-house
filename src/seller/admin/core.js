@@ -165,6 +165,8 @@ click(a,el,e){const id=el.dataset.id;const need=()=>{if(!this.sel.size){toast("�
  monErrOpen:()=>{e.preventDefault();Admin.monErrAll=false;render()},
  monErrAllShow:()=>{e.preventDefault();Admin.monErrAll=true;render()},
  signout:()=>{e.preventDefault();Seller.signOut()},
+ bknow:()=>this.bkNow(el),
+ bkget:()=>this.bkGet(id,el),
  tgLink:async()=>{el.disabled=true;const{data,error}=await sb.rpc("seller_link_telegram");el.disabled=false;
   if(error)return toast(/NO_MESSAGE/.test(error.message)?"⚠︎ Бот ще не отримав повідомлення. Надішліть йому /start і спробуйте знову.":/NO_TOKEN/.test(error.message)?"⚠︎ Спочатку збережіть токен (крок 2).":/TELEGRAM_ERROR:401/.test(error.message)?"⚠︎ Telegram не прийняв токен. Перевірте його в @BotFather.":"⚠︎ "+error.message);
   toast("Підключено! Перевірте Telegram — там тестове повідомлення.");this.tgStatus()},
