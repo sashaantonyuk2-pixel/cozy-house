@@ -232,6 +232,7 @@ function chrome(){
  $("#nav").innerHTML=[["#/",t("home")],["#/shop","All products"]].map(([h,l])=>`<a href="${h}"${h==="#/"?' class="navhome"':""}>${esc(l)}</a>`).join("")+topCats().map(c=>{const subs=subCats(c.id);if(!subs.length)return `<a href="#/shop?cat=${c.id}">${esc(c.name)}</a>`;
   return `<div class="navitem"><a href="#/shop?cat=${c.id}" class="navpar" aria-haspopup="true">${esc(c.name)}<span class="navcaret" aria-hidden="true"></span></a><button type="button" class="navexp" data-act="navexp" aria-expanded="false" aria-label="${esc(c.name)}: subcategories"></button>
   <div class="navsubs"><a href="#/shop?cat=${c.id}" class="navall">All ${esc(c.name)}</a>${subs.map(x=>`<a href="#/shop?cat=${x.id}${inPar(x,c.id)?"&in="+c.id:""}">${esc(x.name)}</a>`).join("")}</div></div>`}).join("")+`<a href="#/account" class="navacct" id="navAcct">${user?"My account":"Sign in / Register"}</a>`;navFit();
+ $("#mcats").innerHTML=`<a href="#/shop" class="mcall">All</a>`+topCats().map(c=>`<a href="#/shop?cat=${c.id}">${esc(c.name)}</a>`).join("");
  const c=S.settings;
  const logo=($(".brand .logo")||{}).outerHTML||"";
  $("#footer").innerHTML=`<div class="shell foot"><div><a class="footlogo" href="#/">${logo}<span>${esc(c.name)}</span></a><p class="foottag">${esc(c.tagline)}</p>${c.hours?`<p class="foothours"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${esc(c.hours)}</p>`:""}</div>
@@ -253,7 +254,8 @@ function navMoreOn(){const m=document.querySelector("#nav .navmore");if(m)m.quer
 let navW=0;addEventListener("resize",()=>{if(innerWidth===navW)return;navW=innerWidth;cancelAnimationFrame(navFit.t);navFit.t=requestAnimationFrame(()=>{NavDrop.hide(0);navFit()})});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>navFit());
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".navmorebtn");if(b)NavDrop.show(b.closest(".navitem"))});
-function markNav(path){const full=(location.hash.slice(1)||"/"),qp=new URLSearchParams(full.split("?")[1]||""),cat=qp.get("cat"),cc=catOf(cat),ctx=cc&&(cc.also||[]).includes(qp.get("in"))?qp.get("in"):(cc||{}).parent;document.querySelectorAll("#nav a").forEach(a=>{const h=a.getAttribute("href").slice(1);const hc=h.includes("?cat=")?new URLSearchParams(h.split("?")[1]).get("cat"):"";const on=h==="/"?path==="/":hc?path==="/shop"&&(hc===cat||a.classList.contains("navpar")&&!!cat&&ctx===hc):h==="/shop"?path==="/shop"&&!cat:path.startsWith(h);a.classList.toggle("active",on)});navMoreOn();$("#nav").classList.remove("open");NavDrop.hide(0)}
+function markNav(path){const full=(location.hash.slice(1)||"/"),qp=new URLSearchParams(full.split("?")[1]||""),cat=qp.get("cat"),cc=catOf(cat),ctx=cc&&(cc.also||[]).includes(qp.get("in"))?qp.get("in"):(cc||{}).parent;document.querySelectorAll("#nav a").forEach(a=>{const h=a.getAttribute("href").slice(1);const hc=h.includes("?cat=")?new URLSearchParams(h.split("?")[1]).get("cat"):"";const on=h==="/"?path==="/":hc?path==="/shop"&&(hc===cat||a.classList.contains("navpar")&&!!cat&&ctx===hc):h==="/shop"?path==="/shop"&&!cat:path.startsWith(h);a.classList.toggle("active",on)});navMoreOn();$("#nav").classList.remove("open");NavDrop.hide(0);mcatsOn(path,cat,ctx)}
+function mcatsOn(path,cat,ctx){const B=$("#mcats");if(!B)return;let act=null;B.querySelectorAll("a").forEach(a=>{const hc=new URLSearchParams((a.getAttribute("href").split("?")[1])||"").get("cat");const on=path==="/shop"&&(hc?hc===cat||hc===ctx:!cat);a.classList.toggle("active",on);if(on)act=a});if(act)B.scrollTo({left:Math.max(0,act.offsetLeft-B.clientWidth/2+act.offsetWidth/2),behavior:"smooth"});const M=$("#mnav");if(M&&M.classList.contains("open"))closeLayers(true)}
 
 /* ===== header: subcategory dropdown (desktop). The list is copied from .navsubs into one floating box ===== */
 const NavDrop={el:null,t:null,cur:null,
@@ -325,7 +327,7 @@ document.addEventListener("click",()=>CardPrev.hide(),true);
 /* ===== layers: mini cart, quick view, filter drawer ===== */
 let lastFocus=null;
 function openLayer(id){closeLayers(true);lastFocus=document.activeElement;const el=$("#"+id);el.classList.add(id==="qv"?"show":"open");$("#overlay").classList.add("show");document.body.classList.add("locked");setTimeout(()=>{const f=el.querySelector("[data-autofocus]")||el.querySelector("button,a,input");f&&f.focus({preventScroll:true})},60)}
-function closeLayers(silent){["cartDrawer","filters"].forEach(i=>{const e=document.getElementById(i);e&&e.classList.remove("open")});const q=$("#qv");q&&q.classList.remove("show");$("#overlay").classList.remove("show");document.body.classList.remove("locked");if(!silent&&lastFocus&&lastFocus.focus)try{lastFocus.focus({preventScroll:true})}catch(e){}}
+function closeLayers(silent){["cartDrawer","filters","mnav"].forEach(i=>{const e=document.getElementById(i);e&&e.classList.remove("open")});const q=$("#qv");q&&q.classList.remove("show");$("#overlay").classList.remove("show");document.body.classList.remove("locked");if(!silent&&lastFocus&&lastFocus.focus)try{lastFocus.focus({preventScroll:true})}catch(e){}}
 function renderMini(){
  const L=cartLines(),tot=cartTotal(),n=L.reduce((s,l)=>s+l.qty,0);
  $("#cartDrawer").innerHTML=`<div class="dhead"><h3>${t("yourCart")} <span class="muted">(${n})</span></h3><button class="iconbtn" data-act="closeall" aria-label="${t("close")}" data-autofocus>${X}</button></div>
@@ -804,7 +806,7 @@ document.addEventListener("click",e=>{
  if((!e.target.closest("#acctWrap")||e.target.closest("#acctMenu a")))closeAcct();
  const el=e.target.closest("[data-act]");if(!el)return;const a=el.dataset.act,id=el.dataset.id;
  const H={
-  menu:()=>$("#nav").classList.toggle("open"),
+  menu:()=>{const M=$("#mnav");M.innerHTML=`<div class="dhead"><h3>Shop by category</h3><button class="iconbtn" data-act="closeall" aria-label="${t("close")}" data-autofocus>${X}</button></div><nav class="mnavlist">${$("#nav").innerHTML.replace(/ id="navAcct"/,"")}</nav>`;M.querySelectorAll(".navhid").forEach(e=>e.classList.remove("navhid"));const mo=M.querySelector(".navmore");mo&&mo.remove();const a=M.querySelector(".navitem .active");a&&a.closest(".navitem").classList.add("open");openLayer("mnav")},
   navexp:()=>{const it=el.closest(".navitem"),on=it.classList.toggle("open");el.setAttribute("aria-expanded",on)},
   lang:()=>{lang=lang==="en"?"uk":"en";LS.set("lang",lang);document.documentElement.lang=lang==="en"?"en":"uk";chrome();render()},
   fav:()=>{e.preventDefault();toggleFav(id)},add:()=>{e.preventDefault();addToCart(id)},

@@ -8,6 +8,13 @@
 
 <!-- NEW ENTRIES BELOW -->
 
+## 2026-12-09 — Mobile header: clear category navigation
+- Phones (≤860px): the ☰ button moved to the left of the logo and got a "Menu" label; icons (account, wishlist, cart) stay on the same row.
+- Menu opens as a left slide-in panel "Shop by category" with subcategories (expand arrows), closes on tap / route change / Esc.
+- New row of category chips under the search (All + top categories), swipeable, current category highlighted and scrolled into view.
+- Desktop header unchanged. Styles scoped to `.shophead` so Seller Central is not affected.
+
+
 ## 2026-12-08 — Примірка на стіні для товарів
 - Міграція `63_product_wall_preview`: `products.wall` = `{w, h, img}` — розмір у дюймах і фото товару без фону (https). Покупцеві фото кімнати, як і раніше, не завантажується.
 - Seller Central → товар → блок **«🖼 Примірка на стіні»** (під «Хіт продажів»):
