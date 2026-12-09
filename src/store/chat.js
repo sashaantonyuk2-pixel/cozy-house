@@ -9,6 +9,7 @@ const Chat={key:null,msgs:[],last:0,seen:0,isOpen:false,timer:null,busy:false,pe
   const b=document.createElement("button");b.id="chatBtn";b.className="chatbtn";b.type="button";b.setAttribute("aria-label","Chat with us");b.setAttribute("aria-expanded","false");b.setAttribute("aria-controls","chatPanel");
   b.innerHTML=this.icon+'<span class="chatlbl">Chat</span><span class="chatdot" id="chatDot" hidden></span>';b.addEventListener("click",()=>this.toggle());document.body.appendChild(b);
   const p=document.createElement("section");p.id="chatPanel";p.className="chatpanel";p.setAttribute("role","dialog");p.setAttribute("aria-label","Chat");p.hidden=true;document.body.appendChild(p);this.applyBig();
+  {const fit=()=>this.fitVV();const V=window.visualViewport;if(V){V.addEventListener("resize",fit);V.addEventListener("scroll",fit)}addEventListener("resize",fit)}
   p.addEventListener("submit",e=>{e.preventDefault();e.stopPropagation();this.send(e.target)});
   p.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&e.target.name==="body"&&!e.isComposing){e.preventDefault();e.target.form.requestSubmit()}if(e.key==="Escape")this.toggle(false)});
   p.addEventListener("click",e=>{if(e.target.closest("[data-chatclose]"))this.toggle(false);if(e.target.closest("[data-chatbig]")){LS.set("chatBig",!this.big());this.applyBig();this.render&&0;const b=e.target.closest("[data-chatbig]");const on=this.big();b.setAttribute("aria-pressed",on);b.setAttribute("aria-label",on?"Make chat smaller":"Make chat bigger");b.title=on?"Make smaller":"Make bigger";b.innerHTML=on?'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg>':'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';const L=$("#chatList");if(L)L.scrollTop=L.scrollHeight}const sn=e.target.closest("[data-chatsnd]");if(sn){LS.set("sndOn",!Beep.on());sn.outerHTML=this.soundBtn();const b=p.querySelector("[data-chatsnd]");b&&b.focus();if(Beep.on())Beep.play("msg");return}const rm=e.target.closest("[data-chatrm]");if(rm){const x=this.pend.splice(+rm.dataset.chatrm,1)[0];if(x&&x.thumb)URL.revokeObjectURL(x.thumb);this.drawPend()}});
@@ -18,7 +19,7 @@ const Chat={key:null,msgs:[],last:0,seen:0,isOpen:false,timer:null,busy:false,pe
   p.addEventListener("paste",e=>{const fs=[...(e.clipboardData&&e.clipboardData.files||[])];if(fs.length){e.preventDefault();this.pick({files:fs,set value(v){}})}});
   document.addEventListener("visibilitychange",()=>{if(!document.hidden&&this.key)this.poll()});
   this.badge();if(this.key)this.poll()},
- toggle(v){this.isOpen=v===undefined?!this.isOpen:v;const p=$("#chatPanel"),b=$("#chatBtn");p.hidden=!this.isOpen;b.classList.toggle("on",this.isOpen);b.setAttribute("aria-expanded",String(this.isOpen));
+ toggle(v){this.isOpen=v===undefined?!this.isOpen:v;const p=$("#chatPanel"),b=$("#chatBtn");p.hidden=!this.isOpen;b.classList.toggle("on",this.isOpen);b.setAttribute("aria-expanded",String(this.isOpen));this.fitVV();
   if(this.isOpen){this.render();this.markSeen();if(this.key)this.poll();setTimeout(()=>{const t=p.querySelector("textarea, input");t&&t.focus({preventScroll:true})},50)}else{b.focus({preventScroll:true});this.schedule()}},
  signed:()=>typeof user!=="undefined"&&!!user,
  /* sound of the shop's replies: signed-in customers — every message; guests — only while the chat is closed or the tab is hidden */
@@ -55,6 +56,9 @@ const Chat={key:null,msgs:[],last:0,seen:0,isOpen:false,timer:null,busy:false,pe
   if(!r.ok||!d.path)throw new Error(d.error||"UPLOAD");const{error}=await sb.storage.from("chat-media").uploadToSignedUrl(d.path,d.token,blob,{contentType:type});if(error)throw error;
   return{path:d.path,name:x.file.name.replace(/\.(heic|heif)$/i,type==="image/jpeg"?".jpg":"$&").slice(0,120),type,size:blob.size}},
  /* bigger chat window (remembered on this device) */
+ /* phones: keep the panel exactly inside the visible area above the keyboard (iOS Safari doesn't shrink 100dvh) */
+ fitVV(){const p=$("#chatPanel");if(!p)return;const mob=innerWidth<=600&&this.isOpen,V=window.visualViewport;document.documentElement.classList.toggle("chatlock",mob);
+  if(mob&&V){p.style.height=Math.round(V.height)+"px";p.style.top=Math.round(V.offsetTop)+"px";p.style.bottom="auto";}else{p.style.height=p.style.top=p.style.bottom=""}},
  big(){return !!LS.get("chatBig",false)},applyBig(){const p=$("#chatPanel");if(p)p.classList.toggle("big",this.big())},
  email(){const me=this.me();return me?me.email:LS.get("chatEmail","")},
  /* signed-in customer: name and email come from the account — no need to type them */

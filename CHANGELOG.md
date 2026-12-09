@@ -8,6 +8,11 @@
 
 <!-- NEW ENTRIES BELOW -->
 
+## 2026-12-09 — iPhone: chat no longer zooms / slides off-screen
+- All store inputs, selects and textareas use 16px text on phones — iOS Safari stops auto-zooming the page when a field is focused.
+- Chat panel on phones follows the visible area above the keyboard (visualViewport height/offset), and the page behind it is locked from scrolling while the chat is open.
+
+
 ## 2026-12-09 — Mobile header: clear category navigation
 - Phones (≤860px): the ☰ button moved to the left of the logo and got a "Menu" label; icons (account, wishlist, cart) stay on the same row.
 - Menu opens as a left slide-in panel "Shop by category" with subcategories (expand arrows), closes on tap / route change / Esc.

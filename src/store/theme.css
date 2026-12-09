@@ -555,3 +555,8 @@ a.amhead b i{font-style:normal;color:var(--muted);font-weight:500;margin-left:2p
 .ptwallbtn svg{width:24px;height:24px}
 @media(max-width:640px){.ptsizes{grid-template-columns:repeat(3,1fr)}.ptsz{min-height:110px}}
 .wallart.cut{background-size:contain;background-color:transparent;box-shadow:none;filter:drop-shadow(0 8px 12px rgba(0,0,0,.35)) drop-shadow(0 1px 2px rgba(0,0,0,.3))}.pdwallbtn{margin:12px 0 4px;max-width:420px}
+
+/* iPhone: inputs under 16px make Safari zoom the page on focus (chat jumped off-screen) */
+@media (max-width:860px){input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:16px!important}}
+html.chatlock,html.chatlock body{overflow:hidden;overscroll-behavior:none}
+@media (max-width:600px){.chatpanel{max-height:none}}
