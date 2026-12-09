@@ -8,6 +8,13 @@
 
 <!-- NEW ENTRIES BELOW -->
 
+## 2026-12-09 — Weaving: individual quote only (no sizes, prices or timing)
+- #/handwoven: the "Price by size" block is gone; hero button and portfolio "Order something like this" now lead to the request form ("Request a quote").
+- Hero fact "time to weave" replaced with "Individual quote — price and timing agreed with you"; portfolio cards and the piece dialog no longer show weaving time.
+- Request form: "Piece" select (types from the weaving settings + "Something else") and an optional "Size you'd like" width × height (both or none); the size list is removed. Steps: "Describe your piece".
+- Paintings page unchanged.
+
+
 ## 2026-12-09 — iPhone: chat no longer zooms / slides off-screen
 - All store inputs, selects and textareas use 16px text on phones — iOS Safari stops auto-zooming the page when a field is focused.
 - Chat panel on phones follows the visible area above the keyboard (visualViewport height/offset), and the page behind it is locked from scrolling while the chat is open.

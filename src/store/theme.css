@@ -560,3 +560,6 @@ a.amhead b i{font-style:normal;color:var(--muted);font-weight:500;margin-left:2p
 @media (max-width:860px){input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:16px!important}}
 html.chatlock,html.chatlock body{overflow:hidden;overscroll-behavior:none}
 @media (max-width:600px){.chatpanel{max-height:none}}
+
+/* weaving: individual quote only — size is a free, optional field in the request form */
+.wvsize{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}.wvsize>div{display:flex;align-items:center;gap:8px}.wvsize .field{flex:1;min-width:0}.wvsize i{font-style:normal;color:var(--muted)}
