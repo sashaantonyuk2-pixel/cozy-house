@@ -54,7 +54,7 @@ begin
       when 'confirmed' then perform private.notify_customer(new.user_id, 'order', 'Order ' || no || ' confirmed', 'We’re preparing your order for shipping.', l);
       when 'shipped' then perform private.notify_customer(new.user_id, 'order', 'Order ' || no || ' has shipped',
         coalesce(nullif(concat_ws(' ', new.carrier, new.tracking_number), ''), 'Your order is on its way.'), l);
-      when 'completed' then perform private.notify_customer(new.user_id, 'order', 'Order ' || no || ' was delivered', 'Enjoy! You can leave a review or start a return from the order page.', l);
+      when 'completed' then perform private.notify_customer(new.user_id, 'order', 'Order ' || no || ' was delivered', 'We hope you love it! Share your thoughts with a quick review on the order page.', l);
       when 'cancelled' then perform private.notify_customer(new.user_id, 'order', 'Order ' || no || ' was cancelled',
         case when new.payment_status in ('paid', 'partially_refunded') then 'Your payment will be refunded to the original payment method.' else null end, l);
       when 'returned' then perform private.notify_customer(new.user_id, 'order', 'Order ' || no || ' was returned', 'Your refund is being processed.', l);

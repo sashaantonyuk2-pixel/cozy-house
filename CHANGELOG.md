@@ -8,6 +8,10 @@
 
 <!-- NEW ENTRIES BELOW -->
 
+## 2026-12-09 — "Order delivered" notice invites a review, no return prompt
+- `private.orders_notify()` (migration 65_delivered_notice_review): delivered text is now "We hope you love it! Share your thoughts with a quick review on the order page." (was "…leave a review or start a return…"). 5 existing notices updated. Returns stay available on the order page and in Returns & refunds.
+
+
 ## 2026-12-09 — Fix: store account signed out when Seller Central signs out
 - Seller Central sign-out (incl. the 30-min idle auto sign-out) used the default global scope, which revoked every session of that account — a team member signed in to the store with the same email was logged out there too (seen in the log: idle sign-outs 08.12 20:46, 23:46, 09.12 00:22). Now `signOut({scope:"local"})` — only this Seller Central tab.
 - Store "Sign out" is also local now (only this browser); "Sign out on other devices" in the account stays as the explicit way to end other sessions.
