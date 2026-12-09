@@ -8,6 +8,11 @@
 
 <!-- NEW ENTRIES BELOW -->
 
+## 2026-12-09 — Fix: store account signed out when Seller Central signs out
+- Seller Central sign-out (incl. the 30-min idle auto sign-out) used the default global scope, which revoked every session of that account — a team member signed in to the store with the same email was logged out there too (seen in the log: idle sign-outs 08.12 20:46, 23:46, 09.12 00:22). Now `signOut({scope:"local"})` — only this Seller Central tab.
+- Store "Sign out" is also local now (only this browser); "Sign out on other devices" in the account stays as the explicit way to end other sessions.
+
+
 ## 2026-12-09 — Seller Central SEO: view switch at the top
 - SEO page now has a switch under the title: «Товари» (default) · «Категорії та підкатегорії» · «Головна сторінка» (`#/admin/seo?v=cats|home`), each tab shows its ready / total count; only the chosen section is shown.
 - Categories block is a normal section in its tab (no longer collapsible).

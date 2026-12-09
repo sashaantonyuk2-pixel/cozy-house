@@ -835,7 +835,7 @@ document.addEventListener("click",e=>{
   adrcancel:()=>Addr.fill(),
   adrdef:()=>Addr.setDefault(id),
   adrdel:()=>Addr.remove(id),
-  signout:async()=>{await sb.auth.signOut();profile=null;favs=[];LS.set("favs",favs);badges();toast("Signed out");location.hash="#/account"},
+  signout:async()=>{await sb.auth.signOut({scope:"local"});profile=null;favs=[];LS.set("favs",favs);badges();toast("Signed out");location.hash="#/account"},
   cologin:()=>{LS.set("afterLogin","#/checkout")},
   filters:()=>openLayer("filters"),
   more:()=>{shopShown+=12;render()},

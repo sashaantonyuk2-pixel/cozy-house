@@ -5066,7 +5066,7 @@ logIn(){try{sb.rpc("seller_signed_in",{p_device:this.devLabel()}).then(()=>{},()
 async signOut(msg){
  if(this.dirty||this.syncing){try{await this.flush()}catch(e){}}
  if(this.state!=="login"&&this.state!=="loading"){try{await Promise.race([sb.rpc("seller_signed_out",{p_reason:msg?"idle":null}),new Promise(r=>setTimeout(r,2500))])}catch(e){}}
- try{await sb.auth.signOut()}catch(e){}S=normalize(demoState());this.state="login";Admin.ntStop();Admin.gsCust=null;Admin.custData=[];this.msg=typeof msg==="string"?msg:"";this.synced=null;location.hash="#/";this.render0()},
+ try{await sb.auth.signOut({scope:"local"})}catch(e){}S=normalize(demoState());this.state="login";Admin.ntStop();Admin.gsCust=null;Admin.custData=[];this.msg=typeof msg==="string"?msg:"";this.synced=null;location.hash="#/";this.render0()},
 /* ---- sync S → database ---- */
 snapshot(){this.synced=this.snapOf()},
 snapOf(){return{sp:Object.fromEntries(S.products.map(p=>[p.id,JSON.stringify(supRow(p))])),p:Object.fromEntries(S.products.map(p=>[p.id,JSON.stringify(toRow(p))])),c:Object.fromEntries(S.categories.map((c,i)=>[c.id,JSON.stringify({id:c.id,name:c.name,image:c.image||null,position:i,parent_id:c.parent||null,also_parents:c.parent?(c.also||[]):[],banner:c.banner||null,subtitle:c.subtitle||null,description:c.desc||null,seo_title:c.seoTitle||null,seo_desc:c.seoDesc||null})])),s:JSON.stringify(S.settings)}},
