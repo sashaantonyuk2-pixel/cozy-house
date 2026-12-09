@@ -66,7 +66,7 @@ def ld(obj):
 
 # ---------- data ----------
 try:
-    cats = get('categories?select=id,name,parent_id,also_parents,description,subtitle,image,banner&order=position')
+    cats = get('categories?select=id,name,parent_id,also_parents,description,subtitle,image,banner,seo_title,seo_desc&order=position')
     prods = get('products?select=id,name,sku,category_id,price,old_price,stock,short_description,description,highlights,images,'
                 'image_alt,brand,seo_title,seo_description,updated_at,lead_max&active=eq.true&order=position')
     revs = get('reviews?select=product_id,rating&status=eq.approved&limit=10000')
@@ -226,13 +226,13 @@ for c in show_cats:
     cr, cr_ld = crumbs(([(par['name'], url_c(par) if par['id'] in CS else None)] if par else []) + [(c['name'], None)])
     subs = [x for x in show_cats if not top(x) and (x.get('parent_id') == c['id'] or c['id'] in also(x))] if top(c) else []
     items = [p for p in prods if in_cat(p, c['id'])]
-    desc = c.get('description') or c.get('subtitle') or 'Shop %s at %s.' % (c['name'].lower(), NAME)
+    desc = c.get('seo_desc') or c.get('description') or c.get('subtitle') or 'Shop %s at %s.' % (c['name'].lower(), NAME)
     img = next((u for u in (c.get('banner'), c.get('image')) if str(u or '').startswith('http')), '')
     main = (cr + '<h1>%s</h1>' % esc(c['name']) + ('<p>%s</p>' % esc(c.get('subtitle')) if c.get('subtitle') else '') +
             ('<p>%s</p>' % esc(c.get('description')) if c.get('description') else '') +
             ('<ul>' + ''.join('<li><a href="%s">%s</a></li>' % (esc(url_c(x)), esc(x['name'])) for x in subs) + '</ul>' if subs else '') +
             ('<ul>' + ''.join(card(p) for p in items[:60]) + '</ul>' if items else ''))
-    files['c/%s/index.html' % CS[c['id']]] = page('#/shop?cat=' + c['id'], '%s | %s' % (c['name'], NAME), desc, url_c(c), img,
+    files['c/%s/index.html' % CS[c['id']]] = page('#/shop?cat=' + c['id'], c.get('seo_title') or '%s | %s' % (c['name'], NAME), desc, url_c(c), img,
                                                    'website', (cr_ld,), main)
     sitemap.append((url_c(c), None))
 
@@ -240,9 +240,10 @@ for c in show_cats:
 for k, cid in ART.items():
     if cid in C:
         c = C[cid]
-        title = ('Handwoven decor made to order' if k == 'handwoven' else 'Custom paintings from your photo') + ' | ' + NAME
+        title = c.get('seo_title') or ('Handwoven decor made to order' if k == 'handwoven' else 'Custom paintings from your photo') + ' | ' + NAME
+        adesc = c.get('seo_desc') or c.get('description') or c.get('subtitle') or title
         cr, cr_ld = crumbs([(c['name'], None)])
-        files['%s/index.html' % k] = page('#/' + k, title, c.get('description') or c.get('subtitle') or title, SITE + k + '/',
+        files['%s/index.html' % k] = page('#/' + k, title, adesc, SITE + k + '/',
                                           next((u for u in (c.get('banner'), c.get('image')) if str(u or '').startswith('http')), ''),
                                           'website', (cr_ld,), cr + '<h1>%s</h1><p>%s</p>' % (esc(c['name']), esc(c.get('description') or '')))
         sitemap.append((SITE + k + '/', None))

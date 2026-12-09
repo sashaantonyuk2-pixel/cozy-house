@@ -8,6 +8,13 @@
 
 <!-- NEW ENTRIES BELOW -->
 
+## 2026-12-09 — SEO for categories and subcategories in Seller Central
+- DB: `categories.seo_title`, `categories.seo_desc` (migration 64_category_seo, length check 120/320).
+- Seller Central → SEO: new collapsible block «Категорії та підкатегорії» — every category with its subcategories, score 0–3 (title 20–65, meta description 70–160, category text ≥ 80), Google snippet preview, product count (empty categories are marked "not in Google yet"), inline edit form with counters.
+- Storefront: category pages and the Paintings / Handwoven landings use the custom SEO title / description when set.
+- SEO bot (`.github/scripts/seo.py`): static `/c/<slug>/`, `/paintings/`, `/handwoven/` pages use `seo_title` / `seo_desc` (fallback: name + description as before).
+
+
 ## 2026-12-09 — Weaving: individual quote only (no sizes, prices or timing)
 - #/handwoven: the "Price by size" block is gone; hero button and portfolio "Order something like this" now lead to the request form ("Request a quote").
 - Hero fact "time to weave" replaced with "Individual quote — price and timing agreed with you"; portfolio cards and the piece dialog no longer show weaving time.

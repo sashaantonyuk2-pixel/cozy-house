@@ -199,6 +199,7 @@ click(a,el,e){const id=el.dataset.id;const need=()=>{if(!this.sel.size){toast("�
  };H[a]&&H[a]()},
 submit(k,f){
  if(k==="seoprod"){const p=prod(f.dataset.id);if(!p)return;p.seoTitle=f.t.value.trim();p.seoDesc=f.d.value.trim();p.imgAlt=f.a.value.trim();save();toast("SEO збережено ✓");render();return}
+ if(k==="seocat"){const c=catOf(f.dataset.id);if(!c)return;c.seoTitle=f.t.value.trim();c.seoDesc=f.d.value.trim();save();toast("SEO категорії збережено ✓");render();return}
  if(k==="seosite"){S.settings.seoTitle=f.t.value.trim();S.settings.seoDescription=f.d.value.trim();save();toast("SEO головної збережено ✓");render();return}
  if(k==="mkt")return this.mktSave(f);
  if(k==="dashrange")return this.dashRange(f);
