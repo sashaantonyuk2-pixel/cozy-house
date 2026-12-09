@@ -8,6 +8,11 @@
 
 <!-- NEW ENTRIES BELOW -->
 
+## 2026-12-09 — Seller Central SEO: view switch at the top
+- SEO page now has a switch under the title: «Товари» (default) · «Категорії та підкатегорії» · «Головна сторінка» (`#/admin/seo?v=cats|home`), each tab shows its ready / total count; only the chosen section is shown.
+- Categories block is a normal section in its tab (no longer collapsible).
+
+
 ## 2026-12-09 — SEO for categories and subcategories in Seller Central
 - DB: `categories.seo_title`, `categories.seo_desc` (migration 64_category_seo, length check 120/320).
 - Seller Central → SEO: new collapsible block «Категорії та підкатегорії» — every category with its subcategories, score 0–3 (title 20–65, meta description 70–160, category text ≥ 80), Google snippet preview, product count (empty categories are marked "not in Google yet"), inline edit form with counters.
