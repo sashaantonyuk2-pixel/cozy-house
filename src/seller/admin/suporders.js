@@ -14,10 +14,11 @@ supoGroups(o){const G=new Map();(o.items||[]).forEach((x,i)=>{const qty=this.liv
  return [...G.values()].sort((a,b)=>(a.id?0:1)-(b.id?0:1))},
 supoPanel(o){if(!this.canBuy()||["cancelled"].includes(o.status))return "";const G=this.supoGroups(o);if(!G.length)return "";
  const open=G.filter(g=>g.id&&!["shipped","cancelled"].includes((this.supo.rows[g.id]||{}).status)).length;
- return `<div class="panel" id="supoBox"><h2>Замовлення постачальникам ${open?`<span class="ptag w">${open} не завершено</span>`:G.some(g=>g.id)?`<span class="ptag ok">усе відправлено</span>`:""}</h2>
+ const n=G.filter(g=>g.id).length,isOpen=LS.get("supoOpen",false);
+ return `<details class="panel supobox" id="supoBox" ${isOpen?"open":""} ontoggle="LS.set('supoOpen',this.open)"><summary><h2>Замовлення постачальникам <span class="muted small" style="font-weight:400">${n?`${n} постач.`:"без постачальника"}</span> ${open?`<span class="ptag w">${open} не завершено</span>`:n?`<span class="ptag ok">усе відправлено</span>`:""}</h2></summary>
  ${this.supo.err?`<div class="note">Не вдалося завантажити: ${esc(this.supo.err)}</div>`:""}
  <p class="muted small" style="margin:-4px 0 12px">Товари згруповані за постачальником з блоку «Товари і закупівля». Надішліть заявку, впишіть номер замовлення в постачальника, а коли він відправить — трек-номер і передайте посилку покупцю.</p>
- ${G.map(g=>g.id?this.supoCard(o,g):`<div class="supo none"><b>Без постачальника</b><div class="small">${g.lines.map(l=>`${l.qty} × ${this.lineName(l.x)}`).join("<br>")}</div><div class="small muted" style="margin-top:6px">Виберіть постачальника в «Товари і закупівля» вище — тоді тут з’явиться заявка.</div></div>`).join("")}</div>`},
+ ${G.map(g=>g.id?this.supoCard(o,g):`<div class="supo none"><b>Без постачальника</b><div class="small">${g.lines.map(l=>`${l.qty} × ${this.lineName(l.x)}`).join("<br>")}</div><div class="small muted" style="margin-top:6px">Виберіть постачальника в «Товари і закупівля» вище — тоді тут з’явиться заявка.</div></div>`).join("")}</details>`},
 supoCard(o,g){const s=g.sup||{name:"Постачальник"},r=this.supo.rows[g.id]||{},[st,stL,stC]=this.supoSt(r.status||"draft"),M=Object.fromEntries(this.SUP_METHODS||[]),C=this.CARRIERS,own=r.carrier&&!C.includes(r.carrier);
  const shipped=g.lines.every(l=>this.remQ(o,l.i)===0),canPass=r.tracking&&!shipped&&["new","confirmed"].includes(o.status),dt=x=>x?new Date(x).toLocaleDateString("uk-UA",{day:"2-digit",month:"2-digit"}):"";
  return `<form class="supo" data-form="supo" data-id="${o.id}" data-sup="${esc(g.id)}" novalidate>

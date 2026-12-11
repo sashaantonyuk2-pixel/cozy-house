@@ -8,6 +8,10 @@
 
 <!-- NEW ENTRIES BELOW -->
 
+## 2026-12-11 — «Замовлення постачальникам» collapsed by default
+- The order page panel is now a collapsible block, closed by default; the header shows the number of suppliers and «N не завершено» / «усе відправлено». Open/closed state is remembered (localStorage `supoOpen`) and kept after saving.
+
+
 ## 2026-12-11 — Dropship: orders to suppliers (base for supplier integrations)
 - DB (67_supplier_orders, 68_backup_supplier_orders): `suppliers.order_method` (manual / email / portal / api — api later per supplier), `order_email`, `account_no`, `blind_ship`, `po_note`, `integration jsonb`; new table `order_supplier_orders` (order × supplier: status draft → sent → confirmed → shipped / problem / cancelled, supplier order no., carrier, tracking, real cost of items and shipping, note; owner + manager via RLS; included in backups).
 - Seller Central → supplier card: new panel «Як замовляти (дропшип)».

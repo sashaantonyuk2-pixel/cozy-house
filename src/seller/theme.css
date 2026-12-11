@@ -406,7 +406,7 @@ tr.artrnew td{background:#fff9f7}
 
 /* Замовлення постачальникам (дропшип) */
 .supo{border:1px solid var(--line,#e4e6e1);border-radius:8px;padding:14px 16px;margin-top:12px;background:#fff}
-.supo.none{background:#fbfbf9}.supo [hidden]{display:none!important}
+.supobox>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px}.supobox>summary::-webkit-details-marker{display:none}.supobox>summary h2{margin:0;flex:1}.supobox>summary:after{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);transition:transform .2s;margin-right:6px}.supobox[open]>summary:after{transform:rotate(225deg)}.supobox[open]>summary{margin-bottom:12px}.supo.none{background:#fbfbf9}.supo [hidden]{display:none!important}
 .supohead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .supolines{margin:8px 0 0;padding-left:18px;font-size:14px;line-height:1.7}
 .supoform{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
