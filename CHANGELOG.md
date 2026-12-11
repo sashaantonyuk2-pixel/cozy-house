@@ -8,6 +8,12 @@
 
 <!-- NEW ENTRIES BELOW -->
 
+## 2026-12-11 — Shipping per product (once per different item)
+- DB (migration 66_per_product_shipping): `products.ship_fee` (empty = Standard rate from settings, 0 = free). `private.quote_order()` now charges shipping once per DIFFERENT product (quantity and variants of the same product don't add), sum of each product's rate; Express = that sum + (Express − Standard) once. Checked: 1 item ×3 = $15, two defaults = $30, default + $20 item = $35.
+- Storefront: cart, checkout delivery options and summary use the same rule (`shipFeeOf` / `shipStdOf`); product page shows the item's own delivery price or "Free delivery" and "More of this item ships at no extra cost"; Delivery & returns tab explains the rule. Shipping page text (settings `deliveryText`) updated.
+- Seller Central: product editor field «Доставка, $» (help text, validation 0–1000, change log label); Settings → Доставка: Standard is now "за товар" with an explanation, Express help explains the surcharge.
+
+
 ## 2026-12-09 — "Order delivered" notice invites a review, no return prompt
 - `private.orders_notify()` (migration 65_delivered_notice_review): delivered text is now "We hope you love it! Share your thoughts with a quick review on the order page." (was "…leave a review or start a return…"). 5 existing notices updated. Returns stay available on the order page and in Returns & refunds.
 
