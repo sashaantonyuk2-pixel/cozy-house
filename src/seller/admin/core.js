@@ -205,6 +205,7 @@ submit(k,f){
  if(k==="dashrange")return this.dashRange(f);
  if(k==="supadd")return this.supAdd(f);
  if(k==="supplier")return this.supplierSave(f);
+ if(k==="supo")return this.supoSave(f);
  if(k==="ocmail"&&(f.querySelector("[name=via]:checked")||{}).value==="chat"){const o=this.ordersData.find(x=>x.id===+f.dataset.id),body=f.body.value.trim(),tid=f.dataset.thread;if(!tid)return toast("Чат недоступний");if(!body)return toast("Напишіть повідомлення");
   const text=(o&&!body.includes(o.order_no)?`[Order ${o.order_no}] `:"")+body;if(!confirm("Надіслати повідомлення в чат покупця?"))return;const b=f.querySelector(".ocsend");b.disabled=true;
   sb.from("chat_messages").insert({thread_id:tid,sender:"seller",body:text.slice(0,2000)}).then(({error})=>{b.disabled=false;if(error)return toast("⚠︎ "+error.message);toast("Надіслано в чат ✓");f.body.value=""});return}

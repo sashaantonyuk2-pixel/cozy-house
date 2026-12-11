@@ -13,7 +13,7 @@ async fillOrder(id){
  if(error||!o){box.innerHTML=`<div class="empty"><b>Замовлення не знайдено</b>${error?esc(error.message):""}</div>`;return}
  const i=this.ordersData.findIndex(x=>x.id===o.id);if(i>=0)this.ordersData[i]=o;else this.ordersData.push(o);
  if(this.itemsCancel!==o.id)this.itemsCancel=0;this.purDirty=false;
- const[{data:hist}]=await Promise.all([sb.from("audit_log").select("at,actor_email,details").eq("table_name","orders").eq("row_id",String(o.id)).order("at",{ascending:true}).limit(200),this.loadPurch(o.id)]);if(!box.isConnected||this.purch.id!==o.id)return;
+ const[{data:hist}]=await Promise.all([sb.from("audit_log").select("at,actor_email,details").eq("table_name","orders").eq("row_id",String(o.id)).order("at",{ascending:true}).limit(200),this.loadPurch(o.id),this.loadSupOrd(o.id)]);if(!box.isConnected||this.purch.id!==o.id)return;
  const c=o.customer||{},items=o.items||[],addr=this.addrText(c),tu=trackUrl(o.carrier,o.tracking_number);
  const dt=d=>new Date(d).toLocaleString("uk-UA",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});
  const today=new Date().toISOString().slice(0,10),ps=o.payment_status||"unpaid",canShip=o.status==="confirmed",canRet=o.status==="shipped"||o.status==="completed";
@@ -31,6 +31,7 @@ async fillOrder(id){
  ${this.contactPanel(o)}
  <div class="ordgrid"><div class="stack">
  ${this.itemsPanel(o)}
+ ${this.supoPanel(o)}
  <div class="panel"><h2>Доставка</h2><div class="small" style="line-height:1.8">${esc(c.delivery||"—")}
   ${(o.shipments||[]).length?this.pkgList(o):o.carrier||o.tracking_number?`<br>${esc(o.carrier||"")}${o.tracking_number?` · ${tu?`<a class="textlink" href="${esc(tu)}" target="_blank" rel="noopener">${esc(o.tracking_number)} ↗</a>`:esc(o.tracking_number)+' <span class="muted">(не відстежується)</span>'}`:""}`:""}
   ${o.delivered_at?`<br>✓ Доставлено ${this.day(o.delivered_at)}`:["new","confirmed","shipped"].includes(o.status)?(e=>e.d?`<br>Очікувана доставка: <b>${this.day(e.d)}</b>`:`<br>Очікувана доставка: <span class="muted">${o.status==="shipped"?"не вказано":"вкажете при відправці"}</span>`)(this.estDelivery(o)):""}</div>

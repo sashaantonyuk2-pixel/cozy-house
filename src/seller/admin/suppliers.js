@@ -1,6 +1,7 @@
 /* ===== Seller Central · Постачальники (directory; admin-only table public.suppliers) =====
    Supplier-level details live here once; each product keeps only its supplier SKU, cost price and link. */
 Object.assign(Admin,{
+SUP_METHODS:[["manual","Купую сам на їхньому сайті"],["email","Надсилаю заявку на email"],["portal","Вводжу в їхньому B2B-кабінеті"],["api","Автоматично через API (пізніше)"]],
 supById(id){return (S.suppliers||[]).find(x=>x.id===id)},
 supName(id){const s=id&&this.supById(id);return s?s.name:""},
 SUP:{status:[["active","Активний"],["paused","Призупинено"],["archived","Архів"]],
@@ -64,11 +65,20 @@ supplierEdit(id){const isNew=id==="new",s=isNew?{status:"active"}:this.supById(i
   <div><label>Строк поставки, днів</label><div class="suplead"><input class="field" name="lead_days_min" type="number" min="0" max="365" step="1" placeholder="від" value="${s.lead_days_min??""}"><span>–</span><input class="field" name="lead_days_max" type="number" min="0" max="365" step="1" placeholder="до" value="${s.lead_days_max??""}"></div>${s.lead_time&&s.lead_days_min==null&&s.lead_days_max==null?`<div class="help">Було вказано: «${esc(s.lead_time)}»</div>`:""}</div>
   ${sel("shipping","Доставка від постачальника")}${sel("defect_returns","Повернення браку")}
   ${f("min_order","Мінімальне замовлення",{max:100,ph:"Напр.: $300 або 12 шт."})}${f("notes","Нотатки",{full:true,area:true,ph:"Знижки, домовленості, менеджер, як замовляти…"})}</div></div>
+ <div class="panel"><h2>Як замовляти (дропшип)</h2><p class="muted small" style="margin:-4px 0 12px">Як передавати постачальнику замовлення покупця. На сторінці замовлення буде готова заявка англійською з товарами, SKU постачальника й адресою покупця.</p><div class="form">
+  <div><label>Спосіб замовлення</label><select class="field" name="order_method">${this.SUP_METHODS.map(([v,t])=>`<option value="${v}" ${(s.order_method||"manual")===v?"selected":""} ${v==="api"?"disabled":""}>${t}</option>`).join("")}</select><div class="help">API підключається окремо під конкретного постачальника.</div></div>
+  ${f("order_email","Email для замовлень",{type:"email",ph:"orders@supplier.com",help:"Куди надсилати заявку. Порожньо — береться основний email."})}
+  ${f("account_no","Наш номер клієнта / акаунта",{max:80,help:"Додається в заявку, якщо постачальник його просить."})}
+  <div><label class="check" style="margin-top:26px"><input type="checkbox" name="blind_ship" value="1" ${s.blind_ship===false?"":"checked"}> Відправка без їхнього бренду й цін (blind shipping)</label><div class="help">Додає в заявку прохання не вкладати їхній рахунок і рекламу.</div></div>
+  ${f("po_note","Додатково в кожну заявку (англійською)",{full:true,area:true,max:1000,h:64,ph:"Please use USPS Ground Advantage. Gift note: …"})}
+  ${(s.integration||{}).provider?`<div class="full help">Інтеграція: <b>${esc(s.integration.provider)}</b></div>`:""}</div></div>
  <div id="supErr"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary">${isNew?"Створити постачальника":"Зберегти"}</button><a class="btn" href="#/admin/suppliers">Скасувати</a>${isNew?"":`<button type="button" class="btn danger" data-act="a:supDel" data-id="${esc(id)}" style="margin-left:auto">Видалити</button>`}</div></form>
  ${isNew?"":`<div class="panel" style="margin-top:20px"><h2>Товари цього постачальника <span class="muted" style="font-size:16px">${st.n}</span></h2>${P.length?`<div class="tablewrap"><table class="t"><thead><tr><th>Товар</th><th>SKU постачальника</th><th>Закупка</th><th>Ціна</th><th>Маржа</th><th>Залишок</th></tr></thead><tbody>${P.map(p=>`<tr><td><a href="#/admin/product/${p.id}"><b>${esc(p.name)}</b></a><br><small class="muted">${esc(p.sku||"")}</small></td><td>${esc(p.supplierSku||"—")}${p.supplierUrl?` <a class="textlink small" href="${esc(p.supplierUrl)}" target="_blank" rel="noopener">↗</a>`:""}</td><td>${p.cost==null?"—":money(p.cost)}</td><td>${money(p.price)}</td><td>${p.cost==null||!+p.price?"—":Math.round((p.price-p.cost)/p.price*100)+"%"}</td><td>${p.stock}</td></tr>`).join("")}</tbody></table></div><p class="help">На складі ${st.units} шт. на ${money(st.value)} за закупівельною ціною.${st.margin!=null?` Середня маржа ${st.margin}%.`:""}</p>`:`<p class="muted">Поки немає товарів. Оберіть цього постачальника в товарі (блок «Постачальник») або додайте товар за SKU на сторінці «Товари».</p>`}</div>`}`},
 async supplierSave(f){const fd=Object.fromEntries(new FormData(f)),id=f.dataset.id,err=m=>{$("#supErr").innerHTML=`<div class="note" style="margin-bottom:10px">${m}</div>`};
- const row={};["name","contact_name","email","phone","website","address","country","min_order","notes","status","kind","currency","payment_method","shipping","defect_returns"].forEach(k=>{const v=String(fd[k]||"").trim();row[k]=v||null});
+ const row={};["name","contact_name","email","phone","website","address","country","min_order","notes","status","kind","currency","payment_method","shipping","defect_returns","order_email","account_no","po_note"].forEach(k=>{const v=String(fd[k]||"").trim();row[k]=v||null});
  row.status=row.status||"active";
+ row.order_method=["manual","email","portal"].includes(fd.order_method)?fd.order_method:"manual";row.blind_ship=!!fd.blind_ship;
+ if(row.order_email&&!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(row.order_email)){f.order_email.focus();return err("Перевірте email для замовлень")}
  row.payment_terms=fd.pt_sel==="other"?(String(fd.pt_other||"").trim()||null):(fd.pt_sel||null);
  row.rating=fd.rating?+fd.rating:null;
  const day=k=>{const v=String(fd[k]||"").trim();return v===""?null:Math.round(+v)};row.lead_days_min=day("lead_days_min");row.lead_days_max=day("lead_days_max");

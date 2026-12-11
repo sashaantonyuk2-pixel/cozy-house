@@ -8,6 +8,13 @@
 
 <!-- NEW ENTRIES BELOW -->
 
+## 2026-12-11 — Dropship: orders to suppliers (base for supplier integrations)
+- DB (67_supplier_orders, 68_backup_supplier_orders): `suppliers.order_method` (manual / email / portal / api — api later per supplier), `order_email`, `account_no`, `blind_ship`, `po_note`, `integration jsonb`; new table `order_supplier_orders` (order × supplier: status draft → sent → confirmed → shipped / problem / cancelled, supplier order no., carrier, tracking, real cost of items and shipping, note; owner + manager via RLS; included in backups).
+- Seller Central → supplier card: new panel «Як замовляти (дропшип)».
+- Order page: new panel «Замовлення постачальникам» under «Товари і закупівля» — items grouped by supplier; «Заявка постачальнику» dialog with a ready English PO (items, supplier SKU, our SKU, ship-to address, blind-shipping request, account no., extra note): copy / open in mail / CSV / «заявку надіслано» (also marks the items bought); status, supplier order no., carrier + tracking, real costs; «Передати трек покупцю» opens the ship form with these items, carrier and tracking filled in. Warns when a product has no supplier SKU.
+- New file `src/seller/admin/suporders.js` (in build.py ADMIN list).
+
+
 ## 2026-12-11 — Shipping per product (once per different item)
 - DB (migration 66_per_product_shipping): `products.ship_fee` (empty = Standard rate from settings, 0 = free). `private.quote_order()` now charges shipping once per DIFFERENT product (quantity and variants of the same product don't add), sum of each product's rate; Express = that sum + (Express − Standard) once. Checked: 1 item ×3 = $15, two defaults = $30, default + $20 item = $35.
 - Storefront: cart, checkout delivery options and summary use the same rule (`shipFeeOf` / `shipStdOf`); product page shows the item's own delivery price or "Free delivery" and "More of this item ships at no extra cost"; Delivery & returns tab explains the rule. Shipping page text (settings `deliveryText`) updated.

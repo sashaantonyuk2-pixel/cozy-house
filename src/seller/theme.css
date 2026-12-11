@@ -403,3 +403,12 @@ tr.artrnew td{background:#fff9f7}
 .bkhead{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:12px;flex-wrap:wrap}
 .bkdue{margin:0 0 14px}
 .wallbox{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:10px 12px}.wallbox summary{cursor:pointer;font-weight:600}.wallrow{display:flex;gap:10px}.wallrow label{display:flex;flex-direction:column;gap:4px;font-size:13px;flex:1}.wallimg{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}.wallthumb{width:90px;height:90px;object-fit:contain;background:repeating-conic-gradient(#eee 0 25%,#fff 0 50%) 0 0/14px 14px;border-radius:6px;border:1px solid var(--line)}
+
+/* Замовлення постачальникам (дропшип) */
+.supo{border:1px solid var(--line,#e4e6e1);border-radius:8px;padding:14px 16px;margin-top:12px;background:#fff}
+.supo.none{background:#fbfbf9}.supo [hidden]{display:none!important}
+.supohead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.supolines{margin:8px 0 0;padding-left:18px;font-size:14px;line-height:1.7}
+.supoform{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.ptag.i{background:#e8f0fb;color:#1f4f8a}.ptag.bad{background:#fbe9e7;color:#9a3d2a}
+#supoDlg{border:0;border-radius:12px;padding:0;width:min(720px,calc(100vw - 32px));box-shadow:0 20px 50px rgba(20,25,22,.25);color:var(--ink)}#supoDlg::backdrop{background:rgba(18,23,20,.45)}#supoDlg form{padding:22px 24px 20px}#supoDlg textarea{white-space:pre;overflow:auto;width:100%;box-sizing:border-box}

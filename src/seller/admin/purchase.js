@@ -50,7 +50,7 @@ purForm(o,x,i){const u=this.purOf(x,i),S1=(S.suppliers||[]).filter(s=>s.status!=
 purOrder(f){return this.ordersData.find(x=>x.id===+f.dataset.id)},
 purChanged(f){const o=this.purOrder(f),u=this.purOf(o.items[+f.dataset.i],+f.dataset.i);const L=[...f.querySelectorAll(".lnkrow")].map(r=>({url:r.querySelector("[name=lu]").value.trim(),name:r.querySelector("[name=ln]").value.trim()})).filter(l=>l.url||l.name);return f.sup.value!==u.sup||JSON.stringify(L)!==JSON.stringify(u.links)},
 purInput(f){f.nsup.hidden=f.sup.value!=="__new";const ch=this.purChanged(f);f.querySelector(".opursave").hidden=!ch;f.classList.toggle("dirty",ch);this.purDirty=!!document.querySelector(".opur.dirty")},
-purDraw(o,i){const w=$("#pur-"+i);if(w)w.innerHTML=this.purForm(o,o.items[i],i);this.purDirty=!!document.querySelector(".opur.dirty");const st=$("#ordSteps");if(st)st.innerHTML=this.orderSteps(o)},
+purDraw(o,i){const w=$("#pur-"+i);if(w)w.innerHTML=this.purForm(o,o.items[i],i);clearTimeout(this._supoT);this._supoT=setTimeout(()=>{if($("#supoBox"))this.supoRedraw(o)},0);this.purDirty=!!document.querySelector(".opur.dirty");const st=$("#ordSteps");if(st)st.innerHTML=this.orderSteps(o)},
 async purSave(f,bought){const o=this.purOrder(f),i=+f.dataset.i,x=o.items[i],u=this.purOf(x,i),ch=this.purChanged(f);let sup=f.sup.value;const l=this.lnkRead(f);
  if(sup==="__new"){const nm=f.nsup.value.trim();if(!nm){f.nsup.hidden=false;f.nsup.focus();return toast("Вкажіть назву постачальника")}}
  if(bought!==undefined&&bought&&!sup){f.sup.focus();return toast("Спершу виберіть постачальника")}

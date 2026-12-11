@@ -19,7 +19,7 @@ create or replace function private.backup_run(p_kind text default 'auto', p_by t
 language plpgsql security definer set search_path to '' as $$
 declare t text; d jsonb := '{}'::jsonb; c jsonb := '{}'::jsonb; rws jsonb; v_id bigint;
   tabs text[] := array['store_settings','categories','products','product_images','product_suppliers','suppliers',
-    'orders','order_notes','order_costs','order_purchases','payments','return_requests','reviews','messages',
+    'orders','order_notes','order_costs','order_purchases','order_supplier_orders','payments','return_requests','reviews','messages',
     'chat_threads','chat_messages','art_requests','art_updates','art_works','profiles','customer_addresses','wishlists',
     'reply_templates','expenses','finance_settings','admins'];
 begin
