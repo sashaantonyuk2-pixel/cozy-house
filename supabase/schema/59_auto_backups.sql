@@ -44,6 +44,7 @@ language sql stable security definer set search_path to '' as $$
   select private.is_admin() and exists (select 1 from public.admins a where a.user_id = (select auth.uid()) and a.role = 'owner')
 $$;
 revoke all on function private.is_owner() from public, anon;
+grant execute on function private.is_owner() to authenticated;  -- 69: RLS policies (order_costs, expenses, finance_settings, art_requests) call it as the signed-in user
 
 -- Seller Central (owner with 2FA only)
 create or replace function public.seller_backup_list() returns jsonb

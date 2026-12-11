@@ -8,6 +8,10 @@
 
 <!-- NEW ENTRIES BELOW -->
 
+## 2026-12-11 — Fix: "permission denied for function is_owner"
+- Migration 59 (auto backups) revoked `private.is_owner()` from PUBLIC; signed-in users lost EXECUTE, so RLS policies calling it failed: order page «Витрати і прибуток», Finance (expenses, finance settings), owner deleting art requests. Migration 69 grants EXECUTE to `authenticated` again (anon still has none; all four policies are `to authenticated`). Checked: other private functions used in RLS (`is_admin`, `can_catalog`, `guest_upload_ok`) are executable.
+
+
 ## 2026-12-11 — «Замовлення постачальникам» collapsed by default
 - The order page panel is now a collapsible block, closed by default; the header shows the number of suppliers and «N не завершено» / «усе відправлено». Open/closed state is remembered (localStorage `supoOpen`) and kept after saving.
 
