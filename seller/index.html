@@ -1670,6 +1670,19 @@ tr.artrnew td{background:#fff9f7}
 .supoform{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
 .ptag.i{background:#e8f0fb;color:#1f4f8a}.ptag.bad{background:#fbe9e7;color:#9a3d2a}
 #supoDlg{border:0;border-radius:12px;padding:0;width:min(720px,calc(100vw - 32px));box-shadow:0 20px 50px rgba(20,25,22,.25);color:var(--ink)}#supoDlg::backdrop{background:rgba(18,23,20,.45)}#supoDlg form{padding:22px 24px 20px}#supoDlg textarea{white-space:pre;overflow:auto;width:100%;box-sizing:border-box}
+
+/* Аналітика → Товари */
+.patiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px}
+.patile{background:#fff;border:1px solid var(--line,#e4e6e1);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.patile span{font-size:13px;color:#5d665f}.patile b{font-size:22px}.patile small{font-size:12.5px}
+.up{color:#2f7a45}.down{color:#b3412e}
+.pagrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-bottom:14px}.pagrid .dbcard{margin:0}
+.palist{padding:4px 16px 14px;display:flex;flex-direction:column;gap:10px}.palist>div{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:14px}.palist small{flex-basis:100%}
+.pabars{padding:6px 16px 16px;display:flex;flex-direction:column;gap:8px}.pabars>div{display:grid;grid-template-columns:minmax(120px,200px) 1fr auto;align-items:center;gap:10px;font-size:14px}
+.pabars i{height:10px;background:#f0f1ed;border-radius:6px;overflow:hidden}.pabars b{display:block;height:100%;background:#4c7a5a;border-radius:6px}.pabars em{font-style:normal;color:#5d665f;font-size:13px;white-space:nowrap}
+.pafilt{display:flex;flex-wrap:wrap;gap:8px;padding:4px 16px 12px}.pafilt .field{width:auto;min-width:160px;flex:1;max-width:260px}
+.patbl td{vertical-align:top}.patbl small{font-size:12px}.pacell{display:flex;gap:10px;align-items:flex-start}.pacell img{width:40px;height:40px;object-fit:cover;border-radius:6px;flex:none}.pacell small{display:block;color:#7b857d}
+.abc{display:inline-block;min-width:22px;text-align:center;font-weight:700;font-size:12px;border-radius:5px;padding:2px 5px}.abc.A{background:#dff0e3;color:#25613a}.abc.B{background:#eef0e6;color:#5b6634}.abc.C{background:#f2f2f0;color:#777}
 </style></head>
 <body><header class="header"><div class="shell headinner sellerhead"><a class="brand" href="#/admin"><img src="data:image/jpeg;base64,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" alt=""><span><strong>CozyHouseVibe</strong><small>Seller Central</small></span></a><div class="gsw" id="gsWrap"></div><div class="sellerright" id="sellerRight"></div></div></header>
 <main id="app"></main><div id="toast" role="status"></div>
@@ -2092,6 +2105,7 @@ view(parts,q){const k=parts[1]||"";
  if(k==="chat")return this.wrap("chat",this.chat(q));
  if(k==="returns")return this.wrap("returns",this.returns(q));
  if(k==="analytics"&&(parts[2]==="profit"||parts[2]==="expenses"))return this.wrap("analytics",!this.isOwner()?this.noAccess():parts[2]==="profit"?this.profit():this.expensesPage(parts[3]==="orders"));
+ if(k==="analytics"&&parts[2]==="products")return this.wrap("analytics",this.canBuy()?this.prodAn():this.noAccess());
  if(k==="analytics")return this.wrap("analytics",this.analytics());
  if(k==="art"||k==="weave")return this.wrap(k,this.artView(parts,q));
  if(k==="suppliers")return this.wrap("suppliers",this.suppliers(q));
@@ -2232,6 +2246,8 @@ click(a,el,e){const id=el.dataset.id;const need=()=>{if(!this.sel.size){toast("�
  retSet:()=>Admin.retSet(id,el.dataset.v,el),
  reloadReturns:()=>Admin.fillReturns(...(q=>[q.get("status")||"all",Math.max(1,parseInt(q.get("page"))||1)])(new URLSearchParams(location.hash.split("?")[1]||""))),
  custExport:()=>Admin.custExport(),
+ paCsv:()=>Admin.paCsv(),
+ paAll:()=>{Admin.pa.all=!Admin.pa.all;Admin.paDraw()},
  dashP:()=>{const p=el.dataset.p;sessionStorage.setItem("dashP",p);if(p==="custom"&&!sessionStorage.getItem("dashFrom")){const d=new Date();sessionStorage.setItem("dashTo",Admin.dISO(d));d.setDate(d.getDate()-29);sessionStorage.setItem("dashFrom",Admin.dISO(d))}render()},
  msgStatus:()=>{const v=el.dataset.v;Admin.msSet(id,v).then(ok=>ok&&toast(v==="archived"?"Перенесено в архів":v==="replied"?"Позначено: відповіли":"Повернено в «Потрібна відповідь»"))},
  orowexp:()=>{const r=$("#od-"+id);if(!r)return;r.hidden=!r.hidden;el.setAttribute("aria-expanded",!r.hidden);el.classList.toggle("open",!r.hidden);el.closest("tr").classList.toggle("expanded",!r.hidden)},
@@ -2578,6 +2594,89 @@ async fillDashAn(R){const e=$("#dbAn");if(!e)return;const tz=Intl.DateTimeFormat
   :`<p class="muted small" style="margin:0">Відвідувань за період ще немає. <a class="dblink" href="#/admin/analytics">Аналітика →</a></p>`},
 });
 
+/* ===== Seller Central · Аналітика → Товари =====
+   Що продається краще і що дозамовити. Дані — public.product_sales_report(from, to) за обраний період і попередній такий самий.
+   ABC: A — товари, що дають перші 80% виручки, B — наступні 15%, C — решта.
+   Прогноз залишку: середні продажі за день у періоді → на скільки днів вистачить поточного залишку (з урахуванням терміну постачання).
+   Маржа й прибуток — лише власнику (закупівельна ціна з картки товару). */
+Object.assign(Admin,{
+pa:{sort:"revenue",cat:"",q:"",all:false},
+async fillProdAn(){const R=this.dRange(),box=$("#paBox");if(!box)return;
+ const rep=(a,b)=>sb.rpc("product_sales_report",{p_from:a.toISOString(),p_to:b.toISOString()});
+ const[a,b]=await Promise.all([rep(R.from,R.to),rep(R.prevFrom,new Date(+R.from-1))]);
+ if(!$("#paBox"))return;if(a.error)return box.innerHTML=`<div class="note">Не вдалося завантажити: ${esc(a.error.message)}</div>`;
+ this.paData={R,cur:(a.data||{}).items||[],prev:b.error?null:((b.data||{}).items||[])};this.paDraw()},
+prodAn(){setTimeout(()=>this.fillProdAn(),0);const R=this.dRange();
+ return this.anHead(R,"products","Аналітика")+`<p class="help" style="margin:-4px 0 14px">Що продається найкраще, що росте чи падає і що пора дозамовити. Скасовані замовлення не враховуються; повернення показані окремо. Порівняння — з попереднім таким самим періодом.</p>
+ <div id="paBox"><div class="dbcard"><p class="muted small" style="padding:16px">Завантаження…</p></div></div>`},
+/* rows for every product with sales or views in the period + every active product (to show what doesn't sell) */
+paRows(){const{R,cur,prev}=this.paData,P=new Map((prev||[]).map(x=>[x.id,x])),own=this.isOwner(),days=R.days;
+ const ids=new Set([...cur.map(x=>x.id),...S.products.filter(p=>p.active).map(p=>p.id)]),C=new Map(cur.map(x=>[x.id,x]));
+ const rows=[...ids].map(id=>{const x=C.get(id)||{id,units:0,revenue:0,orders:0,returned:0,views:0,carts:0},p=prod(id),pv=P.get(id),u=+x.units||0,rev=+x.revenue||0;
+  const rate=u/days,stock=p?Math.max(0,+p.stock||0):null,daysLeft=rate>0&&stock!=null?Math.floor(stock/rate):null,lead=p&&(+p.leadMax||0)||0;
+  const cost=p&&p.cost!=null&&p.cost!==""?+p.cost:null,profit=own&&cost!=null&&u?Math.round((rev-cost*u)*100)/100:null;
+  const pu=pv?+pv.units||0:prev?0:null,growth=pu==null?null:pu===0?(u>0?Infinity:0):(u-pu)/pu;
+  return{id,p,name:p?p.name:x.name||id,cat:p?p.cat:"",active:p?p.active!==false:false,units:u,revenue:rev,orders:+x.orders||0,returned:+x.returned||0,views:+x.views||0,carts:+x.carts||0,
+   prevUnits:pu,growth,rate,stock,daysLeft,lead,cost,profit,margin:own&&cost!=null&&p&&p.price?(p.price-cost)/p.price:null,last:x.last_at}});
+ const tot=rows.reduce((t,r)=>t+r.revenue,0);let acc=0;
+ rows.sort((a,b)=>b.revenue-a.revenue).forEach(r=>{r.share=tot?r.revenue/tot:0;acc+=r.revenue;r.abc=r.revenue<=0?"":acc-r.revenue<tot*0.8?"A":acc-r.revenue<tot*0.95?"B":"C"});
+ rows.forEach(r=>r.tip=this.paTip(r));return{rows,tot}},
+/* the one-line advice for planning */
+paTip(r){const L=r.lead+7;
+ if(r.p&&!r.active)return["","Вимкнений товар"];
+ if(r.units>0&&r.stock===0)return["bad","Немає в наявності — дозамовити"];
+ if(r.daysLeft!=null&&r.daysLeft<=L)return["w",`Закінчиться за ~${r.daysLeft} дн. — дозамовити`];
+ if(r.returned>=2&&r.units&&r.returned/r.units>=0.2)return["bad","Багато повернень — перевірте якість/опис"];
+ if(r.growth!=null&&r.units>=3&&r.growth>=0.3)return["ok",r.growth===Infinity?"Новий хіт ↑":"Росте ↑"];
+ if(r.growth!=null&&r.prevUnits>=3&&r.growth<=-0.3)return["w","Падає ↓"];
+ if(r.views>=15&&r.units===0)return["w","Дивляться, але не купують — ціна/фото?"];
+ if(r.units===0&&r.views===0)return["","Не продається"];
+ if(r.abc==="A")return["ok","Основний товар"];
+ return["",""]},
+paFiltered(){const{rows}=this.paRows(),{sort,cat,q}=this.pa,ql=q.trim().toLowerCase();
+ let R=rows.filter(r=>(!cat||r.cat===cat||(catOf(r.cat)||{}).parent===cat)&&(!ql||r.name.toLowerCase().includes(ql)||(r.p&&(r.p.sku||"").toLowerCase().includes(ql))));
+ const k={revenue:r=>r.revenue,units:r=>r.units,growth:r=>r.growth==null?-1e9:r.growth===Infinity?1e9:r.growth,conv:r=>r.views&&r.views>=r.orders?r.orders/r.views:-1,days:r=>r.daysLeft==null?1e9:r.daysLeft,profit:r=>r.profit==null?-1e9:r.profit,returns:r=>r.units?r.returned/r.units:-1}[sort]||(r=>r.revenue);
+ R.sort((a,b)=>sort==="days"?k(a)-k(b):k(b)-k(a));return R},
+paDraw(){const box=$("#paBox");if(!box||!this.paData)return;const{rows,tot}=this.paRows(),{R,prev}=this.paData,own=this.isOwner(),cur=this.pa;
+ const U=rows.reduce((t,r)=>t+r.units,0),RET=rows.reduce((t,r)=>t+r.returned,0),sold=rows.filter(r=>r.units>0).length,act=S.products.filter(p=>p.active).length;
+ const pU=prev?prev.reduce((t,x)=>t+(+x.units||0),0):null,pRev=prev?prev.reduce((t,x)=>t+(+x.revenue||0),0):null,PR=rows.reduce((t,r)=>t+(r.profit||0),0),hasCost=rows.some(r=>r.profit!=null);
+ const dl=(a,b)=>b==null||!b?"":`<small class="${a>=b?"up":"down"}">${a>=b?"▲":"▼"} ${Math.abs(Math.round((a-b)/b*100))}%</small>`;
+ const reorder=rows.filter(r=>r.tip[1].includes("дозамовити")),grow=rows.filter(r=>r.tip[1].startsWith("Росте")||r.tip[1].startsWith("Новий")),fall=rows.filter(r=>r.tip[1]==="Падає ↓"),dead=rows.filter(r=>r.active&&r.units===0);
+ const L=this.paFiltered(),shown=cur.all?L:L.slice(0,15);
+ const cats=S.categories.filter(c=>!c.parent||!catOf(c.parent));
+ const byCat=cats.map(c=>({c,v:rows.filter(r=>r.cat===c.id||(catOf(r.cat)||{}).parent===c.id).reduce((t,r)=>t+r.revenue,0)})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v),mx=byCat.length?byCat[0].v:1;
+ const card=(t,v,s)=>`<div class="patile"><span>${t}</span><b>${v}</b>${s||""}</div>`,list=(A,f)=>A.length?A.slice(0,5).map(f).join(""):`<p class="muted small">Немає</p>`,nm=r=>`<a class="textlink" href="#/admin/product/${esc(r.id)}">${esc(r.name)}</a>`;
+ box.innerHTML=`<div class="patiles">${card("Продано, шт.",U,dl(U,pU))}${card("Виручка товарів",money(tot),dl(tot,pRev))}${card("Товарів з продажами",`${sold} <small class="muted">з ${act} активних</small>`)}${card("Повернення",U?Math.round(RET/U*1000)/10+"%":"—",`<small class="muted">${RET} шт.</small>`)}${own&&hasCost?card("Прибуток з товарів",money(PR),`<small class="muted">виручка − закупка</small>`):""}</div>
+ <div class="pagrid">
+  <section class="dbcard"><h2>Пора дозамовити <span class="dbn">${reorder.length}</span></h2><div class="palist">${list(reorder,r=>`<div>${nm(r)}<span class="ptag ${r.tip[0]}">${esc(r.tip[1])}</span><small class="muted">залишок ${r.stock} · ~${(Math.round(r.rate*7*10)/10)} шт./тиждень</small></div>`)}</div></section>
+  <section class="dbcard"><h2>Ростуть <span class="dbn">${grow.length}</span></h2><div class="palist">${list(grow,r=>`<div>${nm(r)}<span class="ptag ok">${r.growth===Infinity?"нове":"+"+Math.round(r.growth*100)+"%"}</span><small class="muted">${r.units} шт. (було ${r.prevUnits})</small></div>`)}</div></section>
+  <section class="dbcard"><h2>Падають <span class="dbn">${fall.length}</span></h2><div class="palist">${list(fall,r=>`<div>${nm(r)}<span class="ptag w">${Math.round(r.growth*100)}%</span><small class="muted">${r.units} шт. (було ${r.prevUnits})</small></div>`)}</div></section>
+  <section class="dbcard"><h2>Без продажів <span class="dbn">${dead.length}</span></h2><div class="palist">${list(dead,r=>`<div>${nm(r)}<small class="muted">${r.views?r.views+" переглядів":"немає переглядів"}${r.stock!=null?` · залишок ${r.stock}`:""}</small></div>`)}</div></section>
+ </div>
+ ${byCat.length?`<section class="dbcard"><h2>Виручка за категоріями</h2><div class="pabars">${byCat.map(x=>`<div><span>${esc(x.c.name)}</span><i><b style="width:${Math.max(2,x.v/mx*100)}%"></b></i><em>${money(x.v)} · ${Math.round(x.v/tot*100)}%</em></div>`).join("")}</div></section>`:""}
+ <section class="dbcard"><h2>Усі товари <small>· ${esc(R.label)}</small></h2>
+ <form class="pafilt" data-form="pafilt" onsubmit="return false"><input class="field" name="q" placeholder="Пошук: назва або SKU" value="${esc(cur.q)}"><select class="field" name="cat"><option value="">Усі категорії</option>${cats.map(c=>`<option value="${esc(c.id)}" ${cur.cat===c.id?"selected":""}>${esc(c.name)}</option>`).join("")}</select>
+  <select class="field" name="sort">${[["revenue","За виручкою"],["units","За кількістю"],["growth","За зростанням"],["conv","За конверсією"],["days","Скоро закінчиться"],["returns","За поверненнями"],...(own&&hasCost?[["profit","За прибутком"]]:[])].map(([k,l])=>`<option value="${k}" ${cur.sort===k?"selected":""}>${l}</option>`).join("")}</select>
+  <button type="button" class="btn sm" data-act="a:paCsv">⬇ CSV</button></form>
+ <div class="tablewrap"><table class="t patbl"><thead><tr><th>Товар</th><th title="A — 80% виручки, B — наступні 15%, C — решта">ABC</th><th>Продано</th><th>Виручка</th><th>Частка</th><th title="Замовлення / перегляди сторінки товару">Конверсія</th><th>Повернення</th><th title="Поточний залишок і на скільки днів вистачить при теперішніх продажах">Залишок</th>${own&&hasCost?"<th>Маржа</th><th>Прибуток</th>":""}<th>Порада</th></tr></thead>
+ <tbody>${shown.map(r=>`<tr><td class="nm"><div class="pacell">${r.p&&img0(r.p)?`<img src="${esc(img0(r.p))}" alt="" loading="lazy">`:""}<div>${nm(r)}<small>${esc((catOf(r.cat)||{}).name||"")}${r.p&&r.p.sku?" · "+esc(r.p.sku):""}</small></div></div></td>
+  <td>${r.abc?`<span class="abc ${r.abc}">${r.abc}</span>`:"—"}</td>
+  <td><b>${r.units}</b> ${r.growth==null||r.prevUnits==null?"":r.growth===Infinity?`<small class="up">нове</small>`:r.prevUnits||r.units?`<small class="${r.units>=r.prevUnits?"up":"down"}">${r.units>=r.prevUnits?"▲":"▼"}${r.prevUnits?Math.abs(Math.round(r.growth*100))+"%":""}</small>`:""}<small class="muted" style="display:block">${r.orders} замовл.</small></td>
+  <td>${money(r.revenue)}</td><td>${r.share?Math.round(r.share*1000)/10+"%":"—"}</td>
+  <td>${r.views&&r.views>=r.orders?`${Math.round(r.orders/r.views*1000)/10}%`:"—"}${r.views?`<small class="muted" style="display:block">${r.views} перегл.</small>`:""}</td>
+  <td>${r.returned?`${r.returned} шт.<small class="muted" style="display:block">${r.units?Math.round(r.returned/r.units*100)+"%":""}</small>`:"—"}</td>
+  <td>${r.stock==null?"—":`${r.stock}${r.daysLeft!=null?`<small class="${r.daysLeft<=r.lead+7?"down":"muted"}" style="display:block">≈ ${r.daysLeft>365?"365+":r.daysLeft} дн.</small>`:""}`}</td>
+  ${own&&hasCost?`<td>${r.margin==null?"—":Math.round(r.margin*100)+"%"}</td><td>${r.profit==null?"—":money(r.profit)}</td>`:""}
+  <td>${r.tip[1]?`<span class="ptag ${r.tip[0]}">${esc(r.tip[1])}</span>`:""}</td></tr>`).join("")||`<tr><td colspan="11" class="muted">Нічого не знайдено</td></tr>`}</tbody></table></div>
+ ${L.length>15?`<div style="padding:10px 16px"><button type="button" class="btn sm" data-act="a:paAll">${cur.all?"Згорнути":`Показати всі (${L.length})`}</button></div>`:""}</section>
+ <p class="help">Прогноз «≈ N дн.» = залишок ÷ середні продажі за день у цьому періоді. «Дозамовити» з’являється, коли залишку вистачить менше ніж на термін постачання товару + 7 днів. ${own?"Маржа й прибуток — з закупівельної ціни в картці товару (без доставки й комісій; повна картина — у вкладці «Прибуток»).":""}</p>`;
+ const f=box.querySelector("form[data-form=pafilt]");f.addEventListener("input",e=>{if(e.target.name==="q"){clearTimeout(this._paT);this._paT=setTimeout(()=>{this.pa.q=f.q.value;this.paDraw();const q=$("#paBox [name=q]");if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}},250)}});
+ f.addEventListener("change",e=>{if(e.target.name==="cat"||e.target.name==="sort"){this.pa[e.target.name]=e.target.value;this.paDraw()}})},
+paCsv(){if(!this.paData)return;const own=this.isOwner(),q=v=>`"${String(v??"").replace(/"/g,'""')}"`,L=this.paFiltered(),H=["Product","SKU","Category","ABC","Units","Units prev","Orders","Revenue","Share %","Views","Conversion %","Returned","Stock","Days of stock","Advice",...(own?["Margin %","Profit"]:[])];
+ const rows=L.map(r=>[r.name,r.p&&r.p.sku||"",(catOf(r.cat)||{}).name||"",r.abc,r.units,r.prevUnits??"",r.orders,r.revenue.toFixed(2),(r.share*100).toFixed(1),r.views,r.views&&r.views>=r.orders?(r.orders/r.views*100).toFixed(1):"",r.returned,r.stock??"",r.daysLeft??"",r.tip[1],...(own?[r.margin==null?"":Math.round(r.margin*100),r.profit??""]:[])].map(q).join(","));
+ const u=URL.createObjectURL(new Blob(["\ufeff"+[H.map(q).join(","),...rows].join("\r\n")],{type:"text/csv;charset=utf-8"})),a=document.createElement("a");a.href=u;a.download=`product-sales-${this.dISO(this.paData.R.from)}_${this.dISO(this.paData.R.to)}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(u),2000)},
+});
+
 /* ===== Seller Central · Прибуток і витрати (лише власник) =====
    Аналітика → «Прибуток» (#/admin/analytics/profit) і «Витрати» (#/admin/analytics/expenses); блок «Витрати і прибуток» на сторінці замовлення.
    Дані: public.order_costs, public.expenses, public.finance_settings, звіт public.finance_report() — правила в supabase/schema/16_finance.sql */
@@ -2587,7 +2686,7 @@ fm(v){const n=Math.round((+v||0)*100)/100;return (n<0?"−":"")+money(Math.abs(n
 r2(v){return Math.round((+v||0)*100)/100},
 /* «12,50» and «12.50» → number; "" → null; anything else or below zero → NaN */
 numIn(s){s=String(s==null?"":s).trim().replace(",",".");if(s==="")return null;const n=Number(s);return isFinite(n)&&n>=0?this.r2(n):NaN},
-anTabs(cur){return this.isOwner()?`<nav class="subtabs" aria-label="Розділ «Аналітика»">${[["visits","Відвідування",""],["profit","Прибуток","/profit"],["expenses","Витрати","/expenses"]].map(([k,l,u])=>`<a href="#/admin/analytics${u}" class="${cur===k?"on":""}">${l}</a>`).join("")}</nav>`:""},
+anTabs(cur){return this.canBuy()?`<nav class="subtabs" aria-label="Розділ «Аналітика»">${[["visits","Відвідування",""],["products","Товари","/products"],...(this.isOwner()?[["profit","Прибуток","/profit"],["expenses","Витрати","/expenses"]]:[])].map(([k,l,u])=>`<a href="#/admin/analytics${u}" class="${cur===k?"on":""}">${l}</a>`).join("")}</nav>`:""},
 anHead(R,cur,title){return `<div class="dbhead"><h1>${title}</h1><span class="dbhint">${esc(R.label)}</span>
  <div class="dbper"><div class="seg">${this.DPRESETS.map(([k,v])=>`<button class="${R.p===k?"on":""}" data-act="a:dashP" data-p="${k}">${v}</button>`).join("")}</div></div></div>
  <form class="dbrange" data-form="dashrange" ${R.p==="custom"?"":"hidden"}><label>З <input class="field" type="date" name="from" value="${this.dISO(R.from)}" max="${this.dISO(new Date())}" required></label><label>по <input class="field" type="date" name="to" value="${this.dISO(R.to)}" max="${this.dISO(new Date())}" required></label><button class="btn sm primary">Показати</button></form>${this.anTabs(cur)}`},

@@ -41,6 +41,7 @@ view(parts,q){const k=parts[1]||"";
  if(k==="chat")return this.wrap("chat",this.chat(q));
  if(k==="returns")return this.wrap("returns",this.returns(q));
  if(k==="analytics"&&(parts[2]==="profit"||parts[2]==="expenses"))return this.wrap("analytics",!this.isOwner()?this.noAccess():parts[2]==="profit"?this.profit():this.expensesPage(parts[3]==="orders"));
+ if(k==="analytics"&&parts[2]==="products")return this.wrap("analytics",this.canBuy()?this.prodAn():this.noAccess());
  if(k==="analytics")return this.wrap("analytics",this.analytics());
  if(k==="art"||k==="weave")return this.wrap(k,this.artView(parts,q));
  if(k==="suppliers")return this.wrap("suppliers",this.suppliers(q));
@@ -181,6 +182,8 @@ click(a,el,e){const id=el.dataset.id;const need=()=>{if(!this.sel.size){toast("�
  retSet:()=>Admin.retSet(id,el.dataset.v,el),
  reloadReturns:()=>Admin.fillReturns(...(q=>[q.get("status")||"all",Math.max(1,parseInt(q.get("page"))||1)])(new URLSearchParams(location.hash.split("?")[1]||""))),
  custExport:()=>Admin.custExport(),
+ paCsv:()=>Admin.paCsv(),
+ paAll:()=>{Admin.pa.all=!Admin.pa.all;Admin.paDraw()},
  dashP:()=>{const p=el.dataset.p;sessionStorage.setItem("dashP",p);if(p==="custom"&&!sessionStorage.getItem("dashFrom")){const d=new Date();sessionStorage.setItem("dashTo",Admin.dISO(d));d.setDate(d.getDate()-29);sessionStorage.setItem("dashFrom",Admin.dISO(d))}render()},
  msgStatus:()=>{const v=el.dataset.v;Admin.msSet(id,v).then(ok=>ok&&toast(v==="archived"?"Перенесено в архів":v==="replied"?"Позначено: відповіли":"Повернено в «Потрібна відповідь»"))},
  orowexp:()=>{const r=$("#od-"+id);if(!r)return;r.hidden=!r.hidden;el.setAttribute("aria-expanded",!r.hidden);el.classList.toggle("open",!r.hidden);el.closest("tr").classList.toggle("expanded",!r.hidden)},

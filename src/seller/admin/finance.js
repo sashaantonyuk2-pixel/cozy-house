@@ -7,7 +7,7 @@ fm(v){const n=Math.round((+v||0)*100)/100;return (n<0?"−":"")+money(Math.abs(n
 r2(v){return Math.round((+v||0)*100)/100},
 /* «12,50» and «12.50» → number; "" → null; anything else or below zero → NaN */
 numIn(s){s=String(s==null?"":s).trim().replace(",",".");if(s==="")return null;const n=Number(s);return isFinite(n)&&n>=0?this.r2(n):NaN},
-anTabs(cur){return this.isOwner()?`<nav class="subtabs" aria-label="Розділ «Аналітика»">${[["visits","Відвідування",""],["profit","Прибуток","/profit"],["expenses","Витрати","/expenses"]].map(([k,l,u])=>`<a href="#/admin/analytics${u}" class="${cur===k?"on":""}">${l}</a>`).join("")}</nav>`:""},
+anTabs(cur){return this.canBuy()?`<nav class="subtabs" aria-label="Розділ «Аналітика»">${[["visits","Відвідування",""],["products","Товари","/products"],...(this.isOwner()?[["profit","Прибуток","/profit"],["expenses","Витрати","/expenses"]]:[])].map(([k,l,u])=>`<a href="#/admin/analytics${u}" class="${cur===k?"on":""}">${l}</a>`).join("")}</nav>`:""},
 anHead(R,cur,title){return `<div class="dbhead"><h1>${title}</h1><span class="dbhint">${esc(R.label)}</span>
  <div class="dbper"><div class="seg">${this.DPRESETS.map(([k,v])=>`<button class="${R.p===k?"on":""}" data-act="a:dashP" data-p="${k}">${v}</button>`).join("")}</div></div></div>
  <form class="dbrange" data-form="dashrange" ${R.p==="custom"?"":"hidden"}><label>З <input class="field" type="date" name="from" value="${this.dISO(R.from)}" max="${this.dISO(new Date())}" required></label><label>по <input class="field" type="date" name="to" value="${this.dISO(R.to)}" max="${this.dISO(new Date())}" required></label><button class="btn sm primary">Показати</button></form>${this.anTabs(cur)}`},

@@ -8,6 +8,16 @@
 
 <!-- NEW ENTRIES BELOW -->
 
+## 2026-12-21 — Аналітика → Товари: what sells best, trends, reorder planning
+- DB (70_product_sales_report): `public.product_sales_report(from, to)` — per product: units (live qty, cancelled orders/units excluded), revenue, orders, returned units (requests received/refunded or whole «returned» orders), product page views and add-to-cart events, first/last sale. Owner + manager (`is_admin()` + `can_catalog()`); checked as a signed-in owner (role authenticated, aal2).
+- Seller Central → Аналітика: new tab «Товари» (owner and manager; managers now also see the tab bar with «Відвідування» and «Товари»). Same period selector as the dashboard, compared with the previous period:
+  - tiles: units sold, product revenue (with ▲▼ vs previous), products with sales of active, return rate, owner: profit from products (revenue − purchase cost);
+  - cards «Пора дозамовити» (out of stock / stock lasts less than lead time + 7 days at the current sales rate), «Ростуть» (+30% and more), «Падають» (−30% and more), «Без продажів»;
+  - revenue by top-level category (bars);
+  - table of all products: ABC (A = first 80% of revenue), units with trend, orders, revenue, share, conversion (orders / product views; "—" when tracking has fewer views than orders), returns, stock and ≈ days left, owner: margin and profit, advice; search, category filter, sorting (revenue, units, growth, conversion, ends soon, returns, profit), first 15 + «Показати всі», CSV export.
+- New file `src/seller/admin/prodan.js` (build.py ADMIN list).
+
+
 ## 2026-12-11 — Fix: "permission denied for function is_owner"
 - Migration 59 (auto backups) revoked `private.is_owner()` from PUBLIC; signed-in users lost EXECUTE, so RLS policies calling it failed: order page «Витрати і прибуток», Finance (expenses, finance settings), owner deleting art requests. Migration 69 grants EXECUTE to `authenticated` again (anon still has none; all four policies are `to authenticated`). Checked: other private functions used in RLS (`is_admin`, `can_catalog`, `guest_upload_ok`) are executable.
 
