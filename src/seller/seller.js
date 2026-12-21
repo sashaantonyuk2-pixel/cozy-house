@@ -1,10 +1,10 @@
 /* ===== Seller Central: sign-in with 2FA + database sync ===== */
-const IDLE_MIN=30;
+const IDLE_MIN=60;
 const Seller={state:"loading",email:"",factorId:null,enroll:null,synced:null,syncing:false,again:false,dirty:false,lastAct:Date.now(),
 boot(){
  {const m=location.hash.match(/^#\/join\?code=([0-9a-f]{20,64})/i);if(m){sessionStorage.setItem("teamCode",m[1]);history.replaceState(null,"",location.pathname+location.search+"#/admin")}}
  ["mousemove","keydown","click","touchstart","scroll"].forEach(ev=>document.addEventListener(ev,()=>{this.lastAct=Date.now()},{passive:true}));
- setInterval(()=>{if(this.state!=="login"&&this.state!=="loading"&&Date.now()-this.lastAct>IDLE_MIN*60000){this.signOut("Ви вийшли автоматично після 30 хвилин бездіяльності.")}},30000);
+ setInterval(()=>{if(this.state!=="login"&&this.state!=="loading"&&Date.now()-this.lastAct>IDLE_MIN*60000){this.signOut(`Ви вийшли автоматично після ${IDLE_MIN} хвилин бездіяльності.`)}},30000);
  window.addEventListener("beforeunload",e=>{if(this.dirty||this.syncing){e.preventDefault();e.returnValue=""}});
  this.check()},
 onAuth(ev){if(ev==="SIGNED_OUT"){this.state="login";Admin.ntStop();this.render0()}},

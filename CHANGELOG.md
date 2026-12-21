@@ -8,6 +8,10 @@
 
 <!-- NEW ENTRIES BELOW -->
 
+## 2026-12-21 — Seller Central: auto sign-out after 60 minutes of inactivity
+- `IDLE_MIN` 30 → 60 (seller.js); the sign-out message uses the constant. Action log shows idle sign-outs as «автоматично, через бездіяльність» (no fixed number, so older entries stay correct).
+
+
 ## 2026-12-21 — «Журнал дій» moved to «Моніторинг системи»
 - Owner: the log is now a tab of Моніторинг системи (`#/admin/monitor/log`, after «Помилки»); removed from Налаштування tabs. Old links `#/admin/settings/log` (with `?page=`) redirect there; pagination links follow the new address. Retention setting and filters unchanged.
 - Manager (no access to monitoring): still sees «Журнал дій» as its own menu item, as before. Warehouse: no access, as before.
