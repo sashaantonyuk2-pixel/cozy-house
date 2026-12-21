@@ -12,7 +12,8 @@ wrap(cur,html){return `<div class="shell admin ${LS.get("navOff",false)?"navoff"
 view(parts,q){const k=parts[1]||"";
  if(this.role()==="warehouse"&&(!k||k==="log")){location.hash="#/admin/orders";return""}
  if(k==="log"||k==="backup"){location.hash="#/admin/settings/"+k;return""}
- if(k==="settings"&&parts[2]==="log"&&this.role()!=="warehouse")return this.wrap(this.isOwner()?"settings":"settings/log",this.setTabs("log")+this.log());
+ if(k==="settings"&&parts[2]==="log"&&this.isOwner()){location.replace(location.hash.replace("#/admin/settings/log","#/admin/monitor/log"));return ""}
+ if(k==="settings"&&parts[2]==="log"&&this.role()!=="warehouse")return this.wrap("settings/log",this.log());
  if(k==="monitor")return this.wrap("monitor",this.isOwner()?this.monitor(parts[2]||""):this.noAccess());
  if(k==="settings"&&parts[2]==="mail")return this.wrap("settings",this.isOwner()?this.setTabs("mail")+this.mailSettings():this.noAccess());
  if(k==="settings"&&parts[2]==="templates")return this.wrap("settings",this.canTpl()?this.setTabs("tpl")+this.templates():this.noAccess());

@@ -2076,7 +2076,8 @@ wrap(cur,html){return `<div class="shell admin ${LS.get("navOff",false)?"navoff"
 view(parts,q){const k=parts[1]||"";
  if(this.role()==="warehouse"&&(!k||k==="log")){location.hash="#/admin/orders";return""}
  if(k==="log"||k==="backup"){location.hash="#/admin/settings/"+k;return""}
- if(k==="settings"&&parts[2]==="log"&&this.role()!=="warehouse")return this.wrap(this.isOwner()?"settings":"settings/log",this.setTabs("log")+this.log());
+ if(k==="settings"&&parts[2]==="log"&&this.isOwner()){location.replace(location.hash.replace("#/admin/settings/log","#/admin/monitor/log"));return ""}
+ if(k==="settings"&&parts[2]==="log"&&this.role()!=="warehouse")return this.wrap("settings/log",this.log());
  if(k==="monitor")return this.wrap("monitor",this.isOwner()?this.monitor(parts[2]||""):this.noAccess());
  if(k==="settings"&&parts[2]==="mail")return this.wrap("settings",this.isOwner()?this.setTabs("mail")+this.mailSettings():this.noAccess());
  if(k==="settings"&&parts[2]==="templates")return this.wrap("settings",this.canTpl()?this.setTabs("tpl")+this.templates():this.noAccess());
@@ -5058,7 +5059,7 @@ Object.assign(Admin,{
 ROLES:{owner:"Власник",manager:"Менеджер",warehouse:"Склад"},
 ROLE_HELP:{owner:"усе, включно з командою, налаштуваннями та грошима",manager:"замовлення, повернення, чат, товари, категорії, відгуки, аналітика — без налаштувань магазину, команди й грошей",warehouse:"лише замовлення (підтвердити, відправити, трек-номер, пакувальний лист) і повернення товарів"},
 role(){return Seller.role||"owner"},
-setTabs(cur){if(!this.isOwner())return "";const T=[["content","","Контент сайту"],["int","/integrations","Інтеграції"],["tpl","/templates","Шаблони"],["mail","/mail","Пошта"],["notify","/notifications","Сповіщення"],["users","/users","Користувачі"],["log","/log","Журнал дій"],["backup","/backup","Резервні копії"]];
+setTabs(cur){if(!this.isOwner())return "";const T=[["content","","Контент сайту"],["int","/integrations","Інтеграції"],["tpl","/templates","Шаблони"],["mail","/mail","Пошта"],["notify","/notifications","Сповіщення"],["users","/users","Користувачі"],["backup","/backup","Резервні копії"]];
  return `<nav class="subtabs settabs" aria-label="Розділ «Налаштування»">${T.map(([k,h,n])=>`<a href="#/admin/settings${h}" class="${cur===k?"on":""}"${cur===k?' aria-current="page"':""}>${n}</a>`).join("")}</nav>`},
 isOwner(){return this.role()==="owner"},
 canPage(k){const r=this.role();if(r==="owner")return true;if(r==="warehouse")return ["orders","order","returns"].includes(k);return !["team","settings","backup"].includes(k)},
@@ -5073,7 +5074,7 @@ team(){setTimeout(()=>this.fillTeam(),0);
   <div class="help" style="margin-top:8px">Ви отримаєте посилання — надішліть його людині. Вона входить у кабінет <b>саме цим email</b> (якщо акаунта ще немає — спершу реєструється на сайті через «Create account» і підтверджує email), відкриває посилання й налаштовує код із телефону (2FA). Посилання діє 7 днів і спрацьовує один раз.</div>
   <div id="teamLink"></div></form>
  <div class="panel"><h2 style="margin-top:0">Учасники</h2><div id="teamList"><p class="muted">Завантаження…</p></div></div>
- <div class="panel"><h2 style="margin-top:0">Ролі</h2><ul class="teamroles">${Object.entries(this.ROLES).map(([k,v])=>`<li><b>${v}</b> — ${this.ROLE_HELP[k]}</li>`).join("")}</ul><p class="help">Усі дії учасників записуються в «Журнал дій» з їхнім email.</p></div>`},
+ <div class="panel"><h2 style="margin-top:0">Ролі</h2><ul class="teamroles">${Object.entries(this.ROLES).map(([k,v])=>`<li><b>${v}</b> — ${this.ROLE_HELP[k]}</li>`).join("")}</ul><p class="help">Усі дії учасників записуються в «Журнал дій» (Моніторинг системи) з їхнім email.</p></div>`},
 async fillTeam(){const box=$("#teamList");if(!box)return;const{data,error}=await sb.rpc("team_list");if(!$("#teamList"))return;
  if(error){box.innerHTML=`<div class="note">Не вдалося завантажити: ${esc(error.message)}</div>`;return}
  const dt=d=>d?new Date(d).toLocaleString("uk-UA",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}):"—",M=data.members||[],I=data.invites||[];
@@ -5134,8 +5135,8 @@ async bkFull(btn){const pr=t=>{const x=$("#bkProg");if(x)x.textContent=t};if(btn
  catch(e){pr("");toast("⚠︎ Копія не вдалася: "+(e.message||e))}finally{if(btn)btn.disabled=false}},
 LOG_PERS:[25,50,100],
 logQ(){return new URLSearchParams(location.hash.split("?")[1]||"")},
-logHref(page){return "#/admin/settings/log"+(page>1?"?page="+page:"")},
-log(){setTimeout(()=>this.fillLog(),0);return `<div class="ahead"><h1>Журнал дій</h1></div><p class="muted">Кожна зміна товарів, категорій, налаштувань і статусів замовлень, а також входи й виходи з Seller Central: хто, коли й що зробив. Журнал не можна змінити чи видалити вручну.</p>
+logHref(page){return (this.isOwner()?"#/admin/monitor/log":"#/admin/settings/log")+(page>1?"?page="+page:"")},
+log(inMon){setTimeout(()=>this.fillLog(),0);return `${inMon?"":`<div class="ahead"><h1>Журнал дій</h1></div>`}<p class="muted">Кожна зміна товарів, категорій, налаштувань і статусів замовлень, а також входи й виходи з Seller Central: хто, коли й що зробив. Журнал не можна змінити чи видалити вручну.</p>
  <div class="logkeep">${this.isOwner()?`<label>Зберігати записи <select class="field" id="logKeep" aria-label="Скільки днів зберігати журнал">${[30,60,90,180,365].map(d=>`<option value="${d}" ${d===this.logKeep()?"selected":""}>${d} днів</option>`).join("")}</select></label>`:`<span>Записи зберігаються ${this.logKeep()} днів.</span>`}<span class="muted small">Старіші записи щоночі видаляються автоматично. Замовлення, оплати й повернення це не зачіпає. Оскарження оплати (chargeback) у Stripe може надійти й через 3–4 місяці — якщо журнал знадобиться для спору, краще 180 днів.</span></div><div id="logList"><p class="muted">Завантаження…</p></div><div id="logPager"></div>`},
 logKeep(){const d=parseInt(S.settings.logKeepDays);return [30,60,90,180,365].includes(d)?d:90},
 /* newest first, page by page (?page=N); rows per page remembered on this device */
@@ -5161,11 +5162,11 @@ importFile(file){if(!file)return;const r=new FileReader();r.onload=()=>{try{cons
    database time measured inside seller_monitor(), JavaScript errors from the store and Seller Central (client_errors),
    recorded backup downloads. */
 Object.assign(Admin,{
-MONT:[["","Огляд"],["errors","Помилки"],["int","Інтеграції"],["perf","Продуктивність"],["backup","Резервні копії"]],
+MONT:[["","Огляд"],["errors","Помилки"],["log","Журнал дій"],["int","Інтеграції"],["perf","Продуктивність"],["backup","Резервні копії"]],
 monitor(tab){tab=this.MONT.some(([k])=>k===tab)?tab:"";setTimeout(()=>this.monLoad(tab),0);
  return `<div class="ahead monhead"><h1>Моніторинг системи</h1><span class="monbadge" id="monBadge">перевірка…</span></div>
  <nav class="subtabs" aria-label="Моніторинг системи">${this.MONT.map(([k,n])=>`<a href="#/admin/monitor${k?"/"+k:""}" class="${tab===k?"on":""}"${tab===k?' aria-current="page"':""}>${n}</a>`).join("")}</nav>
- <div id="monBody"><p class="muted">Завантаження…</p></div>`},
+ <div id="monBody">${tab==="log"?this.log(true):`<p class="muted">Завантаження…</p>`}</div>`},
 async monLoad(tab){const t0=performance.now(),{data:d,error}=await sb.rpc("seller_monitor"),api=Math.round(performance.now()-t0),box=$("#monBody");if(!box)return;
  if(error){box.innerHTML=`<div class="note">${esc(error.message)}</div>`;return}
  /* integrations: same checks as Settings → Інтеграції */
@@ -5174,6 +5175,7 @@ async monLoad(tab){const t0=performance.now(),{data:d,error}=await sb.rpc("selle
  const M=this.mon={d,api,tg,st};M.C=this.monComps(M);
  const probs=M.C.filter(c=>c.s==="err"||c.s==="warn").length,b=$("#monBadge");
  if(b){b.textContent=probs?`${probs} ${monPl(probs,"проблема","проблеми","проблем")}`:"Усе працює";b.className="monbadge "+(probs?"bad":"good")}
+ if(tab==="log")return;
  box.innerHTML=tab==="errors"?this.monErrorsShell():tab==="int"?this.monInt():tab==="perf"?this.monPerf():tab==="backup"?this.monBackup():this.monOverview();
  if(tab==="errors")this.monErrors()},
 monComps(M){const d=M.d,last=(d.checks||[])[0],bk=(d.backups||[])[0],bkDays=bk?(Date.now()-new Date(bk.at))/864e5:null,ago=t=>this.monAgo(t);

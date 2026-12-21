@@ -8,6 +8,12 @@
 
 <!-- NEW ENTRIES BELOW -->
 
+## 2026-12-21 — «Журнал дій» moved to «Моніторинг системи»
+- Owner: the log is now a tab of Моніторинг системи (`#/admin/monitor/log`, after «Помилки»); removed from Налаштування tabs. Old links `#/admin/settings/log` (with `?page=`) redirect there; pagination links follow the new address. Retention setting and filters unchanged.
+- Manager (no access to monitoring): still sees «Журнал дій» as its own menu item, as before. Warehouse: no access, as before.
+- Team page help text points to the new place.
+
+
 ## 2026-12-21 — Аналітика → Товари: pagination
 - The products table is paged like the other analytics tables: «Показувати 25 / 50 / 100 / 250» (remembered, `paPer`), page numbers with «← Назад / Далі →», «1–25 з N». Search, category and sort reset to page 1. Replaces «Показати всі».
 - The four cards show 5 items and «і ще N → у таблиці», which opens the table sorted accordingly (ends soon / growth / biggest drop / fewest sales). New sorts: «Найбільше падіння», «Найменше продажів».

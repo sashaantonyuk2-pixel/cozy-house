@@ -8,7 +8,7 @@ Object.assign(Admin,{
 ROLES:{owner:"Власник",manager:"Менеджер",warehouse:"Склад"},
 ROLE_HELP:{owner:"усе, включно з командою, налаштуваннями та грошима",manager:"замовлення, повернення, чат, товари, категорії, відгуки, аналітика — без налаштувань магазину, команди й грошей",warehouse:"лише замовлення (підтвердити, відправити, трек-номер, пакувальний лист) і повернення товарів"},
 role(){return Seller.role||"owner"},
-setTabs(cur){if(!this.isOwner())return "";const T=[["content","","Контент сайту"],["int","/integrations","Інтеграції"],["tpl","/templates","Шаблони"],["mail","/mail","Пошта"],["notify","/notifications","Сповіщення"],["users","/users","Користувачі"],["log","/log","Журнал дій"],["backup","/backup","Резервні копії"]];
+setTabs(cur){if(!this.isOwner())return "";const T=[["content","","Контент сайту"],["int","/integrations","Інтеграції"],["tpl","/templates","Шаблони"],["mail","/mail","Пошта"],["notify","/notifications","Сповіщення"],["users","/users","Користувачі"],["backup","/backup","Резервні копії"]];
  return `<nav class="subtabs settabs" aria-label="Розділ «Налаштування»">${T.map(([k,h,n])=>`<a href="#/admin/settings${h}" class="${cur===k?"on":""}"${cur===k?' aria-current="page"':""}>${n}</a>`).join("")}</nav>`},
 isOwner(){return this.role()==="owner"},
 canPage(k){const r=this.role();if(r==="owner")return true;if(r==="warehouse")return ["orders","order","returns"].includes(k);return !["team","settings","backup"].includes(k)},
@@ -23,7 +23,7 @@ team(){setTimeout(()=>this.fillTeam(),0);
   <div class="help" style="margin-top:8px">Ви отримаєте посилання — надішліть його людині. Вона входить у кабінет <b>саме цим email</b> (якщо акаунта ще немає — спершу реєструється на сайті через «Create account» і підтверджує email), відкриває посилання й налаштовує код із телефону (2FA). Посилання діє 7 днів і спрацьовує один раз.</div>
   <div id="teamLink"></div></form>
  <div class="panel"><h2 style="margin-top:0">Учасники</h2><div id="teamList"><p class="muted">Завантаження…</p></div></div>
- <div class="panel"><h2 style="margin-top:0">Ролі</h2><ul class="teamroles">${Object.entries(this.ROLES).map(([k,v])=>`<li><b>${v}</b> — ${this.ROLE_HELP[k]}</li>`).join("")}</ul><p class="help">Усі дії учасників записуються в «Журнал дій» з їхнім email.</p></div>`},
+ <div class="panel"><h2 style="margin-top:0">Ролі</h2><ul class="teamroles">${Object.entries(this.ROLES).map(([k,v])=>`<li><b>${v}</b> — ${this.ROLE_HELP[k]}</li>`).join("")}</ul><p class="help">Усі дії учасників записуються в «Журнал дій» (Моніторинг системи) з їхнім email.</p></div>`},
 async fillTeam(){const box=$("#teamList");if(!box)return;const{data,error}=await sb.rpc("team_list");if(!$("#teamList"))return;
  if(error){box.innerHTML=`<div class="note">Не вдалося завантажити: ${esc(error.message)}</div>`;return}
  const dt=d=>d?new Date(d).toLocaleString("uk-UA",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}):"—",M=data.members||[],I=data.invites||[];

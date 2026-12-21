@@ -3,11 +3,11 @@
    database time measured inside seller_monitor(), JavaScript errors from the store and Seller Central (client_errors),
    recorded backup downloads. */
 Object.assign(Admin,{
-MONT:[["","Огляд"],["errors","Помилки"],["int","Інтеграції"],["perf","Продуктивність"],["backup","Резервні копії"]],
+MONT:[["","Огляд"],["errors","Помилки"],["log","Журнал дій"],["int","Інтеграції"],["perf","Продуктивність"],["backup","Резервні копії"]],
 monitor(tab){tab=this.MONT.some(([k])=>k===tab)?tab:"";setTimeout(()=>this.monLoad(tab),0);
  return `<div class="ahead monhead"><h1>Моніторинг системи</h1><span class="monbadge" id="monBadge">перевірка…</span></div>
  <nav class="subtabs" aria-label="Моніторинг системи">${this.MONT.map(([k,n])=>`<a href="#/admin/monitor${k?"/"+k:""}" class="${tab===k?"on":""}"${tab===k?' aria-current="page"':""}>${n}</a>`).join("")}</nav>
- <div id="monBody"><p class="muted">Завантаження…</p></div>`},
+ <div id="monBody">${tab==="log"?this.log(true):`<p class="muted">Завантаження…</p>`}</div>`},
 async monLoad(tab){const t0=performance.now(),{data:d,error}=await sb.rpc("seller_monitor"),api=Math.round(performance.now()-t0),box=$("#monBody");if(!box)return;
  if(error){box.innerHTML=`<div class="note">${esc(error.message)}</div>`;return}
  /* integrations: same checks as Settings → Інтеграції */
@@ -16,6 +16,7 @@ async monLoad(tab){const t0=performance.now(),{data:d,error}=await sb.rpc("selle
  const M=this.mon={d,api,tg,st};M.C=this.monComps(M);
  const probs=M.C.filter(c=>c.s==="err"||c.s==="warn").length,b=$("#monBadge");
  if(b){b.textContent=probs?`${probs} ${monPl(probs,"проблема","проблеми","проблем")}`:"Усе працює";b.className="monbadge "+(probs?"bad":"good")}
+ if(tab==="log")return;
  box.innerHTML=tab==="errors"?this.monErrorsShell():tab==="int"?this.monInt():tab==="perf"?this.monPerf():tab==="backup"?this.monBackup():this.monOverview();
  if(tab==="errors")this.monErrors()},
 monComps(M){const d=M.d,last=(d.checks||[])[0],bk=(d.backups||[])[0],bkDays=bk?(Date.now()-new Date(bk.at))/864e5:null,ago=t=>this.monAgo(t);

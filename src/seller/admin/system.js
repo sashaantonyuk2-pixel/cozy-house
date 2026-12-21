@@ -27,8 +27,8 @@ async bkFull(btn){const pr=t=>{const x=$("#bkProg");if(x)x.textContent=t};if(btn
  catch(e){pr("");toast("⚠︎ Копія не вдалася: "+(e.message||e))}finally{if(btn)btn.disabled=false}},
 LOG_PERS:[25,50,100],
 logQ(){return new URLSearchParams(location.hash.split("?")[1]||"")},
-logHref(page){return "#/admin/settings/log"+(page>1?"?page="+page:"")},
-log(){setTimeout(()=>this.fillLog(),0);return `<div class="ahead"><h1>Журнал дій</h1></div><p class="muted">Кожна зміна товарів, категорій, налаштувань і статусів замовлень, а також входи й виходи з Seller Central: хто, коли й що зробив. Журнал не можна змінити чи видалити вручну.</p>
+logHref(page){return (this.isOwner()?"#/admin/monitor/log":"#/admin/settings/log")+(page>1?"?page="+page:"")},
+log(inMon){setTimeout(()=>this.fillLog(),0);return `${inMon?"":`<div class="ahead"><h1>Журнал дій</h1></div>`}<p class="muted">Кожна зміна товарів, категорій, налаштувань і статусів замовлень, а також входи й виходи з Seller Central: хто, коли й що зробив. Журнал не можна змінити чи видалити вручну.</p>
  <div class="logkeep">${this.isOwner()?`<label>Зберігати записи <select class="field" id="logKeep" aria-label="Скільки днів зберігати журнал">${[30,60,90,180,365].map(d=>`<option value="${d}" ${d===this.logKeep()?"selected":""}>${d} днів</option>`).join("")}</select></label>`:`<span>Записи зберігаються ${this.logKeep()} днів.</span>`}<span class="muted small">Старіші записи щоночі видаляються автоматично. Замовлення, оплати й повернення це не зачіпає. Оскарження оплати (chargeback) у Stripe може надійти й через 3–4 місяці — якщо журнал знадобиться для спору, краще 180 днів.</span></div><div id="logList"><p class="muted">Завантаження…</p></div><div id="logPager"></div>`},
 logKeep(){const d=parseInt(S.settings.logKeepDays);return [30,60,90,180,365].includes(d)?d:90},
 /* newest first, page by page (?page=N); rows per page remembered on this device */
