@@ -8,6 +8,13 @@
 
 <!-- NEW ENTRIES BELOW -->
 
+## 2026-12-21 — UTM: own list of sources (social networks) — add, rename, remove
+- DB (72_utm_sources): table `utm_sources` (key = utm_source, label, default medium, position; owner + manager), pre-filled with 20: Instagram, Facebook, TikTok, Pinterest, YouTube, Threads, X, Reddit, LinkedIn, Snapchat, Telegram, WhatsApp, Viber, Google, Bing, Email, Розсилка, Блогер, Etsy, QR-код.
+- UTM builder: «Джерело» is now a list from that table + «＋ Нове джерело…» (name, mark auto-made from the name, default channel) — added right there and selected; choosing a source sets its default channel.
+- New block «Джерела» under the saved links: rename, change default channel, delete (published links keep working, stats stay), number of links per source. The mark itself can't be changed, so old and new links are counted together.
+- Fix: saving a link disabled the wrong button.
+
+
 ## 2026-12-21 — UTM link builder; analytics ready for more traffic
 - Seller Central → Маркетинг → new tab «UTM-посилання» (owner + manager): build a link — where it leads (home, product, category, catalog, paintings, weaving, any page), utm_source (suggestions), utm_medium (social, paid_social, cpc, email, influencer, referral, qr, sms, affiliate, display or own), campaign, content, term; values normalised to lowercase latin with «-»; live preview, copy. Products and categories link to their own SEO pages (p/…, c/… from seo-map.json, so social previews show the item), otherwise `?utm…#/product/<id>`.
 - Saved links list: visits, orders (+ conversion) and revenue per link for 7/30/90/365 days, search, 25 per page, copy, «Дублювати» (prefills the form), delete with confirmation (a published link keeps working).

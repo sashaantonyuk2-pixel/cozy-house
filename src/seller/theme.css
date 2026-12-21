@@ -431,3 +431,5 @@ tr.artrnew td{background:#fff9f7}
 .utmout{display:flex;gap:8px;align-items:center;background:#f6f7f4;border:1px solid var(--line,#e4e6e1);border-radius:8px;padding:10px 12px}.utmout code{flex:1;word-break:break-all;font-size:13px}
 .utmtbl td{vertical-align:top}.utmtbl .nm small{display:block;color:#7b857d}.utmurl{display:block;max-width:420px;margin-top:4px;font-size:12px;color:#48544a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .utmacts{white-space:nowrap}.utmacts .btn{margin-left:4px}
+.utmnew{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px;padding:10px;border:1px dashed #cfd3cb;border-radius:8px;background:#fbfbf9}.utmnew select,.utmnew button{grid-column:span 1}
+.utmsrc td{vertical-align:middle}.utmsrc .field{min-width:120px}
