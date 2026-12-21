@@ -8,6 +8,12 @@
 
 <!-- NEW ENTRIES BELOW -->
 
+## 2026-12-21 — Повернення: compact rows, full card on click
+- Each return is now a one-line row (order no. + date, customer + reason, items + quantity + photo count, refund amount, status); click to open the full card (details, photos, actions, refund, letters).
+- Returns that need action (new, approved, received) open automatically; finished ones (refunded, rejected) stay folded. Your own open/close choice is kept while you work (until reload). Photos in the card are smaller (84px).
+- Phone: the row takes three lines (no. · date | amount, customer · reason | status, items).
+
+
 ## 2026-12-21 — UTM: built-in guide «Як користуватись»
 - Collapsible block at the top of Маркетинг → UTM-посилання (open until closed, remembered `utmHelpOpen`): what UTM is for, the 7 steps of the form, 7 examples (Instagram bio and story, paid Facebook/Instagram ads, Pinterest pin, blogger, newsletter, QR card in the parcel), rules for clean stats (one campaign name per promotion, separate links per place, no UTM on internal links), where to see results.
 

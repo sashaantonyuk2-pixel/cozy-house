@@ -437,3 +437,18 @@ tr.artrnew td{background:#fff9f7}
 .utmhelp>summary:after{content:"";margin-left:auto;width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);align-self:center;transition:transform .2s}.utmhelp[open]>summary:after{transform:rotate(225deg)}
 .utmhelpbody{margin-top:12px;font-size:14.5px;line-height:1.65;max-width:900px}.utmhelpbody h3{font-size:15px;margin:18px 0 6px}.utmhelpbody ol,.utmhelpbody ul{padding-left:20px;margin:6px 0}.utmhelpbody li{margin:4px 0}
 .utmex td small{display:block;color:#7b857d;font-size:12px}.utmex code{font-size:12.5px}
+
+/* Повернення: компактні рядки, повна картка — розгортається */
+.retcard{margin-bottom:8px;padding:0}.retcard>.retbody{padding:4px 18px 16px;border-top:1px solid var(--line,#e4e6e1)}
+.retsum{display:grid;grid-template-columns:120px minmax(140px,220px) minmax(0,1fr) 90px 150px;gap:14px;align-items:center;padding:10px 16px;cursor:pointer;list-style:none;font-size:14px}
+.retsum::-webkit-details-marker{display:none}.retsum:hover{background:#fafaf8}
+.retsum>span{min-width:0}.retsum small{display:block;color:#7b857d;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.retwhat{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.retsumamt{font-weight:700;white-space:nowrap;text-align:right}.retsum .ostat{justify-self:end}
+.retcard[open]>.retsum{background:#fafaf8}
+.retcard .retgrid{gap:14px}.retcard .retmedia img,.retcard .retmedia video{width:84px;height:84px;border-radius:8px}
+.retcard textarea{min-height:48px;margin-top:10px}
+@media (max-width:760px){.retsum{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"no amt" "who st" "what what";gap:2px 10px;padding:10px 14px}
+ .retsum .retno{grid-area:no;display:flex;gap:8px;align-items:baseline}.retsum .retno small{display:inline}.retsum .retsumamt{grid-area:amt}
+ .retsum .retwho{grid-area:who;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.retsum .retwho small{display:inline}.retsum .retwho small:before{content:" · "}
+ .retsum .ostat{grid-area:st;font-size:11.5px;padding:2px 8px}.retsum .retwhat{grid-area:what;color:#5d665f;font-size:13px}.retsum .retwhat small{display:inline}.retsum .retwhat small:before{content:" · "}
+ .retcard>.retbody{padding:4px 14px 14px}}
