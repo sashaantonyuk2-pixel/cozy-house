@@ -8,6 +8,14 @@
 
 <!-- NEW ENTRIES BELOW -->
 
+## 2026-12-21 — UTM link builder; analytics ready for more traffic
+- Seller Central → Маркетинг → new tab «UTM-посилання» (owner + manager): build a link — where it leads (home, product, category, catalog, paintings, weaving, any page), utm_source (suggestions), utm_medium (social, paid_social, cpc, email, influencer, referral, qr, sms, affiliate, display or own), campaign, content, term; values normalised to lowercase latin with «-»; live preview, copy. Products and categories link to their own SEO pages (p/…, c/… from seo-map.json, so social previews show the item), otherwise `?utm…#/product/<id>`.
+- Saved links list: visits, orders (+ conversion) and revenue per link for 7/30/90/365 days, search, 25 per page, copy, «Дублювати» (prefills the form), delete with confirmation (a published link keeps working).
+- DB (71_utm_links_analytics_scale): table `utm_links` (RLS owner + manager, format checks), RPC `utm_link_stats(from, to)` (first-touch source of each visit, cancelled orders count 0; checked as a signed-in owner); indexes `analytics_events(product_id, at)` and `(campaign, at)` for visits; daily cron «analytics-cleanup» (03:17 UTC) removes raw analytics events older than 400 days in batches — orders/sales are not affected.
+- Analytics tables were already paged (25/50/100) and server lists capped (100–1000 rows); the new index and cleanup keep reports fast and the database small as traffic grows.
+- New file `src/seller/admin/utm.js` (build.py ADMIN list). «Маркетинг» sub-tabs now show for managers too (SEO tab only where allowed).
+
+
 ## 2026-12-21 — SEO: site verification, shipping/returns and store markup for Google
 - Seller Central → SEO → Головна сторінка (owner): new panel «Підтвердження сайту» — Google Search Console, Bing Webmaster Tools, Pinterest (paste the code or the whole `<meta>` tag; only the code is kept, invalid input rejected) and «Профілі бренду для Google» (https links, one per line); panel «Що Google отримує автоматично». Settings keys `verifyGoogle`, `verifyBing`, `verifyPinterest`, `seoSameAs` (owner-only by `settings_guard`).
 - index.html gets a `<!--SEO:SITE-->…<!--/SEO:SITE-->` block (build.py keeps its content on rebuild). The SEO bot fills it: verification metas on every page; on the home page also Organization (name, logo `images/logo-512.png`, tagline, email/phone, Instagram + profiles) and WebSite JSON-LD.

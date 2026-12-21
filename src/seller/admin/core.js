@@ -38,6 +38,7 @@ view(parts,q){const k=parts[1]||"";
  if(k==="customer")return this.wrap("customers",this.custPage(q));
  if(k==="reviews")return this.wrap("reviews",this.reviews(q));
  if(k==="seo")return this.wrap("seo",this.mktTabs("seo")+this.seo(q));
+ if(k==="marketing"&&parts[2]==="utm")return this.wrap("marketing",this.canPage("marketing")&&this.canBuy()?this.mktTabs("utm")+this.utmPage():this.noAccess());
  if(k==="marketing")return this.wrap("marketing",this.mktTabs("mkt")+this.marketing());
  if(k==="chat")return this.wrap("chat",this.chat(q));
  if(k==="returns")return this.wrap("returns",this.returns(q));
@@ -211,6 +212,7 @@ submit(k,f){
  if(k==="supadd")return this.supAdd(f);
  if(k==="supplier")return this.supplierSave(f);
  if(k==="supo")return this.supoSave(f);
+ if(k==="utm")return this.utmSave(f);
  if(k==="ocmail"&&(f.querySelector("[name=via]:checked")||{}).value==="chat"){const o=this.ordersData.find(x=>x.id===+f.dataset.id),body=f.body.value.trim(),tid=f.dataset.thread;if(!tid)return toast("Чат недоступний");if(!body)return toast("Напишіть повідомлення");
   const text=(o&&!body.includes(o.order_no)?`[Order ${o.order_no}] `:"")+body;if(!confirm("Надіслати повідомлення в чат покупця?"))return;const b=f.querySelector(".ocsend");b.disabled=true;
   sb.from("chat_messages").insert({thread_id:tid,sender:"seller",body:text.slice(0,2000)}).then(({error})=>{b.disabled=false;if(error)return toast("⚠︎ "+error.message);toast("Надіслано в чат ✓");f.body.value=""});return}
