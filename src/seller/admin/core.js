@@ -203,6 +203,8 @@ click(a,el,e){const id=el.dataset.id;const need=()=>{if(!this.sel.size){toast("�
 submit(k,f){
  if(k==="seoprod"){const p=prod(f.dataset.id);if(!p)return;p.seoTitle=f.t.value.trim();p.seoDesc=f.d.value.trim();p.imgAlt=f.a.value.trim();save();toast("SEO збережено ✓");render();return}
  if(k==="seocat"){const c=catOf(f.dataset.id);if(!c)return;c.seoTitle=f.t.value.trim();c.seoDesc=f.d.value.trim();save();toast("SEO категорії збережено ✓");render();return}
+ if(k==="seoverify"){if(!this.isOwner())return;const bad=[],T={};for(const n of["verifyGoogle","verifyBing","verifyPinterest"]){const raw=f[n].value.trim(),t=this.seoVToken(raw);if(raw&&!t){bad.push(n);f[n].focus()}T[n]=t}
+  const L=f.seoSameAs.value.split(/\n+/).map(x=>x.trim()).filter(Boolean),badU=L.filter(u=>!/^https:\/\/[^\s"<>]+$/.test(u));if(badU.length)return toast("Посилання мають починатися з https:// — перевірте: "+badU[0]);if(bad.length)return toast("Не схоже на код підтвердження — скопіюйте тег ще раз");Object.assign(S.settings,T);S.settings.seoSameAs=L.join("\n");save();toast("Збережено ✓ На сайті з’явиться протягом години");render();return}
  if(k==="seosite"){S.settings.seoTitle=f.t.value.trim();S.settings.seoDescription=f.d.value.trim();save();toast("SEO головної збережено ✓");render();return}
  if(k==="mkt")return this.mktSave(f);
  if(k==="dashrange")return this.dashRange(f);

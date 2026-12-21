@@ -7,6 +7,7 @@ This script reads the live catalog from Supabase (public data only, publishable 
   paintings/, handwoven/, about/, contacts/, delivery/, returns/, faq/, privacy/, terms/  — fixed pages
   sitemap.xml           — every page above (submit it in Google Search Console)
   feed.xml              — product catalog for Instagram/Facebook (Meta Commerce Manager) and TikTok
+  index.html <!--SEO:SITE--> block — site verification metas (all pages) + Organization/WebSite JSON-LD (home page)
   seo-map.json          — product/category id → slug; a renamed product keeps its old address as a redirect
 Each page carries its own content for search engines and social previews; for visitors the app opens straight away on the
 same item (the address becomes the usual …/#/product/<id>). Asset files no longer referenced by index.html are removed.
@@ -68,7 +69,7 @@ def ld(obj):
 try:
     cats = get('categories?select=id,name,parent_id,also_parents,description,subtitle,image,banner,seo_title,seo_desc&order=position')
     prods = get('products?select=id,name,sku,category_id,price,old_price,stock,short_description,description,highlights,images,'
-                'image_alt,brand,seo_title,seo_description,updated_at,lead_max&active=eq.true&order=position')
+                'image_alt,brand,seo_title,seo_description,updated_at,lead_max,ship_fee&active=eq.true&order=position')
     revs = get('reviews?select=product_id,rating&status=eq.approved&limit=10000')
     sets = (get('store_settings?select=data&id=eq.1') or [{}])[0].get('data') or {}
 except Exception as e:  # never wipe the pages because the database could not be reached
@@ -129,11 +130,98 @@ CS = assign('c', show_cats, lambda c: c['name'])
 url_p = lambda p: SITE + 'p/' + PS[p['id']] + '/'
 url_c = lambda c: SITE + 'c/' + CS[c['id']] + '/'
 
+# ---------- site-wide: verification metas (Seller Central → SEO → Головна), Organization + WebSite (home page only) ----------
+def vtoken(v):
+    """accepts the code or the whole <meta …content="…"> tag pasted from Search Console / Bing / Pinterest"""
+    v = str(v or '').strip()
+    m = re.search(r'content\s*=\s*["\']([^"\']+)', v)
+    v = (m.group(1) if m else v).strip()
+    return v if re.fullmatch(r'[A-Za-z0-9_\-:.=+/]{4,200}', v) else ''
+
+
+VERIFY = ''.join('<meta name="%s" content="%s">' % (n, esc(vtoken(sets.get(k)))) for k, n in
+                 (('verifyGoogle', 'google-site-verification'), ('verifyBing', 'msvalidate.01'), ('verifyPinterest', 'p:domain_verify'))
+                 if vtoken(sets.get(k)))
+
+
+def social_urls():
+    out = []
+    ig = str(sets.get('instagram') or '').strip()
+    if ig:
+        out.append(ig if ig.startswith('http') else 'https://www.instagram.com/' + ig.lstrip('@').strip('/') + '/')
+    for line in str(sets.get('seoSameAs') or '').splitlines():
+        u = line.strip()
+        if re.match(r'^https://[^\s"<>]+$', u) and u not in out:
+            out.append(u)
+    return out[:10]
+
+
+ORG = {'@context': 'https://schema.org', '@type': 'Organization', '@id': SITE + '#organization', 'name': NAME, 'url': SITE,
+       'logo': SITE + 'images/logo-512.png'}
+if sets.get('tagline'):
+    ORG['description'] = clip(sets.get('tagline'), 200)
+if social_urls():
+    ORG['sameAs'] = social_urls()
+if sets.get('email') or sets.get('phone'):
+    ORG['contactPoint'] = {'@type': 'ContactPoint', 'contactType': 'customer service', 'areaServed': 'US', 'availableLanguage': 'English',
+                           **({'email': sets['email']} if sets.get('email') else {}), **({'telephone': sets['phone']} if sets.get('phone') else {})}
+WEBSITE = {'@context': 'https://schema.org', '@type': 'WebSite', '@id': SITE + '#website', 'name': NAME, 'url': SITE,
+           'publisher': {'@id': SITE + '#organization'}}
+SITE_HOME = VERIFY + ld(ORG) + ld(WEBSITE)
+
+# ---------- shipping and returns for Product offers (same numbers as the shop: Settings → Доставка / Повернення) ----------
+def rng(v, a, b):
+    n = [int(x) for x in re.findall(r'\d+', str(v or ''))]
+    return (n[0], n[1] if len(n) > 1 else n[0]) if n else (a, b)
+
+
+def num(v, d):
+    try:
+        return float(v)
+    except (TypeError, ValueError):
+        return d
+
+
+PREP, TRANSIT, STD = rng(sets.get('shipPrep'), 1, 2), rng(sets.get('shipStdDays'), 3, 5), num(sets.get('shipStandard'), 12)
+RET_DAYS = int(num(sets.get('returnDays'), 14)) or 14
+RETURN_LD = {'@type': 'MerchantReturnPolicy', 'applicableCountry': 'US', 'returnPolicyCategory': 'https://schema.org/MerchantReturnFiniteReturnWindow',
+             'merchantReturnDays': RET_DAYS, 'returnMethod': 'https://schema.org/ReturnByMail',
+             'returnFees': 'https://schema.org/ReturnShippingFees', 'merchantReturnLink': SITE + 'returns/'}
+
+
+def ship_ld(p):
+    """made-to-order items add their own lead time to the handling time"""
+    fee = num(p.get('ship_fee'), STD) if p.get('ship_fee') is not None else STD
+    lead = int(num(p.get('lead_max'), 0))
+    return {'@type': 'OfferShippingDetails',
+            'shippingRate': {'@type': 'MonetaryAmount', 'value': '%.2f' % fee, 'currency': 'USD'},
+            'shippingDestination': {'@type': 'DefinedRegion', 'addressCountry': 'US'},
+            'deliveryTime': {'@type': 'ShippingDeliveryTime',
+                             'handlingTime': {'@type': 'QuantitativeValue', 'minValue': PREP[0], 'maxValue': max(PREP[1], lead), 'unitCode': 'DAY'},
+                             'transitTime': {'@type': 'QuantitativeValue', 'minValue': TRANSIT[0], 'maxValue': TRANSIT[1], 'unitCode': 'DAY'}}}
+
+
+def faq_ld():
+    """FAQ page: «## Question» + answer lines from Settings → FAQ text"""
+    qa, q, a = [], None, []
+    for line in str(sets.get('faqText') or '').splitlines() + ['# ']:
+        if line.startswith('# ') or line.startswith('## '):
+            if q and ''.join(a).strip():
+                qa.append((q, clip(plain(re.sub(r'\[([^\]]+)\]\([^)]*\)', r'\1', ' '.join(a))), 1000)))
+            q, a = (line[3:].strip() if line.startswith('## ') else None), []
+        elif q is not None:
+            a.append(line.strip())
+    return {'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [
+        {'@type': 'Question', 'name': x, 'acceptedAnswer': {'@type': 'Answer', 'text': y}} for x, y in qa[:50]]} if qa else None
+
+
 # ---------- template ----------
-T = open('index.html', encoding='utf-8').read()
-for m in ('<!--SEO:ROUTE-->', '<!--SEO:HEAD-->', '<!--SEO:MAIN-->'):
+ROOT_HTML = open('index.html', encoding='utf-8').read()
+T = ROOT_HTML
+for m in ('<!--SEO:ROUTE-->', '<!--SEO:HEAD-->', '<!--SEO:MAIN-->', '<!--SEO:SITE-->'):
     if m not in T:
         sys.exit('index.html has no ' + m + ' marker — run src/build.py first')
+T = re.sub(r'<!--SEO:SITE-->.*?<!--/SEO:SITE-->', lambda m: '<!--SEO:SITE-->' + VERIFY + '<!--/SEO:SITE-->', T, count=1, flags=re.S)
 T = T.replace('href="assets/', 'href="' + BASE + 'assets/').replace('src="assets/', 'src="' + BASE + 'assets/')
 ASSETS = set(re.findall(r'assets/([\w.-]+)', T))
 
@@ -204,7 +292,8 @@ for p in prods:
                'description': clip(plain(p.get('description') or p.get('short_description') or ''), 500) or p['name'],
                'image': imgs[:5], 'brand': {'@type': 'Brand', 'name': p.get('brand') or NAME},
                'offers': {'@type': 'Offer', 'priceCurrency': 'USD', 'price': '%.2f' % float(p['price']), 'availability': avail,
-                          'itemCondition': 'https://schema.org/NewCondition', 'url': url_p(p)}}
+                          'itemCondition': 'https://schema.org/NewCondition', 'url': url_p(p),
+                          'shippingDetails': ship_ld(p), 'hasMerchantReturnPolicy': RETURN_LD}}
     if p.get('sku'):
         prod_ld['sku'] = p['sku']
     if rv:
@@ -249,7 +338,8 @@ for k, cid in ART.items():
         sitemap.append((SITE + k + '/', None))
 for k, (route, title, desc) in FIXED.items():
     cr, cr_ld = crumbs([(title, None)])
-    files['%s/index.html' % k] = page(route, '%s | %s' % (title, NAME), desc, SITE + k + '/', '', 'website', (cr_ld,),
+    fl = faq_ld() if k == 'faq' else None
+    files['%s/index.html' % k] = page(route, '%s | %s' % (title, NAME), desc, SITE + k + '/', '', 'website', (cr_ld,) + ((fl,) if fl else ()),
                                       cr + '<h1>%s</h1><p>%s</p>' % (esc(title), esc(desc)))
     sitemap.append((SITE + k + '/', None))
 
@@ -265,6 +355,9 @@ for old, new in M['old'].items():
 
 # ---------- write ----------
 changed = 0
+root_new = re.sub(r'<!--SEO:SITE-->.*?<!--/SEO:SITE-->', lambda m: '<!--SEO:SITE-->' + SITE_HOME + '<!--/SEO:SITE-->', ROOT_HTML, count=1, flags=re.S)
+if root_new != ROOT_HTML:
+    open('index.html', 'w', encoding='utf-8').write(root_new); changed += 1
 for f, body in files.items():
     if not os.path.exists(f) or open(f, encoding='utf-8').read() != body:
         os.makedirs(os.path.dirname(f), exist_ok=True)

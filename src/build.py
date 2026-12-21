@@ -1,7 +1,7 @@
 """Build the storefront (../index.html) and Seller Central (../seller/index.html).
    shared/ = code and styles used by both, store/ = storefront only, seller/ = Seller Central only.
 Run from this folder:  python3 build.py   (needs Python 3 and Node.js — or, on a Mac, the built-in JavaScriptCore)"""
-import os
+import os,re
 import subprocess,json,shutil,tempfile
 JSC='/System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Helpers/jsc'
 def run_js(code):
@@ -50,9 +50,13 @@ assert body.startswith('</style></head>'),'store/body.html must start with </sty
 sbody=body[len('</style></head>'):].rstrip()
 assert sbody.endswith('<script>'),'store/body.html must end with <script>'
 sbody=sbody[:-len('<script>')]
-store=(head.replace('<head>','<head><!--SEO:ROUTE-->',1)+'<link rel="stylesheet" href="assets/'+css_name+'"><!--SEO:HEAD--></head>'
+# <!--SEO:SITE-->…<!--/SEO:SITE-->: site verification metas + Organization/WebSite JSON-LD, filled by .github/scripts/seo.py
+# from Seller Central → SEO; a rebuild keeps what the bot last wrote there
+_prev=open('../index.html').read() if os.path.exists('../index.html') else ''
+_m=re.search(r'<!--SEO:SITE-->(.*?)<!--/SEO:SITE-->',_prev,re.S);site_blk=_m.group(1) if _m else ''
+store=(head.replace('<head>','<head><!--SEO:ROUTE-->',1)+'<link rel="stylesheet" href="assets/'+css_name+'"><!--SEO:SITE-->'+site_blk+'<!--/SEO:SITE--><!--SEO:HEAD--></head>'
        +sbody.replace('<main id="app"></main>','<main id="app"><!--SEO:MAIN--></main>',1)+'<script src="assets/'+js_name+'"></script>\n</body></html>')
-assert store.count('<!--SEO:')==3,'SEO markers missing'
+assert store.count('<!--SEO:')==4,'SEO markers missing'
 os.makedirs('../assets',exist_ok=True)
 open('../assets/'+css_name,'w').write(store_css);open('../assets/'+js_name,'w').write(store_js)
 open('store.html','w').write(store)

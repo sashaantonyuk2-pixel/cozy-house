@@ -8,6 +8,14 @@
 
 <!-- NEW ENTRIES BELOW -->
 
+## 2026-12-21 — SEO: site verification, shipping/returns and store markup for Google
+- Seller Central → SEO → Головна сторінка (owner): new panel «Підтвердження сайту» — Google Search Console, Bing Webmaster Tools, Pinterest (paste the code or the whole `<meta>` tag; only the code is kept, invalid input rejected) and «Профілі бренду для Google» (https links, one per line); panel «Що Google отримує автоматично». Settings keys `verifyGoogle`, `verifyBing`, `verifyPinterest`, `seoSameAs` (owner-only by `settings_guard`).
+- index.html gets a `<!--SEO:SITE-->…<!--/SEO:SITE-->` block (build.py keeps its content on rebuild). The SEO bot fills it: verification metas on every page; on the home page also Organization (name, logo `images/logo-512.png`, tagline, email/phone, Instagram + profiles) and WebSite JSON-LD.
+- Product pages: Offer now has `shippingDetails` (the product's own shipping fee or Standard, US, handling = Settings «shipPrep» or the product's lead time if longer, transit = «shipStdDays») and `hasMerchantReturnPolicy` (US, «returnDays» days, by mail, customer pays return shipping, link to /returns/).
+- FAQ page: FAQPage JSON-LD built from Settings → FAQ text («## Question» + answer).
+- New `images/logo-512.png` (from the site icon). Checked with a local fixture run of seo.py and in Seller Central (owner sees the panels, manager doesn't).
+
+
 ## 2026-12-21 — Seller Central: auto sign-out after 60 minutes of inactivity
 - `IDLE_MIN` 30 → 60 (seller.js); the sign-out message uses the constant. Action log shows idle sign-outs as «автоматично, через бездіяльність» (no fixed number, so older entries stay correct).
 
