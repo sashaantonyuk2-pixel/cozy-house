@@ -8,6 +8,11 @@
 
 <!-- NEW ENTRIES BELOW -->
 
+## 2026-12-21 — Account → Returns & refunds: order number never wraps
+- Store: return and refund rows are a header line with three columns — «Order # CHV-…» (own column, no wrapping), details (requested/placed date · items · reason or order total), «View order» — and the status / refund note full width below. On phones: number + button on the first line, details on the second.
+- Seller Central → Повернення: the first column of the compact rows widened (min 170px, no wrapping) for full order numbers like CHV-261207-3914.
+
+
 ## 2026-12-21 — Повернення: compact rows, full card on click
 - Each return is now a one-line row (order no. + date, customer + reason, items + quantity + photo count, refund amount, status); click to open the full card (details, photos, actions, refund, letters).
 - Returns that need action (new, approved, received) open automatically; finished ones (refunded, rejected) stay folded. Your own open/close choice is kept while you work (until reload). Photos in the card are smaller (84px).

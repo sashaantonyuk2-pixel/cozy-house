@@ -440,9 +440,9 @@ tr.artrnew td{background:#fff9f7}
 
 /* Повернення: компактні рядки, повна картка — розгортається */
 .retcard{margin-bottom:8px;padding:0}.retcard>.retbody{padding:4px 18px 16px;border-top:1px solid var(--line,#e4e6e1)}
-.retsum{display:grid;grid-template-columns:120px minmax(140px,220px) minmax(0,1fr) 90px 150px;gap:14px;align-items:center;padding:10px 16px;cursor:pointer;list-style:none;font-size:14px}
+.retsum{display:grid;grid-template-columns:minmax(170px,max-content) minmax(140px,220px) minmax(0,1fr) 90px 150px;gap:14px;align-items:center;padding:10px 16px;cursor:pointer;list-style:none;font-size:14px}
 .retsum::-webkit-details-marker{display:none}.retsum:hover{background:#fafaf8}
-.retsum>span{min-width:0}.retsum small{display:block;color:#7b857d;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.retsum>span{min-width:0}.retsum .retno,.retsum .retno b{white-space:nowrap}.retsum small{display:block;color:#7b857d;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .retwhat{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.retsumamt{font-weight:700;white-space:nowrap;text-align:right}.retsum .ostat{justify-self:end}
 .retcard[open]>.retsum{background:#fafaf8}
 .retcard .retgrid{gap:14px}.retcard .retmedia img,.retcard .retmedia video{width:84px;height:84px;border-radius:8px}

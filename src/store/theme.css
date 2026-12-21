@@ -563,3 +563,10 @@ html.chatlock,html.chatlock body{overflow:hidden;overscroll-behavior:none}
 
 /* weaving: individual quote only — size is a free, optional field in the request form */
 .wvsize{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}.wvsize>div{display:flex;align-items:center;gap:8px}.wvsize .field{flex:1;min-width:0}.wvsize i{font-style:normal;color:var(--muted)}
+
+/* Account → Returns & refunds: order number in its own column, never wrapped */
+.acrow.acret{display:block}
+.acrethd{display:grid;grid-template-columns:max-content minmax(0,1fr) auto;gap:6px 18px;align-items:center}
+.acretno{white-space:nowrap}.acretno a{white-space:nowrap}
+.acretmeta{min-width:0}
+@media (max-width:600px){.acrethd{grid-template-columns:minmax(0,1fr) auto}.acrethd .acretmeta{grid-column:1/-1;grid-row:2}}
