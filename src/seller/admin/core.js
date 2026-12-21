@@ -183,7 +183,6 @@ click(a,el,e){const id=el.dataset.id;const need=()=>{if(!this.sel.size){toast("�
  reloadReturns:()=>Admin.fillReturns(...(q=>[q.get("status")||"all",Math.max(1,parseInt(q.get("page"))||1)])(new URLSearchParams(location.hash.split("?")[1]||""))),
  custExport:()=>Admin.custExport(),
  paCsv:()=>Admin.paCsv(),
- paAll:()=>{Admin.pa.all=!Admin.pa.all;Admin.paDraw()},
  dashP:()=>{const p=el.dataset.p;sessionStorage.setItem("dashP",p);if(p==="custom"&&!sessionStorage.getItem("dashFrom")){const d=new Date();sessionStorage.setItem("dashTo",Admin.dISO(d));d.setDate(d.getDate()-29);sessionStorage.setItem("dashFrom",Admin.dISO(d))}render()},
  msgStatus:()=>{const v=el.dataset.v;Admin.msSet(id,v).then(ok=>ok&&toast(v==="archived"?"Перенесено в архів":v==="replied"?"Позначено: відповіли":"Повернено в «Потрібна відповідь»"))},
  orowexp:()=>{const r=$("#od-"+id);if(!r)return;r.hidden=!r.hidden;el.setAttribute("aria-expanded",!r.hidden);el.classList.toggle("open",!r.hidden);el.closest("tr").classList.toggle("expanded",!r.hidden)},

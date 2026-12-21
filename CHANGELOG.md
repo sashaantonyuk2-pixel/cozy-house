@@ -8,6 +8,12 @@
 
 <!-- NEW ENTRIES BELOW -->
 
+## 2026-12-21 — Аналітика → Товари: pagination
+- The products table is paged like the other analytics tables: «Показувати 25 / 50 / 100 / 250» (remembered, `paPer`), page numbers with «← Назад / Далі →», «1–25 з N». Search, category and sort reset to page 1. Replaces «Показати всі».
+- The four cards show 5 items and «і ще N → у таблиці», which opens the table sorted accordingly (ends soon / growth / biggest drop / fewest sales). New sorts: «Найбільше падіння», «Найменше продажів».
+- Checked with 128 products.
+
+
 ## 2026-12-21 — Аналітика → Товари: what sells best, trends, reorder planning
 - DB (70_product_sales_report): `public.product_sales_report(from, to)` — per product: units (live qty, cancelled orders/units excluded), revenue, orders, returned units (requests received/refunded or whole «returned» orders), product page views and add-to-cart events, first/last sale. Owner + manager (`is_admin()` + `can_catalog()`); checked as a signed-in owner (role authenticated, aal2).
 - Seller Central → Аналітика: new tab «Товари» (owner and manager; managers now also see the tab bar with «Відвідування» and «Товари»). Same period selector as the dashboard, compared with the previous period:
