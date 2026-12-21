@@ -433,3 +433,7 @@ tr.artrnew td{background:#fff9f7}
 .utmacts{white-space:nowrap}.utmacts .btn{margin-left:4px}
 .utmnew{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px;padding:10px;border:1px dashed #cfd3cb;border-radius:8px;background:#fbfbf9}.utmnew select,.utmnew button{grid-column:span 1}
 .utmsrc td{vertical-align:middle}.utmsrc .field{min-width:120px}
+.utmhelp>summary{cursor:pointer;list-style:none;display:flex;align-items:baseline;gap:10px}.utmhelp>summary::-webkit-details-marker{display:none}.utmhelp>summary h2{margin:0}
+.utmhelp>summary:after{content:"";margin-left:auto;width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);align-self:center;transition:transform .2s}.utmhelp[open]>summary:after{transform:rotate(225deg)}
+.utmhelpbody{margin-top:12px;font-size:14.5px;line-height:1.65;max-width:900px}.utmhelpbody h3{font-size:15px;margin:18px 0 6px}.utmhelpbody ol,.utmhelpbody ul{padding-left:20px;margin:6px 0}.utmhelpbody li{margin:4px 0}
+.utmex td small{display:block;color:#7b857d;font-size:12px}.utmex code{font-size:12.5px}

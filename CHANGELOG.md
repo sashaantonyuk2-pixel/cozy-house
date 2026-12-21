@@ -8,6 +8,10 @@
 
 <!-- NEW ENTRIES BELOW -->
 
+## 2026-12-21 — UTM: built-in guide «Як користуватись»
+- Collapsible block at the top of Маркетинг → UTM-посилання (open until closed, remembered `utmHelpOpen`): what UTM is for, the 7 steps of the form, 7 examples (Instagram bio and story, paid Facebook/Instagram ads, Pinterest pin, blogger, newsletter, QR card in the parcel), rules for clean stats (one campaign name per promotion, separate links per place, no UTM on internal links), where to see results.
+
+
 ## 2026-12-21 — UTM: own list of sources (social networks) — add, rename, remove
 - DB (72_utm_sources): table `utm_sources` (key = utm_source, label, default medium, position; owner + manager), pre-filled with 20: Instagram, Facebook, TikTok, Pinterest, YouTube, Threads, X, Reddit, LinkedIn, Snapchat, Telegram, WhatsApp, Viber, Google, Bing, Email, Розсилка, Блогер, Etsy, QR-код.
 - UTM builder: «Джерело» is now a list from that table + «＋ Нове джерело…» (name, mark auto-made from the name, default channel) — added right there and selected; choosing a source sets its default channel.

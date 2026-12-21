@@ -23,6 +23,7 @@ utmTargetName(t){if(t==="home"||!t)return"Головна";if(t==="shop")return"�
  if(t.startsWith("p:")){const p=prod(t.slice(2));return"Товар: "+(p?p.name:t.slice(2))}if(t.startsWith("c:")){const c=catOf(t.slice(2));return"Категорія: "+(c?c.name:t.slice(2))}return"Сторінка: "+t.slice(5)},
 utmPage(){setTimeout(()=>this.utmLoad(),0);const P=S.products.filter(p=>p.active!==false).sort((a,b)=>a.name.localeCompare(b.name)),C=S.categories;
  return `<div class="ahead"><h1>UTM-посилання</h1></div><p class="muted" style="margin-top:-8px">Посилання з мітками для реклами, постів, блогерів і розсилок. Відвідування й замовлення з кожного видно нижче і в «Аналітика → Відвідування → Рекламні кампанії».</p>
+ ${this.utmHelp()}
  <form class="panel utmform" data-form="utm" novalidate><h2>Нове посилання</h2><div class="form">
   <div class="full"><label>Назва (для себе)</label><input class="field" name="name" maxlength="120" placeholder="Напр.: Instagram сторіз — різдвяний розпродаж" required></div>
   <div><label>Куди веде</label><select class="field" name="tkind"><option value="home">Головна</option><option value="p">Товар…</option><option value="c">Категорія…</option><option value="shop">Каталог (усі товари)</option><option value="paintings">Картини на замовлення</option><option value="handwoven">Ткацтво на замовлення</option><option value="path">Інша сторінка…</option></select></div>
@@ -41,6 +42,45 @@ utmPage(){setTimeout(()=>this.utmLoad(),0);const P=S.products.filter(p=>p.active
  </div></form>
  <section class="dbcard" id="utmList"><p class="muted small" style="padding:16px">Завантаження…</p></section>
  <section class="dbcard" id="utmSrcBox"></section>`},
+utmHelp(){const open=LS.get("utmHelpOpen",true),ex=(t,src,med,camp,cont,where)=>`<tr><td><b>${t}</b><small>${where}</small></td><td><code>${src}</code></td><td><code>${med}</code></td><td><code>${camp}</code></td><td>${cont?`<code>${cont}</code>`:"—"}</td></tr>`;
+ return `<details class="panel utmhelp" ${open?"open":""} ontoggle="LS.set('utmHelpOpen',this.open)"><summary><h2>Як користуватись</h2><span class="muted small">інструкція й приклади</span></summary>
+ <div class="utmhelpbody">
+ <p><b>Навіщо це.</b> UTM-мітки — це «підпис» у кінці посилання, який каже, звідки прийшов покупець. Коли ви ставите таке посилання в Instagram, рекламу чи даєте блогеру, Seller Central рахує, скільки людей прийшло саме з нього, скільки купили і на яку суму. Так видно, яка реклама окуповується, а яка ні.</p>
+ <h3>Як створити посилання</h3>
+ <ol>
+  <li><b>Назва</b> — для себе, щоб потім знайти в списку: «Instagram bio», «Pinterest — лампа», «Блогер Анна — грудень».</li>
+  <li><b>Куди веде</b> — головна, конкретний товар, категорія тощо. Для товару почніть вводити назву або SKU і виберіть з підказок.</li>
+  <li><b>Джерело</b> — де стоятиме посилання: Instagram, TikTok, Pinterest, блогер… Немає потрібного — «＋ Нове джерело…» внизу списку.</li>
+  <li><b>Канал</b> — підставляється сам за джерелом. Змініть, якщо треба: <code>social</code> — звичайний пост чи сторіз, <code>paid_social</code> — платна реклама, <code>influencer</code> — блогер, <code>email</code> — розсилка, <code>qr</code> — QR-код на листівці в посилці.</li>
+  <li><b>Кампанія</b> — назва акції чи періоду: <code>christmas-2026</code>, <code>new-collection</code>, <code>always-on</code> (для постійних посилань на кшталт bio).</li>
+  <li><b>Вміст</b> (необов’язково) — щоб розрізнити варіанти в одній кампанії: <code>story-1</code> і <code>story-2</code>, <code>video</code> і <code>photo</code>, <code>bio</code>.</li>
+  <li>Натисніть <b>«Зберегти посилання»</b> — воно збережеться і скопіюється. Вставте його в пост, рекламу чи надішліть блогеру.</li>
+ </ol>
+ <h3>Приклади</h3>
+ <div class="tablewrap"><table class="t utmex"><thead><tr><th>Де</th><th>Джерело</th><th>Канал</th><th>Кампанія</th><th>Вміст</th></tr></thead><tbody>
+  ${ex("Посилання в профілі Instagram","instagram","social","always-on","bio","Куди веде: Головна")}
+  ${ex("Сторіз з новою лампою","instagram","social","christmas-2026","story-lamp","Куди веде: товар")}
+  ${ex("Платна реклама у Facebook/Instagram","facebook","paid_social","christmas-2026","video-1","Ads Manager → «URL-адреса сайту»")}
+  ${ex("Пін на Pinterest","pinterest","social","home-decor","pin-vase","Куди веде: товар")}
+  ${ex("Відео блогера в TikTok","influencer","influencer","blogger-anna-dec","tiktok","Своє джерело на кожного блогера — ще точніше")}
+  ${ex("Розсилка покупцям","newsletter","email","christmas-2026","button-top","Для кожної кнопки — свій «Вміст»")}
+  ${ex("QR-код на листівці в посилці","qr","qr","thank-you-card","","Куди веде: нова колекція або категорія")}
+ </tbody></table></div>
+ <h3>Правила, щоб статистика була точною</h3>
+ <ul>
+  <li><b>Одна акція — одна назва кампанії</b> в усіх посиланнях. Тоді в «Аналітика → Відвідування → Рекламні кампанії» буде видно і акцію загалом, і кожне посилання окремо.</li>
+  <li><b>Різні місця — різні посилання.</b> Не ставте одне посилання і в Instagram, і в TikTok — створіть окремі (зручно через «Дублювати» і змінити джерело).</li>
+  <li><b>Не ставте UTM-посилання всередині свого сайту</b> (у банерах, меню, описах товарів) — інакше покупець «переписується» на нове джерело і справжнє губиться.</li>
+  <li>Мітки — тільки латиницею й малими літерами; Seller Central робить це сам, тож можна писати як зручно.</li>
+  <li>Довге посилання в Instagram не заважає: у bio і сторіз (стікер «Посилання») воно працює як є.</li>
+ </ul>
+ <h3>Де дивитися результат</h3>
+ <ul>
+  <li><b>Тут, у списку нижче</b> — відвідування, замовлення, конверсія й виручка для кожного посилання за 7 / 30 / 90 днів або рік.</li>
+  <li><b>Аналітика → Відвідування</b> — блоки «Звідки приходять» і «Рекламні кампанії (UTM)».</li>
+  <li>Перші дані з’являються одразу після першого переходу. Ваші власні переходи, коли ви увійшли в Seller Central, не рахуються.</li>
+ </ul>
+ </div></details>`},
 utmSrcOpts(sel){const L=this.utm.src||this.UTM_SRC.map((k,i)=>({key:k,label:k,medium:"social",position:i}));return `<option value="">— виберіть —</option>${L.map(x=>`<option value="${esc(x.key)}" ${sel===x.key?"selected":""}>${esc(x.label)}${x.label.toLowerCase()!==x.key?` · ${esc(x.key)}`:""}</option>`).join("")}<option value="_new">＋ Нове джерело…</option>`},
 utmSrcPanel(){const L=this.utm.src||[],used={};(this.utm.list||[]).forEach(l=>used[l.source]=(used[l.source]||0)+1);
  return `<h2>Джерела <span class="dbn">${L.length}</span><small> · соцмережі, сайти, блогери — з’являються у виборі вище</small></h2>
